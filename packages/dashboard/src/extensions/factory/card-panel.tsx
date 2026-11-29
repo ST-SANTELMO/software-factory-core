@@ -1,12 +1,24 @@
-// A card opened beside the board: its type (changed with a click), where
-// the work is, what it asks for, the agreed plan, the pull request, and the
-// conversation with the factory; GitHub is a link away. Esc or the
-// backdrop closes it. A card not wanted any more is deleted at its foot,
-// after a second click: closed as not planned and taken off the board.
+// A card opened beside the board, in a few clear parts: its head (number,
+// type chip, title and one plain line saying where it is), what Needs you
+// (only an open question, answered right here), what it asks for, and its
+// History. GitHub is a link away. Esc or the backdrop closes it. A card not
+// wanted any more is deleted at its foot, after a second click: closed as not
+// planned and taken off the board.
 
 import type { TFunction } from "i18next";
-import { ArrowUpRight, GitPullRequest, SquareTerminal, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import {
+  ArrowUpRight,
+  Bell,
+  CircleCheck,
+  FileText,
+  GitPullRequest,
+  Hammer,
+  Hand,
+  ListTodo,
+  type LucideIcon,
+  X,
+} from "lucide-react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
@@ -15,28 +27,34 @@ import {
   type CardPanel as Panel,
   cardPanelSchema,
 } from "@/api/schemas/factory";
-import { AgentTrace } from "@/components/agent-trace";
-import { KoboldHead } from "@/components/kobold-face";
 import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
-import { type CardType, TypePicker } from "@/components/card-type";
+import { type CardType, TypeMenu } from "@/components/card-type";
+import type { Waiting } from "./answer-text";
+import { Heading, History, ICON, STEP } from "./card-history";
+import { openAsk, type Place, statusOf, type Where } from "./card-view";
 import { DeleteCard } from "./delete-card";
-import { useLocale } from "@/i18n/use-t";
-import { momentIn } from "@/i18n/format";
+import { AskForm } from "./waiting-card";
 
 export function CardPanel({
   number,
   title,
+  place,
   trace,
+  waiting,
   onClose,
   onDelete,
 }: Readonly<{
   number: number;
   // Shown at once, from the board, while the rest loads.
   title: string | null;
+  // The board's column it is in, when the board shows it.
+  place: Place | null;
   // What the builder did on it so far, while it builds.
   trace: string[];
+  // The question it waits on, as the box above the columns shows it.
+  waiting: Waiting | null;
   onClose: () => void;
   onDelete: () => void;
 }>) {
@@ -46,17 +64,7 @@ export function CardPanel({
   const panel = read.data;
   const [sendProblem, setProblem] = useState<string | null>(null);
   const problem = sendProblem ?? read.problem;
-  // The card, or what the builder does on it (while it builds).
-  const [tab, setTab] = useState<"card" | "trace">("card");
-  useEffect(() => {
-    const close = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onClose();
-    };
-    window.addEventListener("keydown", close);
-    return () => {
-      window.removeEventListener("keydown", close);
-    };
-  }, [onClose]);
+  useCloseOnEscape(onClose);
   const pick = (type: CardType | null) => {
     if (!panel) return;
     // Shown at once; the server's next answer confirms it.
@@ -79,17 +87,29 @@ export function CardPanel({
         aria-label={t("factory.panel.cardLabel", { number })}
         className="relative flex h-full w-[460px] max-w-full animate-slide-in flex-col overflow-y-auto bg-card shadow-[-12px_0_40px_-16px_rgb(20_24_36/0.25)]"
       >
-        <PanelHead number={number} url={panel?.url ?? null} onClose={onClose} />
+        <PanelHead
+          number={number}
+          url={panel?.url ?? null}
+          onClose={onClose}
+          chip={panel && <TypeMenu type={panel.type} onPick={pick} />}
+        />
         {problem && (
           <p className="px-5 pt-4 text-[13px] text-destructive">{problem}</p>
         )}
-        {trace.length > 0 && <Tabs tab={tab} onTab={setTab} steps={trace} />}
-        {tab === "trace" && trace.length > 0 ? (
-          <div className="p-5">
-            <AgentTrace steps={trace} live />
-          </div>
+        {panel ? (
+          <Body
+            panel={panel}
+            place={place}
+            trace={trace}
+            waiting={waiting}
+            // The answer is on the card now: read it again, so its bubble
+            // and the new status show.
+            onSent={() => {
+              void queryClient.invalidateQueries({ queryKey: [path] });
+            }}
+          />
         ) : (
-          <Shown panel={panel} problem={problem} title={title} onPick={pick} />
+          !problem && <Loading title={title} />
         )}
         {panel && (
           <DeleteCard
@@ -103,15 +123,34 @@ export function CardPanel({
   );
 }
 
+function useCloseOnEscape(onClose: () => void) {
+  useEffect(() => {
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", close);
+    return () => {
+      window.removeEventListener("keydown", close);
+    };
+  }, [onClose]);
+}
+
 function PanelHead({
   number,
   url,
+  chip,
   onClose,
-}: Readonly<{ number: number; url: string | null; onClose: () => void }>) {
+}: Readonly<{
+  number: number;
+  url: string | null;
+  chip: ReactNode;
+  onClose: () => void;
+}>) {
   const t = useTranslation().t;
   return (
     <header className="flex items-center gap-2 border-b border-border-soft px-5 py-3.5">
       <span className="text-[13px] text-muted-foreground">#{number}</span>
+      {chip}
       <span className="flex-1" />
       {url && (
         <a
@@ -136,68 +175,6 @@ function PanelHead({
   );
 }
 
-// The card, or its trace while the builder is on it.
-function Tabs({
-  tab,
-  onTab,
-  steps,
-}: Readonly<{
-  tab: "card" | "trace";
-  onTab: (tab: "card" | "trace") => void;
-  steps: string[];
-}>) {
-  const t = useTranslation().t;
-  const tabs = [
-    { id: "card" as const, name: t("builder.trace.card") },
-    { id: "trace" as const, name: t("builder.trace.tab", { n: steps.length }) },
-  ];
-  return (
-    <div
-      role="tablist"
-      className="flex gap-1 border-b border-border-soft px-5 pt-2"
-    >
-      {tabs.map((one) => (
-        <button
-          key={one.id}
-          type="button"
-          role="tab"
-          aria-selected={tab === one.id}
-          onClick={() => {
-            onTab(one.id);
-          }}
-          className={cn(
-            "-mb-px inline-flex items-center gap-1.5 border-b-2 px-2.5 py-2 text-[13px]",
-            tab === one.id
-              ? "border-foreground font-semibold text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {one.id === "trace" && (
-            <SquareTerminal aria-hidden className="size-3.5" />
-          )}
-          {one.name}
-        </button>
-      ))}
-    </div>
-  );
-}
-
-// The card's own page: what it is, or a sketch of it while it loads.
-function Shown({
-  panel,
-  problem,
-  title,
-  onPick,
-}: Readonly<{
-  panel: Panel | null;
-  problem: string | null;
-  title: string | null;
-  onPick: (type: CardType | null) => void;
-}>) {
-  if (panel) return <Body panel={panel} onPick={onPick} />;
-  return problem ? null : <Loading title={title} />;
-}
-
 function Loading({ title }: Readonly<{ title: string | null }>) {
   return (
     <div className="grid gap-3 p-5">
@@ -213,29 +190,100 @@ function Loading({ title }: Readonly<{ title: string | null }>) {
   );
 }
 
+// The icon for where the card is: building, waiting for you, ready for
+// review, done (a hand for waiting; the bell is for the Needs you part).
+const WHERE: Record<Where, LucideIcon> = {
+  building: Hammer,
+  asking: Hand,
+  review: GitPullRequest,
+  done: CircleCheck,
+  other: ListTodo,
+};
+
+// The parts, top to bottom: the head (title and the one status line), what
+// Needs you (only an open question), the pull request, what it asks for and
+// the History.
 function Body({
   panel,
-  onPick,
-}: Readonly<{ panel: Panel; onPick: (type: CardType | null) => void }>) {
+  place,
+  trace,
+  waiting,
+  onSent,
+}: Readonly<{
+  panel: Panel;
+  place: Place | null;
+  trace: string[];
+  waiting: Waiting | null;
+  onSent: () => void;
+}>) {
   const t = useTranslation().t;
+  const open = openAsk(panel.said);
+  const status = statusOf(
+    {
+      place,
+      building: panel.building,
+      planned: panel.plan !== null,
+      said: panel.said,
+    },
+    t,
+  );
+  const Where = WHERE[status.where];
   return (
     <div className="grid gap-6 px-5 py-5">
-      <div className="grid gap-3">
+      <header className="grid gap-2.5">
         <h2 className="text-base leading-snug font-semibold">{panel.title}</h2>
-        <TypePicker type={panel.type} onPick={onPick} />
-        <p className="flex items-center gap-2 rounded-xl bg-ground px-3 py-2 text-[13px] text-foreground-2">
-          <KoboldHead size={20} /> {panel.status}
+        <p
+          className={cn(
+            STEP,
+            "flex items-center gap-2 rounded-xl bg-ground px-3 py-2",
+          )}
+        >
+          <Where aria-hidden className={ICON} />
+          {status.words}
         </p>
-      </div>
+      </header>
+      {open && (
+        <section
+          aria-label={t("factory.panel.needsYou")}
+          className="grid gap-3 rounded-xl border border-warning/40 bg-warning/[0.07] p-4"
+        >
+          <Heading icon={Bell}>{t("factory.panel.needsYou")}</Heading>
+          {waiting ? (
+            <AskForm waiting={waiting} onSent={onSent} />
+          ) : (
+            <div className={STEP}>
+              <Markdown text={open.text} />
+            </div>
+          )}
+        </section>
+      )}
       {panel.pullRequest && <PullRequest pr={panel.pullRequest} />}
       {panel.about && (
-        <Section title={t("factory.panel.asksFor")} text={panel.about} />
+        <section className="grid gap-2">
+          <Heading icon={FileText}>{t("factory.panel.asksFor")}</Heading>
+          <div className={STEP}>
+            <Markdown text={panel.about} />
+          </div>
+          {panel.plan && <Plan text={panel.plan} />}
+        </section>
       )}
-      {panel.plan && (
-        <Section title={t("factory.panel.plan")} text={panel.plan} />
-      )}
-      <Conversation said={panel.said} />
+      <History said={panel.said} trace={trace} />
     </div>
+  );
+}
+
+// The agreed plan, folded away under what the card asks for.
+function Plan({ text }: Readonly<{ text: string }>) {
+  const t = useTranslation().t;
+  return (
+    <details className="grid gap-2 text-xs text-faint">
+      <summary className="cursor-pointer hover:text-foreground">
+        {t("factory.panel.plan")}
+      </summary>
+      <div className={STEP}>
+        <Markdown text={text} />
+      </div>
+    </details>
   );
 }
 
@@ -259,48 +307,6 @@ function PullRequest({
         {state}
       </span>
     </a>
-  );
-}
-
-function Section({ title, text }: Readonly<{ title: string; text: string }>) {
-  return (
-    <section className="grid gap-2">
-      <h3 className="text-[13px] font-semibold text-muted-foreground">
-        {title}
-      </h3>
-      <div className="text-[13px] leading-relaxed">
-        <Markdown text={text} />
-      </div>
-    </section>
-  );
-}
-
-function Conversation({ said }: Readonly<{ said: Panel["said"] }>) {
-  const locale = useLocale();
-  const t = useTranslation().t;
-  if (said.length === 0) return null;
-  return (
-    <section className="grid gap-3">
-      <h3 className="text-[13px] font-semibold text-muted-foreground">
-        {t("factory.panel.conversation")}
-      </h3>
-      {said.map((one, at) => (
-        <div
-          key={at}
-          className={cn(
-            "grid gap-1 rounded-xl px-3.5 py-2.5 text-[13.5px] leading-relaxed",
-            one.by === "factory" ? "bg-ground" : "bg-wash",
-          )}
-        >
-          <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            {one.by === "factory" ? <KoboldHead size={16} /> : null}
-            {one.by === "factory" ? "Kobble" : one.author}
-            <span className="font-normal">· {momentIn(locale, one.at)}</span>
-          </span>
-          <Markdown text={one.text} />
-        </div>
-      ))}
-    </section>
   );
 }
 

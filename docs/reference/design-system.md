@@ -14,12 +14,12 @@ the same variables. Every word a page shows is in three languages: see
 
 ## The frame
 
-| Part      | What it is                                                                                                                                                                                                                                                                                                                                                                   | Where                                                    |
-| --------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
-| Ground    | The whole window, flat `--ground`. The sidebar sits on it.                                                                                                                                                                                                                                                                                                                   | `packages/dashboard/src/components/layout/shell.tsx`     |
-| Sidebar   | `--sidebar`, 224px wide, a line at its right, padding 16px 12px 12px: the kobold (or the company's logo) and the project's name, Home and System, then the work (Signals, Explorations, Factory, Releases), the customers (Personas) and the team's own pages, and at the bottom the update row (only when updates need the owner), Send feedback, Marketplace and Settings. | `packages/dashboard/src/components/layout/sidebar.tsx`   |
-| Page      | On the ground beside the sidebar, at most 1120px wide, padding 34px 40px 112px (24px at the top and 16px at the sides on a phone); an exploration fills the whole space.                                                                                                                                                                                                     | `packages/dashboard/src/components/layout/shell.tsx`     |
-| Page head | The title (22px, semibold, letter-spacing -0.015em) with the page's buttons on the right, and one line about the page (13px, `--muted-foreground`).                                                                                                                                                                                                                          | `packages/dashboard/src/components/layout/page-head.tsx` |
+| Part      | What it is                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | Where                                                    |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------- |
+| Ground    | The whole window, flat `--ground`. The sidebar sits on it.                                                                                                                                                                                                                                                                                                                                                                                                                  | `packages/dashboard/src/components/layout/shell.tsx`     |
+| Sidebar   | `--sidebar`, 224px wide, a line at its right, padding 16px 12px 12px: the kobold (or the company's logo) and the project's name, Home and System, then the work (Signals, Explorations, Factory, Releases), the customers (Personas) and the team's own pages, and at the bottom the kobolds' faces (one row under a thin line), the update row (only when updates need the owner), Send feedback, Marketplace and Settings; that foot stays pinned while the rest scrolls. | `packages/dashboard/src/components/layout/sidebar.tsx`   |
+| Page      | On the ground beside the sidebar, at most 1120px wide, padding 34px 40px 112px (24px at the top and 16px at the sides on a phone); an exploration fills the whole space.                                                                                                                                                                                                                                                                                                    | `packages/dashboard/src/components/layout/shell.tsx`     |
+| Page head | The title (22px, semibold, letter-spacing -0.015em) with the page's buttons on the right, and one line about the page (13px, `--muted-foreground`).                                                                                                                                                                                                                                                                                                                         | `packages/dashboard/src/components/layout/page-head.tsx` |
 
 A page draws its title with `PageHead` and gives its buttons as `actions`;
 they show on the right of the title. A button that belongs to one part of
@@ -96,10 +96,21 @@ hat colour; its file may say which (`face`), otherwise they come from its id
 and never change. Someone no persona stands for is an empty grey tile.
 
 A kobold's face stands free: no border, ring or tile, and hovering lifts it a
-little (`face.tsx` in `components/meet/`); a click opens the "Your kobolds"
-panel. Under a kobold's name, everything is in the secondary grey at the same
-size, never in colour. A resting kobold is drawn asleep, eyes closed
-(`asleep` on `KoboldHead`).
+little (`face.tsx` in `components/meet/`); a click opens the team's panel.
+In the sidebar the faces are one row, a working one breathing with a small
+green dot and a resting one calm and faded (`kobold-group.tsx`); the breathing
+and the fades stop when the computer asks for calm. A resting kobold is drawn
+asleep, eyes closed (`asleep` on `KoboldHead`).
+
+## A card's messages
+
+A card's side panel has at most one small heading per part (an icon, then
+the words), and uses few styles: one for headings (13px, semibold), one for
+steps (13px) and one for small times and day lines (12px, `--faint`). The
+timeline's builder steps are a round icon and one line with no name; a
+person's words are a `--wash` bubble with only their name. The box that waits
+for the owner is framed in `--warning` and looks the same above the columns
+and in the panel (`waiting-card.tsx`, `card-panel.tsx`).
 
 ## Motion
 

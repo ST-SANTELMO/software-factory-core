@@ -51,16 +51,6 @@ export function makerTag(
   });
 }
 
-export function builderTag(
-  number: number,
-  activity: string | null,
-  m: Words = ENGLISH,
-): string {
-  return activity
-    ? m("meet.tag.builderAt", { number, activity })
-    : m("meet.tag.builder", { number });
-}
-
 export function testerTag(
   test: { status: string; day: number; days: number },
   persona: string,
@@ -150,13 +140,52 @@ export function madeLast(
   return made ? m("meet.last.maker", { label: made.label }) : null;
 }
 
-// --- Who is shown, working or resting, lit.
+// --- The calm status in the sidebar's row of faces.
 
-// The sidebar lists everybody; Tinker, Doodle's helper, only while it
-// works.
-export function shownInGroup(now: Now): Member[] {
-  return TEAM.filter((one) => one.id !== "maker" || now.maker !== undefined);
+// What each working kobold does, in a few plain words that name the job and
+// never its steps: they change only when a kobold starts or stops a job (or
+// Bolt takes another card), whatever the live lines say meanwhile. A resting
+// kobold has none.
+export function calmJobs(
+  now: Now,
+  building: number | null,
+  m: Words = ENGLISH,
+): Now {
+  const jobs: Now = {};
+  for (const member of TEAM)
+    if (now[member.id] !== undefined)
+      jobs[member.id] = jobOf(member.id, building, m);
+  return jobs;
 }
+
+function jobOf(id: TeamId, building: number | null, m: Words): string {
+  if (id !== "builder") return m(`meet.calm.${id}`);
+  return building === null
+    ? m("meet.calm.builderCard")
+    : m("meet.calm.builder", { number: building });
+}
+
+// What a face says when pointed at, and what a screen reader hears.
+export function faceSays(
+  member: Pick<Member, "id" | "name">,
+  jobs: Now,
+  m: Words = ENGLISH,
+): string {
+  return m("meet.calm.says", {
+    name: member.name,
+    job: jobs[member.id] ?? m("meet.resting"),
+  });
+}
+
+// The quiet line under the faces: how many are at work.
+export function atWorkLine(jobs: Now, m: Words = ENGLISH): string {
+  const count = TEAM.filter((one) => jobs[one.id] !== undefined).length;
+  return count === 0
+    ? m("meet.calm.allResting")
+    : m("meet.calm.atWork", { count });
+}
+
+// --- Who is shown, working or resting, lit.
 
 export const isWorking = (now: Now, id: TeamId): boolean =>
   now[id] !== undefined;

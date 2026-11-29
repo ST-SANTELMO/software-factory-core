@@ -44,8 +44,6 @@
   },
   "tag": {
     "maker": "Making variant {{version}} to try · {{soon}} · nothing to do until it's ready",
-    "builder": "Building card #{{number}} · nothing to do, it asks here if it gets stuck",
-    "builderAt": "Building card #{{number}}: {{activity}} · nothing to do, it asks here if it gets stuck",
     "testerQueued": "Waiting its turn to be {{persona}} · nothing to do, what they run into shows below",
     "testerRunning": "Living day {{day}} of {{days}} as {{persona}} · nothing to do, what they run into shows below",
     "testerDone_one": "Lived {{count}} day as {{persona}} · nothing to do, what they ran into shows below",
@@ -67,5 +65,18 @@
     "builder": "Built card #{{number}}, “{{title}}”",
     "explorer": "Thought through “{{title}}”",
     "maker": "Made prototype “{{label}}”"
+  },
+  "calm": {
+    "support": "Answering a question",
+    "explorer": "Exploring an idea",
+    "maker": "Making a prototype",
+    "builder": "Building #{{number}}",
+    "builderCard": "Building a card",
+    "tester": "Testing with a persona",
+    "sorter": "Sorting signals",
+    "says": "{{name}} · {{job}}",
+    "atWork_one": "{{count}} at work",
+    "atWork_other": "{{count}} at work",
+    "allResting": "All resting"
   }
 }

@@ -44,8 +44,6 @@
   },
   "tag": {
     "maker": "Macht Variante {{version}} zum Ausprobieren · {{soon}} · nichts zu tun, bis sie fertig ist",
-    "builder": "Baut Karte #{{number}} · nichts zu tun, er fragt hier nach, wenn er nicht weiterkommt",
-    "builderAt": "Baut Karte #{{number}}: {{activity}} · nichts zu tun, er fragt hier nach, wenn er nicht weiterkommt",
     "testerQueued": "Wartet, bis es {{persona}} sein darf · nichts zu tun, worauf es stößt, steht unten",
     "testerRunning": "Lebt Tag {{day}} von {{days}} als {{persona}} · nichts zu tun, worauf es stößt, steht unten",
     "testerDone_one": "Hat {{count}} Tag als {{persona}} gelebt · nichts zu tun, worauf es gestoßen ist, steht unten",
@@ -67,5 +65,18 @@
     "builder": "Hat Karte #{{number}} gebaut, „{{title}}“",
     "explorer": "Hat „{{title}}“ durchdacht",
     "maker": "Hat den Prototyp „{{label}}“ gemacht"
+  },
+  "calm": {
+    "support": "Beantwortet eine Frage",
+    "explorer": "Erkundet eine Idee",
+    "maker": "Baut einen Prototyp",
+    "builder": "Baut #{{number}}",
+    "builderCard": "Baut eine Karte",
+    "tester": "Testet mit einer Persona",
+    "sorter": "Sortiert Signale",
+    "says": "{{name}} · {{job}}",
+    "atWork_one": "{{count}} bei der Arbeit",
+    "atWork_other": "{{count}} bei der Arbeit",
+    "allResting": "Alle ruhen"
   }
 }

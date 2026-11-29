@@ -1,5 +1,6 @@
 // A card on the Factory board, opened beside it on a click; while the
-// builder is on it, what it is doing right now; handed back from Stuck, that
+// builder is on it, only its small Building mark and its light (what it does
+// step by step is in the card's panel); handed back from Stuck, that
 // the owner's hint is with the builder; when its pull request clashes with
 // main, Resolve.
 
@@ -17,8 +18,6 @@ import type { FactoryCard } from "@/api/client";
 import { cn } from "@/lib/utils";
 
 import { TypeChip } from "@/components/card-type";
-import { NameTag } from "@/components/meet/name-tag";
-import { builderTag } from "@/lib/meet-view";
 import { ConflictBox, ResolvingLine } from "./conflict-box";
 
 // A card on the board: it rises in after the ones above it, lifts under the
@@ -68,9 +67,6 @@ export function Card({
       <span className="text-[13px] leading-[1.35] font-medium">
         {card.title}
       </span>
-      {building && (
-        <NameTag id="builder" line={builderTag(card.number, now, t)} />
-      )}
       {card.hint && !building && (
         <span className="inline-flex items-center gap-1.5 rounded-md bg-wash px-2 py-1 text-xs leading-snug font-medium text-wash-foreground">
           <MessageCircle

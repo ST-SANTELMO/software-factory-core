@@ -45,8 +45,6 @@
   },
   "tag": {
     "maker": "Prepara la variante {{version}} da provare · {{soon}} · niente da fare finché non è pronta",
-    "builder": "Costruisce la scheda #{{number}} · niente da fare, chiede qui se si blocca",
-    "builderAt": "Costruisce la scheda #{{number}}: {{activity}} · niente da fare, chiede qui se si blocca",
     "testerQueued": "Aspetta il suo turno per essere {{persona}} · niente da fare, ciò che incontra appare qui sotto",
     "testerRunning": "Vive il giorno {{day}} di {{days}} come {{persona}} · niente da fare, ciò che incontra appare qui sotto",
     "testerDone_one": "Ha vissuto {{count}} giorno come {{persona}} · niente da fare, ciò che ha incontrato appare qui sotto",
@@ -72,5 +70,19 @@
     "builder": "Ha costruito la scheda #{{number}}, «{{title}}»",
     "explorer": "Ha approfondito «{{title}}»",
     "maker": "Ha preparato il prototipo «{{label}}»"
+  },
+  "calm": {
+    "support": "Risponde a una domanda",
+    "explorer": "Esplora un'idea",
+    "maker": "Prepara un prototipo",
+    "builder": "Costruisce #{{number}}",
+    "builderCard": "Costruisce una scheda",
+    "tester": "Prova con una persona",
+    "sorter": "Smista i segnali",
+    "says": "{{name}} · {{job}}",
+    "atWork_one": "{{count}} al lavoro",
+    "atWork_many": "{{count}} al lavoro",
+    "atWork_other": "{{count}} al lavoro",
+    "allResting": "Tutti a riposo"
   }
 }

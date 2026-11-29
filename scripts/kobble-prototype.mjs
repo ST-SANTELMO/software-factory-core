@@ -96,7 +96,6 @@ async function answers(url) {
 packages();
 const folder = demo();
 const api = await freePort();
-const page = await freePort();
 const children = [
   // Dev mode: the server starts again by itself when the kobold changes one
   // of its files, as the page reloads by itself through Vite.
@@ -115,19 +114,49 @@ const children = [
   ),
 ];
 const config = join(folder, "vite.prototype.mjs");
-writeFileSync(
-  config,
-  `import base from ${JSON.stringify(join(copy, "packages/dashboard/vite.config.ts"))};
+const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
+
+// Vite on a free port. Another prototype starting at the same moment can
+// take the port between looking for it and binding it, and Vite then ends
+// at once: try again on another port instead of ending without a word.
+async function startPage() {
+  for (let attempt = 1; ; attempt += 1) {
+    const port = await freePort();
+    writeFileSync(
+      config,
+      `import base from ${JSON.stringify(join(copy, "packages/dashboard/vite.config.ts"))};
 export default { ...base, root: ${JSON.stringify(join(copy, "packages/dashboard"))},
-  server: { ...base.server, port: ${page}, strictPort: true, proxy: { "/api": "http://127.0.0.1:${api}" } } };
+  server: { ...base.server, port: ${port}, strictPort: true, proxy: { "/api": "http://127.0.0.1:${api}" } } };
 `,
-);
-children.push(
-  spawn(join(copy, "node_modules/.bin/vite"), ["--config", config], {
-    cwd: join(copy, "packages/dashboard"),
-    stdio: "inherit",
-  }),
-);
+    );
+    const child = spawn(
+      join(copy, "node_modules/.bin/vite"),
+      ["--config", config],
+      {
+        cwd: join(copy, "packages/dashboard"),
+        stdio: "inherit",
+      },
+    );
+    let ended = false;
+    child.once("exit", () => {
+      ended = true;
+    });
+    const address = `http://127.0.0.1:${port}/`;
+    const until = Date.now() + 120_000;
+    while (!ended && !(await answers(address))) {
+      if (Date.now() > until)
+        throw new Error(`The prototype did not answer on ${address}.`);
+      await sleep(300);
+    }
+    // Something else holding the port could answer before Vite ends.
+    await sleep(600);
+    if (!ended) return { child, url: address };
+    if (attempt >= 5)
+      throw new Error("The page could not start on a free port.");
+  }
+}
+const started = await startPage();
+children.push(started.child);
 const stop = () => {
   for (const child of children) child.kill("SIGTERM");
   process.exit(0);
@@ -135,14 +164,11 @@ const stop = () => {
 process.on("SIGTERM", stop);
 process.on("SIGINT", stop);
 for (const child of children) child.on("exit", stop);
-const url = `http://127.0.0.1:${page}/`;
+const url = started.url;
 const until = Date.now() + 120_000;
-while (
-  !(await answers(`http://127.0.0.1:${api}/api/kobble/signals`)) ||
-  !(await answers(url))
-) {
+while (!(await answers(`http://127.0.0.1:${api}/api/kobble/signals`))) {
   if (Date.now() > until)
     throw new Error(`The prototype did not answer on ${url}.`);
-  await new Promise((done) => setTimeout(done, 500));
+  await sleep(500);
 }
 console.log(`FACTORY_URL=${url}#signals`);

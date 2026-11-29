@@ -1,0 +1,208 @@
+- generic [ref=e5]:
+  - complementary [ref=e6]:
+    - generic [ref=e8]:
+      - button "Meet Sprocket and the team" [ref=e9] [cursor=pointer]
+      - generic [ref=e20]: Acme
+    - navigation "Overview" [ref=e21]:
+      - link "Home" [ref=e22] [cursor=pointer]:
+        - /url: "#/home"
+      - link [ref=e27] [cursor=pointer]:
+        - /url: "#/system"
+        - text: System
+        - generic [ref=e39]:
+          - text: Stopped
+          - img "Stopped" [ref=e40]
+    - navigation "Pages" [ref=e41]:
+      - generic [ref=e42]:
+        - generic [ref=e43]: Work
+        - link "Signals Sieve" [ref=e44] [cursor=pointer]:
+          - /url: "#/signals"
+          - text: Signals
+          - 'generic "Sieve: Sorts the signals that come in" [ref=e50]': Sieve
+        - link "Explorations Doodle 2" [ref=e64] [cursor=pointer]:
+          - /url: "#/explore"
+          - text: Explorations
+          - generic [ref=e68]:
+            - 'generic "Doodle: Thinks explorations through and makes prototypes" [ref=e69]': Doodle
+            - generic [ref=e82]: "2"
+        - link "Factory Bolt" [ref=e83] [cursor=pointer]:
+          - /url: "#/build"
+          - text: Factory
+          - 'generic "Bolt: Builds the agreed cards on the Factory board" [ref=e88]': Bolt
+        - link "Testing Mimic" [ref=e103] [cursor=pointer]:
+          - /url: "#/testing"
+          - text: Testing
+          - 'generic "Mimic: Lives a few days in the app as one of your personas" [ref=e110]': Mimic
+        - link "Releases" [ref=e122] [cursor=pointer]:
+          - /url: "#/releases"
+      - generic [ref=e127]:
+        - generic [ref=e128]: Customers
+        - link "Personas" [ref=e129] [cursor=pointer]:
+          - /url: "#/personas"
+    - navigation "Your kobolds" [ref=e136]:
+      - button "Sprocket Resting" [ref=e138] [cursor=pointer]:
+        - generic [ref=e150]:
+          - generic [ref=e151]: Sprocket
+          - generic [ref=e152]: Resting
+      - button "Doodle Resting" [ref=e153] [cursor=pointer]:
+        - generic [ref=e166]:
+          - generic [ref=e167]: Doodle
+          - generic [ref=e168]: Resting
+      - button "Tinker Resting" [ref=e169] [cursor=pointer]:
+        - generic [ref=e181]:
+          - generic [ref=e182]: Tinker
+          - generic [ref=e183]: Resting
+      - 'button "Bolt Building #9001" [ref=e184] [cursor=pointer]':
+        - generic [ref=e200]:
+          - generic [ref=e201]: Bolt
+          - generic [ref=e202]: "Building #9001"
+      - button "Mimic Resting" [ref=e203] [cursor=pointer]:
+        - generic [ref=e215]:
+          - generic [ref=e216]: Mimic
+          - generic [ref=e217]: Resting
+      - button "Sieve Resting" [ref=e218] [cursor=pointer]:
+        - generic [ref=e232]:
+          - generic [ref=e233]: Sieve
+          - generic [ref=e234]: Resting
+    - generic [ref=e235]:
+      - button "Open on your iPad" [ref=e236] [cursor=pointer]
+      - button "Send feedback" [ref=e240] [cursor=pointer]
+      - navigation "The factory" [ref=e245]:
+        - link "Marketplace" [ref=e246] [cursor=pointer]:
+          - /url: "#/extensions"
+        - link "Settings" [ref=e250] [cursor=pointer]:
+          - /url: "#/settings"
+  - main [ref=e255]:
+    - generic [ref=e256]:
+      - generic [ref=e258]:
+        - heading "Factory" [level=1] [ref=e260]
+        - generic [ref=e261]:
+          - generic [ref=e262]:
+            - switch "Building 2 cards" [checked] [ref=e263] [cursor=pointer]
+            - text: Building 2 cards
+          - button "Read it again" [ref=e266] [cursor=pointer]
+      - paragraph [ref=e267]: Made-up cards, to try how a card's messages read. Open one.
+      - generic [ref=e268]:
+        - region "To do" [ref=e269]:
+          - generic [ref=e270]:
+            - heading "To do 1" [level=2] [ref=e271]:
+              - generic [ref=e274]: To do
+              - generic [ref=e275]: "1"
+            - paragraph [ref=e276]: Waiting to be built
+          - button "#9004 Remind riders about a late pick-up Feature" [ref=e278] [cursor=pointer]:
+            - generic [ref=e279]: "#9004"
+            - generic [ref=e280]: Remind riders about a late pick-up
+            - generic [ref=e281]: Feature
+        - region "Building" [ref=e286]:
+          - generic [ref=e287]:
+            - heading "Building 2" [level=2] [ref=e288]:
+              - generic [ref=e292]: Building
+              - generic [ref=e293]: "2"
+            - paragraph [ref=e294]: The builder is on it
+          - generic [ref=e295]:
+            - button "#9001 Building Show saved routes on the map Feature" [active] [ref=e296] [cursor=pointer]:
+              - generic [ref=e299]:
+                - text: "#9001"
+                - generic [ref=e300]: Building
+              - generic [ref=e303]: Show saved routes on the map
+              - generic [ref=e304]: Feature
+            - button "#9002 Building Let a rider rename a saved route Improvement" [ref=e309] [cursor=pointer]:
+              - generic [ref=e312]:
+                - text: "#9002"
+                - generic [ref=e313]: Building
+              - generic [ref=e316]: Let a rider rename a saved route
+              - generic [ref=e317]: Improvement
+        - region "Review" [ref=e322]:
+          - generic [ref=e323]:
+            - heading "Review 1" [level=2] [ref=e324]:
+              - generic [ref=e328]: Review
+              - generic [ref=e329]: "1"
+            - paragraph [ref=e330]: Waiting for your review
+          - button "#9003 Fix the wrong price on a long trip Bug Pull request" [ref=e332] [cursor=pointer]:
+            - generic [ref=e333]: "#9003"
+            - generic [ref=e334]: Fix the wrong price on a long trip
+            - generic [ref=e335]: Bug
+            - link "Pull request" [ref=e346]:
+              - /url: "#12"
+        - region "Done" [ref=e354]:
+          - generic [ref=e355]:
+            - heading "Done 0" [level=2] [ref=e356]:
+              - generic [ref=e360]: Done
+              - generic [ref=e361]: "0"
+            - paragraph [ref=e362]: Merged or closed
+          - paragraph [ref=e364]: Nothing here
+      - generic [ref=e365]:
+        - button "Close" [ref=e366] [cursor=pointer]
+        - 'complementary "Card #9001" [ref=e367]':
+          - generic [ref=e368]:
+            - generic [ref=e369]: "#9001"
+            - button "Close" [ref=e370] [cursor=pointer]
+          - generic [ref=e374]:
+            - generic [ref=e375]:
+              - heading "Show saved routes on the map" [level=2] [ref=e376]
+              - radiogroup "Type" [ref=e377]:
+                - radio "Bug" [ref=e378] [cursor=pointer]
+                - radio "Feature" [checked] [ref=e388] [cursor=pointer]
+                - radio "Improvement" [ref=e392] [cursor=pointer]
+              - paragraph [ref=e396]: Waiting for your answer
+              - button "See what it's doing" [ref=e398] [cursor=pointer]
+            - generic [ref=e399]:
+              - heading "What it asks for" [level=3] [ref=e400]
+              - paragraph [ref=e403]:
+                - text: Riders save routes they ride often. Show them on the map in one colour, so a rider sees them without opening the list.
+                - emphasis [ref=e404]: (Made-up card, to try how its messages read.)
+            - generic [ref=e405]:
+              - heading "Conversation" [level=3] [ref=e406]
+              - list [ref=e407]:
+                - listitem [ref=e408]:
+                  - paragraph [ref=e415]:
+                    - generic [ref=e416]: Plan agreed
+                    - generic [ref=e417]: Nov 26, 10:02 AM
+                - listitem [ref=e418]:
+                  - paragraph [ref=e423]:
+                    - generic [ref=e424]: Started building
+                    - generic [ref=e425]: Nov 26, 11:15 AM
+                - listitem [ref=e426]:
+                  - paragraph [ref=e433]:
+                    - generic [ref=e434]: Session 1 of 3 done
+                    - generic [ref=e435]: Nov 26, 11:48 AM
+                - listitem [ref=e436]:
+                  - paragraph [ref=e443]:
+                    - generic [ref=e444]: Session 2 of 3 done
+                    - generic [ref=e445]: Nov 26, 12:20 PM
+                - listitem [ref=e446]:
+                  - paragraph [ref=e451]:
+                    - generic [ref=e452]: "Checks: tests, 2 failed"
+                    - generic [ref=e453]: Nov 26, 12:42 PM
+                - listitem [ref=e454]:
+                  - generic [ref=e461]:
+                    - generic [ref=e462]:
+                      - text: Sam
+                      - generic [ref=e463]: · Nov 26, 01:05 PM
+                    - paragraph [ref=e465]: Please keep the saved routes in one colour, not one per route.
+                - listitem [ref=e466]:
+                  - paragraph [ref=e473]:
+                    - generic [ref=e474]: Session 3 of 3 done
+                    - generic [ref=e475]: Nov 26, 01:40 PM
+                - listitem [ref=e476]:
+                  - generic [ref=e482]:
+                    - generic [ref=e483]:
+                      - text: Kobble
+                      - generic [ref=e494]: · Nov 26, 02:10 PM
+                    - generic [ref=e495]:
+                      - paragraph [ref=e496]:
+                        - strong [ref=e497]: "One question before I go on:"
+                        - text: should a saved route show for every rider on a shared account, or only for the rider who saved it?
+                      - paragraph [ref=e498]: I would suggest only the rider who saved it.
+          - generic [ref=e499]:
+            - button "Delete card" [disabled]
+  - region "Sprocket" [ref=e500]:
+    - generic [ref=e501]:
+      - button "Meet Sprocket and the team" [ref=e502] [cursor=pointer]
+      - button "Sprocket · your support kobold Ask Sprocket anything ⌘J" [ref=e513] [cursor=pointer]:
+        - generic [ref=e514]:
+          - generic [ref=e515]:
+            - text: Sprocket
+            - generic [ref=e516]: · your support kobold
+          - generic [ref=e517]: Ask Sprocket anything
+        - generic [ref=e518]: ⌘J

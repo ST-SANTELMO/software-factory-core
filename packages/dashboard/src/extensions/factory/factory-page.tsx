@@ -10,7 +10,7 @@
 import { Link } from "react-router";
 import type { TFunction } from "i18next";
 import { ArrowUpRight, LoaderCircle, Plug, RefreshCw } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { type FactoryState, messageOf, post } from "@/api/client";
@@ -26,7 +26,7 @@ import { CARD } from "@/components/page-bits";
 
 import { Card, OpenCard } from "./board-card";
 import { CardPanel } from "./card-panel";
-import { demoView, useMadeUpBoard } from "./prototype-demo";
+import { DEMO_FIRST, demoView, useMadeUpBoard } from "./prototype-demo";
 import { COLUMN_COLOURS, ColumnIcon } from "./column-icon";
 import { StuckList } from "./stuck-cards";
 import { WaitingCards } from "./waiting-card";
@@ -43,6 +43,15 @@ export function FactoryPage({ state }: Readonly<{ state: FactoryState }>) {
   const problem = made ? null : read.problem;
   const [said, say] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
+  // Prototype: with the made-up board, the first card opens by itself (once),
+  // so its messages are there to see the moment the page opens.
+  const opened = useRef(false);
+  useEffect(() => {
+    if (made && !opened.current) {
+      opened.current = true;
+      setOpen(DEMO_FIRST);
+    }
+  }, [made]);
   // Deleted cards leave the board at once; one GitHub refuses comes back.
   const [gone, setGone] = useState<number[]>([]);
   const remove = (number: number) => {

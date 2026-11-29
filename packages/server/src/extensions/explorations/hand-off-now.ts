@@ -28,22 +28,16 @@ export function handOffRunner(
         store: options.store,
         onActivity: step,
       });
-      const handed = await handOff(
-        options.store(),
-        id,
-        options.cards,
-        async (on) => {
-          const spec = await write(on);
+      const handed = await handOff(options.store(), id, options.cards, write, {
+        // Only when a card is to be made: kept for later, none is.
+        onCard: () => {
           stage("card");
-          return spec;
         },
-        {
-          testing: options.testing(),
-          unmade: unmadeOf(options.project),
-          ...(options.pastBuilds ? { past: options.pastBuilds } : {}),
-          limit: askOverMinutes(options.root),
-        },
-      );
+        testing: options.testing(),
+        unmade: unmadeOf(options.project),
+        ...(options.pastBuilds ? { past: options.pastBuilds } : {}),
+        limit: askOverMinutes(options.root),
+      });
       if (!handed.later) {
         stage("prototypes");
         await prototypes.removeAll(id);

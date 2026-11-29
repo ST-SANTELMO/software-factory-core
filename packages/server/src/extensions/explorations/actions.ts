@@ -174,6 +174,7 @@ export async function handOff(
     more,
   );
   if (later) return later;
+  more.onCard?.();
   const text = cardText(written, exploration.id, agreed?.key);
   // Handed off agreed: straight to To do, the go-ahead to build it. An
   // exploration of a Backlog issue fills in that issue instead.
@@ -203,6 +204,8 @@ type HandOffMore = {
   // Minutes of building over which it is kept for later; 0 or none never.
   limit?: number;
   now?: Date;
+  // Told when the card is to be made (not when it is kept for later).
+  onCard?: () => void;
 };
 
 // The spec kept for later, when the board's agreement is still the same;

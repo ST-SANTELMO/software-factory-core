@@ -28,7 +28,8 @@
   "keptLater": "Kept for later: the builder would need about {{span}}, longer than your limit.",
   "span": {
     "minutes": "{{low}}–{{high}} min",
-    "hours": "{{low}}–{{high}} h"
+    "hours": "{{low}}–{{high}} h",
+    "hour": "{{n}} h"
   },
   "doneLine": "{{handed}} handed off · {{dropped}} dropped",
   "dropped": "Dropped",

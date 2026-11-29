@@ -28,7 +28,8 @@
   "keptLater": "Für später aufgehoben: Der Bauer bräuchte etwa {{span}}, länger als dein Limit.",
   "span": {
     "minutes": "{{low}}–{{high}} Min.",
-    "hours": "{{low}}–{{high}} Std."
+    "hours": "{{low}}–{{high}} Std.",
+    "hour": "{{n}} Std."
   },
   "doneLine": "{{handed}} übergeben · {{dropped}} verworfen",
   "dropped": "Verworfen",

@@ -66,14 +66,33 @@ const ASKS = new Set([
 const kindOf = (one: Said) => (one.note && KINDS[one.note]) || OTHER;
 const asks = (one: Said) => one.by === "factory" && !!one.note && ASKS.has(one.note);
 
-// The first line of a note, without its marks, to say what it is about.
-function firstLine(text: string): string {
-  const line =
-    text
-      .split("\n")
-      .map((one) => one.replace(/[*_`#>-]/g, "").trim())
-      .find((one) => one.length > 0) ?? "";
-  return line;
+// One short line for a builder note, in its own words: which session of
+// three it finished, which check failed. Never the note's own text again.
+function lineAt(said: Said[], at: number): string {
+  const one = said[at];
+  if (!one) return "";
+  switch (one.note) {
+    case "progress": {
+      const before = said.slice(0, at);
+      const started = before.findLastIndex((was) => was.note === "started");
+      const n =
+        before.slice(started + 1).filter((was) => was.note === "progress")
+          .length + 1;
+      return `Session ${String(Math.min(n, 3))} of 3 done`;
+    }
+    case "checks-failed": {
+      const failed = /([a-z][a-z ]*?):\s*\**(\d+ failed)/i.exec(one.text);
+      return failed?.[1] && failed[2]
+        ? `Checks: ${failed[1].trim()}, ${failed[2]}`
+        : "Some checks failed";
+    }
+    case "review-ready":
+      return "Ready for your review";
+    case "fixed":
+      return "Review comments answered";
+    default:
+      return kindOf(one).label;
+  }
 }
 
 export function Conversation({ said }: Readonly<{ said: Panel["said"] }>) {
@@ -125,7 +144,12 @@ function Folded({ said }: Readonly<{ said: Said[] }>) {
         one.by === "person" ? (
           <Bubble key={at} one={one} />
         ) : (
-          <FoldedNote key={at} one={one} open={one === last && asks(one)} />
+          <FoldedNote
+            key={at}
+            one={one}
+            line={lineAt(said, at)}
+            open={one === last && asks(one)}
+          />
         ),
       )}
     </>
@@ -134,11 +158,11 @@ function Folded({ said }: Readonly<{ said: Said[] }>) {
 
 function FoldedNote({
   one,
+  line,
   open: opened,
-}: Readonly<{ one: Said; open: boolean }>) {
+}: Readonly<{ one: Said; line: string; open: boolean }>) {
   const [open, setOpen] = useState(opened);
   const locale = useLocale();
-  const kind = kindOf(one);
   return (
     <div className="min-w-0 rounded-xl bg-ground">
       <button
@@ -156,10 +180,7 @@ function FoldedNote({
             open && "rotate-90",
           )}
         />
-        <span className="flex-none font-medium">{kind.label}</span>
-        <span className="min-w-0 flex-1 truncate text-muted-foreground">
-          {firstLine(one.text)}
-        </span>
+        <span className="min-w-0 flex-1 truncate font-medium">{line}</span>
         <span className="flex-none text-xs text-muted-foreground">
           {momentIn(locale, one.at)}
         </span>
@@ -188,7 +209,7 @@ function Timeline({ said }: Readonly<{ said: Said[] }>) {
           {one.by === "person" || (asks(one) && one.note !== "checks-failed") ? (
             <BubbleStep one={one} />
           ) : (
-            <Step one={one} />
+            <Step one={one} line={lineAt(said, at)} />
           )}
         </li>
       ))}
@@ -209,17 +230,14 @@ function Dot({ icon: Icon, hot }: Readonly<{ icon: LucideIcon; hot?: boolean }>)
   );
 }
 
-function Step({ one }: Readonly<{ one: Said }>) {
+function Step({ one, line }: Readonly<{ one: Said; line: string }>) {
   const locale = useLocale();
   const kind = kindOf(one);
   return (
     <>
       <Dot icon={kind.icon} />
       <p className="flex min-w-0 flex-1 items-center gap-2 pt-0.5 text-[13px]">
-        <span className="flex-none font-medium">{kind.label}</span>
-        <span className="min-w-0 flex-1 truncate text-muted-foreground">
-          {firstLine(one.text)}
-        </span>
+        <span className="min-w-0 flex-1 truncate font-medium">{line}</span>
         <span className="flex-none text-xs text-muted-foreground">
           {momentIn(locale, one.at)}
         </span>

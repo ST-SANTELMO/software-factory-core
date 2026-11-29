@@ -1,6 +1,123 @@
 {
   "releases": [
     {
+      "version": "0.14.3",
+      "date": "2026-11-29",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Testing: personas live a few days in your app.",
+            "text": "A new page after the Factory replaces missions. Mimic writes a persona's story and a few days of situations, you change them, and Mimic lives them one day at a time in the browser, with a screenshot of every step. What the persona runs into comes back as signals at the moment it happened. Personas now keeps only the people."
+          },
+          {
+            "kind": "New",
+            "title": "Meet your kobolds.",
+            "text": "Each kobold shows a name tag where it works, saying what it is doing and whether you need to do anything. \"Your kobolds\" in the sidebar shows what each one is doing now, and a panel lets you meet the whole team."
+          },
+          {
+            "kind": "New",
+            "title": "Choices show their trade-offs side by side.",
+            "text": "On an exploration's board, a choice can have a short table: its options as columns and a row per point they differ on, the chosen one tinted."
+          },
+          {
+            "kind": "Changed",
+            "title": "Fix shows Bolt's plan first.",
+            "text": "Fix on a signal opens a popup where Bolt says what it would change and why. “Looks right, make the card” makes the card in To do with that plan, “Change” asks for another plan, and a second press no longer makes a second card."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle helps you compare really different ways.",
+            "text": "A new idea's first choice offers really different ways of solving it, a ready prototype comes with one telling state to try first, and after you tried it Doodle offers another way."
+          },
+          {
+            "kind": "Changed",
+            "title": "Several personas at once each get their own card.",
+            "text": "When Sprocket proposes several personas, each becomes a card with its own Add button, and adding one keeps the others' buttons."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Boards with more than 100 cards.",
+            "text": "Kobble now reads every card of a GitHub board, so a hand-off on a big board no longer says its card is missing."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Test: le personas vivono qualche giorno nella vostra app.",
+            "text": "Una nuova pagina dopo la Fabbrica, Test, sostituisce le missioni. Mimic scrive la storia di una persona e qualche giorno di situazioni, voi le cambiate, e Mimic le vive un giorno alla volta nel browser, con uno screenshot di ogni passo. Ciò che la persona incontra torna come segnali, nel momento in cui è successo. Personas ora tiene solo le persone."
+          },
+          {
+            "kind": "New",
+            "title": "Conoscete i vostri kobold.",
+            "text": "Ogni kobold mostra un cartellino dove lavora, che dice cosa sta facendo e se dovete fare qualcosa. \"I tuoi kobold\" nella barra laterale mostra cosa fa ciascuno adesso, e un pannello vi fa conoscere tutta la squadra."
+          },
+          {
+            "kind": "New",
+            "title": "Le scelte mostrano i loro compromessi fianco a fianco.",
+            "text": "Sulla lavagna di un'esplorazione, una scelta può avere una piccola tabella: le opzioni come colonne e una riga per ogni punto in cui differiscono, quella scelta evidenziata."
+          },
+          {
+            "kind": "Changed",
+            "title": "Correggi mostra prima il piano di Bolt.",
+            "text": "Correggi su un segnale apre un popup dove Bolt dice cosa cambierebbe e perché. “Va bene, crea la scheda” mette la scheda in Da fare con quel piano, “Cambia” chiede un altro piano, e premere una seconda volta non crea più una seconda scheda."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle vi aiuta a confrontare modi davvero diversi.",
+            "text": "La prima scelta di una nuova idea offre modi davvero diversi di risolverla, un prototipo pronto arriva con uno stato significativo da provare per primo, e dopo averlo provato Doodle propone un altro modo."
+          },
+          {
+            "kind": "Changed",
+            "title": "Più personas insieme hanno ognuno la propria scheda.",
+            "text": "Quando Sprocket propone più personas, ognuno diventa una scheda con il proprio pulsante Aggiungi, e aggiungerne uno lascia i pulsanti degli altri."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Bacheche con più di 100 schede.",
+            "text": "Kobble ora legge tutte le schede di una bacheca GitHub, così un passaggio su una bacheca grande non dice più che la sua scheda manca."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Tests: Personas leben ein paar Tage in eurer App.",
+            "text": "Eine neue Seite nach der Fabrik, Tests, ersetzt die Missionen. Mimic schreibt die Geschichte einer Persona und ein paar Tage voller Situationen, ihr ändert sie, und Mimic lebt sie Tag für Tag im Browser, mit einem Screenshot jedes Schritts. Worauf die Persona stößt, kommt als Signale zurück, an dem Moment, an dem es passiert ist. Personas enthält jetzt nur noch die Menschen."
+          },
+          {
+            "kind": "New",
+            "title": "Lernt eure Kobolde kennen.",
+            "text": "Jeder Kobold zeigt ein Namensschild dort, wo er arbeitet, und sagt, was er gerade tut und ob ihr etwas tun müsst. \"Deine Kobolde\" in der Seitenleiste zeigt, was jeder gerade tut, und in einem Panel lernt ihr das ganze Team kennen."
+          },
+          {
+            "kind": "New",
+            "title": "Entscheidungen zeigen ihre Abwägungen nebeneinander.",
+            "text": "Auf dem Board einer Exploration kann eine Entscheidung eine kleine Tabelle haben: die Optionen als Spalten und eine Zeile pro Punkt, in dem sie sich unterscheiden, die gewählte eingefärbt."
+          },
+          {
+            "kind": "Changed",
+            "title": "Beheben zeigt zuerst Bolts Plan.",
+            "text": "Beheben bei einem Signal öffnet ein Popup, in dem Bolt sagt, was er ändern würde und warum. „Passt, Karte anlegen“ legt die Karte in Zu erledigen mit diesem Plan an, „Ändern“ bittet um einen anderen Plan, und ein zweiter Klick legt keine zweite Karte mehr an."
+          },
+          {
+            "kind": "Changed",
+            "title": "Doodle hilft euch, wirklich verschiedene Wege zu vergleichen.",
+            "text": "Die erste Entscheidung einer neuen Idee bietet wirklich verschiedene Wege, sie zu lösen, ein fertiger Prototyp kommt mit einem aufschlussreichen Zustand, den ihr zuerst ausprobiert, und nachdem ihr ihn ausprobiert habt, bietet Doodle einen anderen Weg an."
+          },
+          {
+            "kind": "Changed",
+            "title": "Mehrere Personas auf einmal bekommen je ihre eigene Karte.",
+            "text": "Wenn Sprocket mehrere Personas vorschlägt, wird jede zu einer Karte mit eigenem Hinzufügen-Knopf, und wenn ihr eine hinzufügt, bleiben die Knöpfe der anderen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Boards mit mehr als 100 Karten.",
+            "text": "Kobble liest jetzt alle Karten eines GitHub-Boards, sodass eine Übergabe auf einem großen Board nicht mehr sagt, ihre Karte fehle."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.14.2",
       "date": "2026-11-27",
       "notes": {

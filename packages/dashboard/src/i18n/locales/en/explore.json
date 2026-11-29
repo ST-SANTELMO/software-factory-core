@@ -234,6 +234,7 @@
     "change_prototype": "Asked Tinker to change the prototype",
     "another_way": "Asked Tinker for another variant",
     "dig_deeper": "Asked Tinker to go further with one variant",
+    "keep_variant": "Kept one variant as the baseline",
     "look_at_world": "Looked at the made-up data",
     "world_rows": "Looked at the made-up data",
     "change_world": "Changed the made-up data",

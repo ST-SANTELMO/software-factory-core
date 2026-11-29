@@ -235,6 +235,7 @@
     "change_prototype": "Ha chiesto a Tinker di cambiare il prototipo",
     "another_way": "Ha chiesto a Tinker un'altra variante",
     "dig_deeper": "Ha chiesto a Tinker di approfondire una variante",
+    "keep_variant": "Ha tenuto una variante come nuova base",
     "look_at_world": "Ha guardato i dati inventati",
     "world_rows": "Ha guardato i dati inventati",
     "change_world": "Ha cambiato i dati inventati",

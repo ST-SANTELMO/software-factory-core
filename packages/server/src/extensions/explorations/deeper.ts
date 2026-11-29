@@ -1,6 +1,7 @@
 // Digging deeper into one variant: the team picked a direction, so the
 // prototype keeps that variant as its base, the other variants' code goes,
 // and new variants refine the kept one (at most three), in one maker run.
+// Without new variants, the picked one is simply the new baseline.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
@@ -24,9 +25,9 @@ export function deeperIn(
     (one) => one.key === keep.trim().toUpperCase(),
   );
   if (!kept) throw new Refused(`Prototype ${made.key} has no variant ${keep}.`);
-  if (ways.length === 0 || ways.length > MOST_NEW)
+  if (ways.length > MOST_NEW)
     throw new Refused(
-      `Give one to ${String(MOST_NEW)} new variants of ${kept.key}.`,
+      `Give at most ${String(MOST_NEW)} new variants of ${kept.key}.`,
     );
   const dropped = (made.variants ?? [])
     .filter((one) => one.key !== kept.key)
@@ -48,6 +49,12 @@ export function deeperIn(
     dropped.length > 0
       ? ` and take out the code of the other variants (${dropped.join(", ")}), so only ${kept.key} is left`
       : "";
+  if (ways.length === 0)
+    return {
+      made: next,
+      keys,
+      request: `Keep variant ${kept.key} (“${kept.name}”) as the prototype's baseline${gone}, without the variant switch. Change nothing else.`,
+    };
   return {
     made: next,
     keys,
@@ -88,6 +95,22 @@ export function addDeeperTool(
       toolAnswer(() => {
         const keys = deeper(args.prototype, args.keep, args.ways);
         return `Digging deeper into ${args.keep.toUpperCase()}: the other variants go, and ${keys.join(", ")} are being made as refinements of it.`;
+      }),
+  );
+  server.registerTool(
+    "keep_variant",
+    {
+      description:
+        "When the team has picked one option of a choice whose options are a prototype's variants: that variant becomes the prototype's new baseline and the other variants go, from the board and from its code. The choice stays on the board, marked decided. One short maker run. Say in one line what you started.",
+      inputSchema: {
+        prototype: z.string().describe("The prototype (A, A2 …)."),
+        keep: z.string().describe("The variant picked (its letter)."),
+      },
+    },
+    (args) =>
+      toolAnswer(() => {
+        deeper(args.prototype, args.keep, []);
+        return `Keeping ${args.keep.toUpperCase()} as the baseline: the other variants go.`;
       }),
   );
 }

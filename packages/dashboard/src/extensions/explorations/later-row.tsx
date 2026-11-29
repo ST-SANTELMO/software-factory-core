@@ -19,7 +19,7 @@ import { explorationPath } from "./waiting-row";
 
 type Estimate = NonNullable<ExplorationRow["kept"]>["estimate"];
 
-// "40–70 min", "1–2 h": hours from 90 minutes, to the half hour.
+// "40–70 min", "1–2 h", "2 h": hours from 90 minutes, to the half hour.
 export function spanWords(estimate: Estimate, t: TFunction): string {
   if (estimate.high < 90)
     return t("explore.span.minutes", {
@@ -27,10 +27,10 @@ export function spanWords(estimate: Estimate, t: TFunction): string {
       high: estimate.high,
     });
   const hours = (minutes: number) => Math.round((minutes / 60) * 2) / 2;
-  return t("explore.span.hours", {
-    low: hours(estimate.low),
-    high: hours(estimate.high),
-  });
+  const [low, high] = [hours(estimate.low), hours(estimate.high)];
+  // Both ends round to the same: "2 h", never "2–2 h".
+  if (low === high) return t("explore.span.hour", { n: high });
+  return t("explore.span.hours", { low, high });
 }
 
 export function LaterRow({ row }: Readonly<{ row: ExplorationRow }>) {

@@ -198,6 +198,11 @@ test("over the limit it is kept for later, then built from its spec on Build now
     agreeChoices(factory.store);
     const made: string[] = [];
     let written = 0;
+    // The page shows "Making the card" only when one is made.
+    let cardsMade = 0;
+    const onCard = () => {
+      cardsMade++;
+    };
     const write = () => {
       written++;
       return Promise.resolve(`${SPEC}\nESTIMATE: 90-150 minutes`);
@@ -205,12 +210,14 @@ test("over the limit it is kept for later, then built from its spec on Build now
     const handed = await handOff(factory.store, "X-1", cardsInto(made), write, {
       limit: 60,
       now: new Date("2026-11-29T10:00:00Z"),
+      onCard,
     });
     assert.deepEqual(handed, {
       later: true,
       estimate: { low: 90, high: 150, like: [] },
     });
     assert.equal(made.length, 0);
+    assert.equal(cardsMade, 0);
     const kept = factory.store.get("explorations", "X-1");
     assert.deepEqual(
       {
@@ -224,9 +231,11 @@ test("over the limit it is kept for later, then built from its spec on Build now
     // Build now: handed off again, from the spec it has.
     const built = await handOff(factory.store, "X-1", cardsInto(made), write, {
       limit: 60,
+      onCard,
     });
     assert.equal(built.later, false);
     assert.equal(written, 1);
+    assert.equal(cardsMade, 1);
     assert.match(made[0] ?? "", /about 1\.5–2\.5 hours of building/);
     const done = factory.store.get("explorations", "X-1");
     assert.deepEqual(

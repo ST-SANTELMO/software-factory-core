@@ -20,19 +20,16 @@ import {
   Undo2,
   UserRound,
 } from "lucide-react";
-import { Check, Send } from "lucide-react";
+import { Check } from "lucide-react";
 import { useState } from "react";
 
 import type { CardPanel as Panel } from "@/api/schemas/factory";
 import { KoboldHead } from "@/components/kobold-face";
-import { Button } from "@/components/ui/button";
-import { FIELD_AREA } from "@/lib/field-style";
 import { Markdown } from "@/components/markdown";
 import { useLocale } from "@/i18n/use-t";
 import { momentIn } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 
-import { answerText } from "./answer-text";
 import { VARIANT } from "./prototype-switch";
 
 type Said = Panel["said"][number];
@@ -101,9 +98,9 @@ export function lineAt(said: Said[], at: number): string {
 
 // The builder's suggested answers to a question, and how an answer is sent.
 export type Reply = {
+  question: string | null;
   answers: { key: string; answer: string; means: string }[];
   suggested: string | null;
-  send: (text: string) => void;
 };
 
 export function Conversation({ said }: Readonly<{ said: Panel["said"] }>) {
@@ -223,87 +220,6 @@ export function Dot({ icon: Icon, hot }: Readonly<{ icon: LucideIcon; hot?: bool
     >
       <Icon aria-hidden className="size-3.5" />
     </span>
-  );
-}
-
-// A small reply box under an open question: the builder's suggested answers
-// to pick, a text box for your own, and Send.
-export function ReplyBox({ reply }: Readonly<{ reply: Reply }>) {
-  const [picked, pick] = useState<string | null>(null);
-  const [own, write] = useState("");
-  const [sent, setSent] = useState(false);
-  const text = answerText(
-    {
-      number: 0,
-      title: "",
-      url: "",
-      text: "",
-      ask: {
-        about: "",
-        where: "",
-        question: "",
-        answers: reply.answers,
-        suggested: reply.suggested,
-      },
-    },
-    picked,
-    own,
-  );
-  return (
-    <div className="grid gap-2">
-      {reply.answers.length > 0 && (
-        <div role="radiogroup" aria-label="Pick an answer" className="flex flex-wrap gap-1.5">
-          {reply.answers.map((one) => {
-            const on = !own.trim() && picked === one.key;
-            return (
-              <button
-                key={one.key}
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => {
-                  pick(one.key);
-                  write("");
-                }}
-                className={cn(
-                  "inline-flex min-w-0 items-center gap-1.5 rounded-full border px-3 py-1 text-left text-[12.5px] break-words",
-                  on ? "border-foreground/40 bg-wash font-medium" : "border-border bg-card",
-                )}
-              >
-                {on && <Check aria-hidden className="size-3.5 flex-none" />}
-                {one.answer}
-                {reply.suggested === one.key && (
-                  <span className="text-[11px] text-muted-foreground">· suggested</span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-      )}
-      <textarea
-        aria-label="Write your own answer"
-        placeholder="Or write your own answer"
-        value={own}
-        rows={2}
-        onChange={(event) => {
-          write(event.target.value);
-          if (event.target.value.trim()) pick(null);
-        }}
-        className={FIELD_AREA}
-      />
-      <Button
-        size="pill"
-        className="justify-self-start"
-        disabled={!text || sent}
-        onClick={() => {
-          setSent(true);
-          reply.send(text);
-        }}
-      >
-        <Send aria-hidden />
-        Send
-      </Button>
-    </div>
   );
 }
 

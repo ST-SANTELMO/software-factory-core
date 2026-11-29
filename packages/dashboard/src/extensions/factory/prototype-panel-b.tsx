@@ -16,7 +16,8 @@ import { useLocale } from "@/i18n/use-t";
 import { clockIn } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 
-import { asks, Dot, kindOf, lineAt, ReplyBox, type Reply } from "./prototype-conversation";
+import { asks, Dot, kindOf, lineAt, type Reply } from "./prototype-conversation";
+import { AskForm } from "./waiting-card";
 
 type Said = Panel["said"][number];
 
@@ -118,10 +119,27 @@ export function PanelBodyB({
           className="grid gap-3 rounded-xl border border-warning/40 bg-warning/[0.07] p-4"
         >
           <h3 className={HEADING}>Needs you</h3>
-          <div className={STEP}>
-            <Markdown text={open.text} />
-          </div>
-          {open.note === "question" && <ReplyBox reply={reply} />}
+          {open.note === "question" ? (
+            <AskForm
+              waiting={{
+                number: panel.number,
+                title: panel.title,
+                url: panel.url,
+                text: open.text,
+                ask: {
+                  about: "",
+                  where: "",
+                  question: reply.question ?? open.text,
+                  answers: reply.answers,
+                  suggested: reply.suggested,
+                },
+              }}
+            />
+          ) : (
+            <div className={STEP}>
+              <Markdown text={open.text} />
+            </div>
+          )}
         </section>
       )}
       {pullRequest}

@@ -24,7 +24,7 @@ import { DeleteCard } from "./delete-card";
 import { Conversation, type Reply } from "./prototype-conversation";
 import { PanelBodyB, TypeMenu } from "./prototype-panel-b";
 import { VARIANT } from "./prototype-switch";
-import { answerDemo, DEMO_ASK, demoPanel, isDemo, useDemoAnswer } from "./prototype-demo";
+import { DEMO_ASK, demoPanel, isDemo, useDemoAnswer } from "./prototype-demo";
 
 export function CardPanel({
   number,
@@ -103,19 +103,9 @@ export function CardPanel({
         )}
         <Shown
           reply={{
+            question: demo ? DEMO_ASK.question : null,
             answers: demo ? DEMO_ASK.answers : [],
             suggested: demo ? DEMO_ASK.suggested : null,
-            send: (text) => {
-              if (demo) {
-                answerDemo(text);
-                return;
-              }
-              post("/api/work/answer", { number, text }).catch(
-                (error: unknown) => {
-                  setProblem(messageOf(error));
-                },
-              );
-            },
           }}
           panel={panel}
           problem={problem}

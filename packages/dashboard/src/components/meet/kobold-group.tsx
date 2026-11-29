@@ -77,7 +77,7 @@ function FaceRow({
   const summary = working === 0 ? "All resting" : `${String(working)} at work`;
   return (
     <>
-      <div className="flex items-center gap-[5px] px-2.5 pt-0.5">
+      <div className="flex items-center gap-px px-2.5 pt-0.5">
         {TEAM.map((member, at) => {
           const line = now[member.id];
           const says = `${member.name} · ${calmOf(member.id, line)}`;
@@ -91,7 +91,7 @@ function FaceRow({
                 onGo?.();
                 openTeam(member.id);
               }}
-              className="group relative flex-none cursor-pointer rounded-lg p-0.5 hover:bg-sidebar-hover focus-visible:outline-2"
+              className="group relative flex-none cursor-pointer rounded-lg p-px hover:bg-sidebar-hover focus-visible:outline-2"
             >
               <span
                 className={cn(
@@ -142,11 +142,21 @@ export function KoboldGroup({
   // With the made-up board, the made-up work shows too (prototype).
   const made = useDemoNow();
   const now: Now = calm ? { ...real, ...made } : real;
+  // Variant B: in the menu's bottom part, just above "Open on your iPad",
+  // with a thin line above (the bottom part stays pinned); no heading.
+  if (calm)
+    return (
+      <nav
+        aria-label={t("meet.title")}
+        className="mb-1 grid border-t border-sidebar-border pt-2.5 pb-1"
+      >
+        <FaceRow now={now} onGo={onGo} />
+      </nav>
+    );
   return (
     <nav aria-label={t("meet.title")} className="grid gap-px pt-4">
       <GroupLabel>{t("meet.title")}</GroupLabel>
-      {calm && <FaceRow now={now} onGo={onGo} />}
-      {(calm ? [] : shownInGroup(now)).map((member) => {
+      {shownInGroup(now).map((member) => {
         const line = now[member.id];
         const helper = member.id === "maker";
         return (

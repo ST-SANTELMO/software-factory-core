@@ -12,6 +12,7 @@ import type { SidebarGroup } from "@/lib/page-module";
 import { cn } from "@/lib/utils";
 
 import { KoboldGroup } from "@/components/meet/kobold-group";
+import { VARIANT } from "@/extensions/factory/prototype-switch";
 
 import { type Item, PageLink, ProductState } from "./sidebar-links";
 import { GroupLabel, TeamPages } from "./team-pages";
@@ -88,8 +89,16 @@ export function FactoryNav(props: FactoryNavProps) {
         current={current === "team" ? open : null}
         onGo={onGo}
       />
-      <KoboldGroup now={doing} onGo={onGo} />
-      <div className="mt-auto grid gap-0.5 pt-4">
+      {VARIANT !== "B" && <KoboldGroup now={doing} onGo={onGo} />}
+      <div
+        className={cn(
+          "mt-auto grid gap-0.5 pt-4",
+          // Variant B: this bottom part, with the kobolds' faces on top of
+          // it, stays pinned at the foot of the menu while it scrolls.
+          VARIANT === "B" && "sticky bottom-0 z-10 bg-sidebar",
+        )}
+      >
+        {VARIANT === "B" && <KoboldGroup now={doing} onGo={onGo} />}
         {props.rows}
         <nav aria-label={nav("shell.nav.factory")} className="grid gap-0.5">
           {QUIET.map((item) => (

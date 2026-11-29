@@ -5,7 +5,14 @@
 // and sends it, which posts it on the card as if written on GitHub. "Talk
 // it through" opens the question as an exploration with the kobold.
 
-import { ArrowUpRight, Check, MessagesSquare, Send } from "lucide-react";
+import {
+  ArrowUpRight,
+  Check,
+  CircleHelp,
+  MessagesSquare,
+  Send,
+  Star,
+} from "lucide-react";
 import { use, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -37,7 +44,7 @@ function WaitingCard({ waiting }: Readonly<{ waiting: Waiting }>) {
   return (
     <article className="grid gap-4 rounded-xl border border-warning/40 bg-warning/[0.07] px-5 py-4">
       <WaitingHead waiting={waiting} />
-      <AskForm waiting={waiting} />
+      <AskForm waiting={waiting} mark />
     </article>
   );
 }
@@ -45,7 +52,10 @@ function WaitingCard({ waiting }: Readonly<{ waiting: Waiting }>) {
 // The question with its answers, the box for an own answer, Send and Talk it
 // through: the same in the waiting box above the columns and in the card's
 // panel (variant B).
-export function AskForm({ waiting }: Readonly<{ waiting: Waiting }>) {
+export function AskForm({
+  waiting,
+  mark = false,
+}: Readonly<{ waiting: Waiting; mark?: boolean }>) {
   const t = useTranslation().t;
   const navigate = useNavigate();
   const [picked, pick] = useState<string | null>(null);
@@ -71,8 +81,16 @@ export function AskForm({ waiting }: Readonly<{ waiting: Waiting }>) {
   };
   return (
     <div className="grid gap-4">
-      <p className="text-[15px] leading-snug font-semibold">
-        <Markdown text={ask?.question ?? waiting.text} inline />
+      <p className="flex items-start gap-2 text-[15px] leading-snug font-semibold">
+        {mark && VARIANT === "B" && (
+          <CircleHelp
+            aria-hidden
+            className="mt-[3px] size-3.5 flex-none text-muted-foreground"
+          />
+        )}
+        <span className="min-w-0">
+          <Markdown text={ask?.question ?? waiting.text} inline />
+        </span>
       </p>
       {ask && ask.answers.length > 0 && (
         <Answers
@@ -144,9 +162,10 @@ function WaitingHead({ waiting }: Readonly<{ waiting: Waiting }>) {
           onClick={() => {
             open(waiting.number);
           }}
-          className="flex-none text-xs text-faint hover:text-foreground hover:underline"
+          className="inline-flex flex-none items-center gap-0.5 text-xs text-faint hover:text-foreground hover:underline"
         >
           Open card
+          <ArrowUpRight aria-hidden className="size-3" />
         </button>
       </header>
     );
@@ -229,7 +248,10 @@ function Answers({
             </span>
             {ask.suggested === one.key &&
               (VARIANT === "B" ? (
-                <span className="text-xs text-faint">Suggested</span>
+                <span className="inline-flex items-center gap-1 text-xs text-faint">
+                  <Star aria-hidden className="size-3" />
+                  Suggested
+                </span>
               ) : (
                 <span className="rounded-full bg-panel px-2 py-0.5 text-xs text-muted-foreground">
                   {t("factory.waiting.suggestion")}

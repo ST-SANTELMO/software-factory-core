@@ -10,7 +10,7 @@
     "explorer": "your explorer",
     "maker": "Doodle's helper",
     "builder": "the builder",
-    "tester": "plays your personas",
+    "tester": "lives as your personas",
     "sorter": "sorts what comes in"
   },
   "jobs": {
@@ -18,7 +18,7 @@
     "explorer": "Thinks your ideas through and tells the story behind each one",
     "maker": "Doodle's helper: makes the versions you try",
     "builder": "Builds the cards you agreed on, one by one",
-    "tester": "Uses your app as one of your personas and tells what went wrong",
+    "tester": "Lives a few days in your app as one of your personas and tells what they ran into",
     "sorter": "Sorts what comes in: bugs, requests and feedback"
   },
   "where": {
@@ -26,7 +26,7 @@
     "explorer": "Explorations, on the board and in the talk beside it",
     "maker": "Explorations, on each version's card",
     "builder": "Factory, on the card it works on",
-    "tester": "Personas, on a mission",
+    "tester": "Testing, on each test",
     "sorter": "Signals, as they arrive"
   },
   "card": {
@@ -46,10 +46,10 @@
     "maker": "Making variant {{version}} to try · {{soon}} · nothing to do until it's ready",
     "builder": "Building card #{{number}} · nothing to do, it asks here if it gets stuck",
     "builderAt": "Building card #{{number}}: {{activity}} · nothing to do, it asks here if it gets stuck",
-    "testerQueued": "Waiting its turn to play {{persona}} · nothing to do, what it finds shows below",
-    "testerRunning": "Playing {{persona}} on this mission, step {{step}} · nothing to do, what it finds shows below",
-    "testerDone_one": "Played {{persona}} on this mission: {{count}} step · nothing to do, what it finds shows below",
-    "testerDone_other": "Played {{persona}} on this mission: {{count}} steps · nothing to do, what it finds shows below",
+    "testerQueued": "Waiting its turn to be {{persona}} · nothing to do, what they run into shows below",
+    "testerRunning": "Living day {{day}} of {{days}} as {{persona}} · nothing to do, what they run into shows below",
+    "testerDone_one": "Lived {{count}} day as {{persona}} · nothing to do, what they ran into shows below",
+    "testerDone_other": "Lived {{count}} days as {{persona}} · nothing to do, what they ran into shows below",
     "sorter_one": "Sorting {{count}} new signal · nothing to do, pick one below",
     "sorter_other": "Sorting {{count}} new signals · nothing to do, pick one below",
     "sorterQuiet": "Watching for what comes in · nothing to do until one arrives"
@@ -57,9 +57,9 @@
   "now": {
     "maker": "Version {{version}}: {{activity}}",
     "makerAtWork": "Version {{version}}: at work",
-    "tester": "Playing {{persona}} on a mission",
-    "testers_one": "Playing {{count}} missions",
-    "testers_other": "Playing {{count}} missions",
+    "tester": "Living a few days as {{persona}}",
+    "testers_one": "Testing with {{count}} persona",
+    "testers_other": "Testing with {{count}} personas",
     "sorter_one": "Sorting {{count}} new signal",
     "sorter_other": "Sorting {{count}} new signals"
   },

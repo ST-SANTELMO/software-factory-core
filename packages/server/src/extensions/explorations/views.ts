@@ -16,7 +16,7 @@ import {
   type Thing,
 } from "@software-factory/core";
 
-import type { MissionsPlug } from "../../plugs/missions.ts";
+import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { BoardIdea } from "../../plugs/work.ts";
 import type { VersionRun } from "../../prototypes/mode.ts";
@@ -137,12 +137,15 @@ export function explorationsView(
       work: exploration.work,
       personas: tagsOf(personas, exploration.personas),
       signals: exploration.signals.length,
-      things: board.things.map((thing) => ({
-        id: thing.id,
-        kind: thing.kind,
-        agreed: thing.agreed,
-        label: labelOf(thing, exploration.problem),
-      })),
+      // Pen marks are on a card, not cards of their own.
+      things: board.things
+        .filter((thing) => thing.kind !== "mark")
+        .map((thing) => ({
+          id: thing.id,
+          kind: thing.kind,
+          agreed: thing.agreed,
+          label: labelOf(thing, exploration.problem),
+        })),
       links: board.links.map(({ from, to }) => ({ from, to })),
       line:
         exploration.status === "exploring"
@@ -169,14 +172,14 @@ export function explorationPage(
     talk: TalkView;
     handingOff: HandingOff | null;
     unmade: string[];
-    // Who it is for, and its prototypes' tests: Personas' plugs.
+    // Who it is for (Personas' plug), and its prototypes' tests (Testing's).
     personas: PersonasPlug | null;
-    missions: MissionsPlug | null;
+    testing: TestsPlug | null;
   },
 ): ExplorationPage {
   const board = completed(exploration, store.board(exploration.id));
   const tests =
-    more.missions?.of(
+    more.testing?.of(
       board.things.flatMap((made) =>
         made.kind === "prototype" ? made.tests : [],
       ),
@@ -237,7 +240,11 @@ function labelOf(thing: Thing, problem: string): string {
         return `${thing.key}: ${thing.name}`;
       case "diagram":
       case "picture":
+      case "link":
         return thing.title;
+      case "sketch":
+      case "mark":
+        return "Drawing";
     }
   })();
   const plain = plainWords(words);

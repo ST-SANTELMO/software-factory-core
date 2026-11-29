@@ -65,25 +65,28 @@ test("Bolt's tag names the card and, when it has one, what it does", () => {
   );
 });
 
-test("Mimic's tag follows its test: waiting, playing a step, played", () => {
+test("Mimic's tag follows its test: waiting, living a day, lived", () => {
   assert.match(
-    testerTag({ status: "queued", steps: 0 }, "Mia", en) ?? "",
-    /^Waiting its turn to play Mia/,
+    testerTag({ status: "queued", day: 1, days: 3 }, "Mia", en) ?? "",
+    /^Waiting its turn to be Mia/,
   );
   assert.match(
-    testerTag({ status: "running", steps: 2 }, "Mia", en) ?? "",
-    /^Playing Mia on this mission, step 3/,
+    testerTag({ status: "running", day: 2, days: 3 }, "Mia", en) ?? "",
+    /^Living day 2 of 3 as Mia/,
   );
   assert.match(
-    testerTag({ status: "done", steps: 3 }, "Mia", en) ?? "",
-    /^Played Mia on this mission: 3 steps/,
+    testerTag({ status: "done", day: 3, days: 3 }, "Mia", en) ?? "",
+    /^Lived 3 days as Mia/,
   );
   assert.match(
-    testerTag({ status: "done", steps: 1 }, "Mia", en) ?? "",
-    /: 1 step ·/,
+    testerTag({ status: "done", day: 1, days: 1 }, "Mia", en) ?? "",
+    /^Lived 1 day as Mia ·/,
   );
-  // A test that failed did not finish playing.
-  assert.equal(testerTag({ status: "failed", steps: 1 }, "Mia", en), null);
+  // A test that failed did not live its days.
+  assert.equal(
+    testerTag({ status: "failed", day: 1, days: 3 }, "Mia", en),
+    null,
+  );
 });
 
 test("Sieve's tag counts the signals it sorts, or watches", () => {
@@ -106,8 +109,8 @@ test("the live line of each kobold, and none when it rests", () => {
   );
   assert.equal(makerNow(null, en), null);
   assert.equal(testerNow([], en), null);
-  assert.equal(testerNow(["Mia"], en), "Playing Mia on a mission");
-  assert.equal(testerNow(["Mia", "Omar"], en), "Playing 2 missions");
+  assert.equal(testerNow(["Mia"], en), "Living a few days as Mia");
+  assert.equal(testerNow(["Mia", "Omar"], en), "Testing with 2 personas");
   assert.equal(sorterNow(0, en), null);
   assert.equal(sorterNow(1, en), "Sorting 1 new signal");
   assert.equal(sorterNow(4, en), "Sorting 4 new signals");
@@ -145,13 +148,13 @@ test("the kobold you came from is lit, and a kobold with a line works", () => {
   const now = { builder: "Building #4" };
   assert.equal(isWorking(now, "builder"), true);
   assert.equal(isWorking(now, "tester"), false);
-  assert.deepEqual(lineOf(now, { tester: "Played Mia" }, "builder"), {
+  assert.deepEqual(lineOf(now, { tester: "Lived 2 days as Mia" }, "builder"), {
     now: "Building #4",
     last: null,
   });
-  assert.deepEqual(lineOf(now, { tester: "Played Mia" }, "tester"), {
+  assert.deepEqual(lineOf(now, { tester: "Lived 2 days as Mia" }, "tester"), {
     now: null,
-    last: "Played Mia",
+    last: "Lived 2 days as Mia",
   });
 });
 
@@ -209,9 +212,11 @@ test("every line is written in all three languages", () => {
     (m: typeof en) => makerTag({ version: "A", since: START }, at(0), m),
     (m: typeof en) => builderTag(5, null, m),
     (m: typeof en) => builderTag(5, "x", m),
-    (m: typeof en) => testerTag({ status: "queued", steps: 0 }, "Mia", m),
-    (m: typeof en) => testerTag({ status: "running", steps: 0 }, "Mia", m),
-    (m: typeof en) => testerTag({ status: "done", steps: 2 }, "Mia", m),
+    (m: typeof en) =>
+      testerTag({ status: "queued", day: 1, days: 2 }, "Mia", m),
+    (m: typeof en) =>
+      testerTag({ status: "running", day: 1, days: 2 }, "Mia", m),
+    (m: typeof en) => testerTag({ status: "done", day: 2, days: 2 }, "Mia", m),
     (m: typeof en) => sorterTag(2, m),
     (m: typeof en) => sorterTag(0, m),
     (m: typeof en) => makerNow({ version: "A", doing: "search" }, m),

@@ -62,16 +62,21 @@ export function builderTag(
 }
 
 export function testerTag(
-  test: { status: string; steps: number },
+  test: { status: string; day: number; days: number },
   persona: string,
   m: Words = ENGLISH,
 ): string | null {
   if (test.status === "queued") return m("meet.tag.testerQueued", { persona });
   if (test.status === "running")
-    return m("meet.tag.testerRunning", { persona, step: test.steps + 1 });
-  // A test that failed did not finish playing: Mimic has nothing to say.
-  if (test.status === "failed") return null;
-  return m("meet.tag.testerDone", { persona, count: test.steps });
+    return m("meet.tag.testerRunning", {
+      persona,
+      day: test.day,
+      days: test.days,
+    });
+  // A test that failed or got stuck did not live its days: Mimic has nothing
+  // to say.
+  if (test.status !== "done") return null;
+  return m("meet.tag.testerDone", { persona, count: test.days });
 }
 
 export function sorterTag(count: number, m: Words = ENGLISH): string {

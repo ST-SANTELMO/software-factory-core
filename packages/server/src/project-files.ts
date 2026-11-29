@@ -30,9 +30,13 @@ export const TEAM_HOOKS = `${FACTORY_FOLDER}/hooks.yml`;
 // lefthook's version: the one the core itself uses.
 const LEFTHOOK = "2.2.1";
 
-// The scripts the core owns in the project's package.json.
+// The scripts the core owns in the project's package.json. `prepare` sets
+// up the git hooks only in a git copy of the project: where the project's
+// files are installed without git (a server the built code is copied to,
+// often without the development packages), `npm install` still finishes.
 export const CORE_SCRIPTS: Record<string, string> = {
-  prepare: "lefthook install",
+  prepare:
+    "node -e \"const {execSync: run} = require('node:child_process'); try { run('git rev-parse --git-dir', {stdio: 'ignore'}) } catch { process.exit(0) } run('lefthook install', {stdio: 'inherit'})\"",
   verify: "software-factory verify && npm run check:docs",
   "check:docs": "software-factory check-docs",
   "check:format": "software-factory check-format",
@@ -130,8 +134,7 @@ export function writeProjectFiles(
 function keepOwnHooks(project: string, version: string): string | null {
   const text = readText(join(project, HOOKS_FILE));
   if (text === null || text.startsWith(GENERATED)) return null;
-  const [major, minor] = version.split(".");
-  const kept = `${FACTORY_FOLDER}/hooks-before-${major ?? ""}.${minor ?? ""}.yml`;
+  const kept = `${FACTORY_FOLDER}/hooks-before-${version}.yml`;
   renameSync(join(project, HOOKS_FILE), join(project, kept));
   return kept;
 }
@@ -166,13 +169,21 @@ function writePackage(
   return replaced;
 }
 
+// What the core wrote for its scripts in earlier versions: replacing one of
+// these takes nothing of the team's, so it is not said.
+const EARLIER_CORE_SCRIPTS: Record<string, string[]> = {
+  prepare: ["lefthook install"],
+};
+
 // The scripts with the core's own, and the ones replaced (their old value).
 function withCoreScripts(given: Record<string, string>) {
   const scripts = { ...given };
   const replaced: Record<string, string> = {};
   for (const [script, command] of Object.entries(CORE_SCRIPTS)) {
     const old = scripts[script];
-    if (old !== undefined && old !== command) replaced[script] = old;
+    const earlier = EARLIER_CORE_SCRIPTS[script] ?? [];
+    if (old !== undefined && old !== command && !earlier.includes(old))
+      replaced[script] = old;
     scripts[script] = command;
   }
   return { scripts, replaced };

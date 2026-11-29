@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 
 import {
@@ -124,7 +124,7 @@ test("an existing project's hooks and scripts: the core's are written again, the
   const project = mkdtempSync(join(tmpdir(), "company-"));
   const root = join(project, "factory");
   createFactoryFolder(root, { name: "Boats" }, templates);
-  // A factory from before 0.15.0, with its own checks at the top.
+  // A factory from before 0.14.1, with its own checks at the top.
   saveCompany(root, { ...companyOf(root), core: "0.14.0" });
   const own = {
     name: "boats-checks",
@@ -154,11 +154,11 @@ test("an existing project's hooks and scripts: the core's are written again, the
     extensions: [],
   });
   assert.equal(readFileSync(join(project, HOOKS_FILE), "utf8"), CORE_HOOKS);
-  const kept = join(root, "hooks-before-0.15.yml");
+  const kept = join(root, "hooks-before-0.14.1.yml");
   assert.equal(readFileSync(kept, "utf8"), hooks);
   assert.match(
     readFileSync(join(project, TEAM_HOOKS), "utf8"),
-    /factory\/hooks-before-0\.15\.yml: bring over/,
+    /factory\/hooks-before-0\.14\.1\.yml: bring over/,
   );
   const data = packageOf(project);
   assert.deepEqual(data.scripts, {
@@ -174,7 +174,7 @@ test("an existing project's hooks and scripts: the core's are written again, the
   const left = upgraded.left.join("\n");
   assert.match(
     left,
-    /lefthook\.yml is kept as factory\/hooks-before-0\.15\.yml/,
+    /lefthook\.yml is kept as factory\/hooks-before-0\.14\.1\.yml/,
   );
   assert.match(
     left,
@@ -367,4 +367,20 @@ test("before a push, verify checks only the products the commits no remote has y
     ),
   );
   assert.deepEqual([deleted.code, deleted.ran], [0, []]);
+});
+
+test("the core's prepare script finishes where the project is installed without git, as on a server", () => {
+  const server = mkdtempSync(join(tmpdir(), "server-"));
+  const { prepare } = CORE_SCRIPTS;
+  assert.ok(prepare);
+  // No git copy and no lefthook installed: it does nothing, and npm install goes on
+  const result = spawnSync("/bin/sh", ["-c", prepare], {
+    cwd: server,
+    env: {
+      PATH: `${dirname(process.execPath)}:/usr/bin:/bin`,
+      GIT_CEILING_DIRECTORIES: tmpdir(),
+    },
+    encoding: "utf8",
+  });
+  assert.equal(result.status, 0, result.stderr);
 });

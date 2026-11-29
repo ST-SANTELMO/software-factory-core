@@ -10,7 +10,7 @@
     "explorer": "dein Erkunder",
     "maker": "Doodles Helfer",
     "builder": "der Bauer",
-    "tester": "spielt deine Personas",
+    "tester": "lebt als deine Personas",
     "sorter": "sortiert, was hereinkommt"
   },
   "jobs": {
@@ -18,7 +18,7 @@
     "explorer": "Denkt deine Ideen durch und erzählt die Geschichte dahinter",
     "maker": "Doodles Helfer: macht die Versionen, die du ausprobierst",
     "builder": "Baut die Karten, auf die ihr euch geeinigt habt, eine nach der anderen",
-    "tester": "Nutzt deine App wie eine deiner Personas und sagt, was schiefgeht",
+    "tester": "Lebt ein paar Tage in deiner App als eine deiner Personas und erzählt, worauf sie gestoßen ist",
     "sorter": "Sortiert, was hereinkommt: Fehler, Wünsche und Feedback"
   },
   "where": {
@@ -26,7 +26,7 @@
     "explorer": "Erkundungen, auf dem Board und im Gespräch daneben",
     "maker": "Erkundungen, auf der Karte jeder Version",
     "builder": "Factory, auf der Karte, an der er arbeitet",
-    "tester": "Personas, auf einer Mission",
+    "tester": "Testing, bei jedem Test",
     "sorter": "Signale, sobald sie hereinkommen"
   },
   "card": {
@@ -46,10 +46,10 @@
     "maker": "Macht Variante {{version}} zum Ausprobieren · {{soon}} · nichts zu tun, bis sie fertig ist",
     "builder": "Baut Karte #{{number}} · nichts zu tun, er fragt hier nach, wenn er nicht weiterkommt",
     "builderAt": "Baut Karte #{{number}}: {{activity}} · nichts zu tun, er fragt hier nach, wenn er nicht weiterkommt",
-    "testerQueued": "Wartet, bis es {{persona}} spielen darf · nichts zu tun, was er findet, steht unten",
-    "testerRunning": "Spielt {{persona}} auf dieser Mission, Schritt {{step}} · nichts zu tun, was er findet, steht unten",
-    "testerDone_one": "Hat {{persona}} auf dieser Mission gespielt: {{count}} Schritt · nichts zu tun, was er gefunden hat, steht unten",
-    "testerDone_other": "Hat {{persona}} auf dieser Mission gespielt: {{count}} Schritte · nichts zu tun, was er gefunden hat, steht unten",
+    "testerQueued": "Wartet, bis es {{persona}} sein darf · nichts zu tun, worauf es stößt, steht unten",
+    "testerRunning": "Lebt Tag {{day}} von {{days}} als {{persona}} · nichts zu tun, worauf es stößt, steht unten",
+    "testerDone_one": "Hat {{count}} Tag als {{persona}} gelebt · nichts zu tun, worauf es gestoßen ist, steht unten",
+    "testerDone_other": "Hat {{count}} Tage als {{persona}} gelebt · nichts zu tun, worauf es gestoßen ist, steht unten",
     "sorter_one": "Sortiert {{count}} neues Signal · nichts zu tun, wähle unten eins aus",
     "sorter_other": "Sortiert {{count}} neue Signale · nichts zu tun, wähle unten eins aus",
     "sorterQuiet": "Wartet auf Neues · nichts zu tun, bis etwas hereinkommt"
@@ -57,9 +57,9 @@
   "now": {
     "maker": "Version {{version}}: {{activity}}",
     "makerAtWork": "Version {{version}}: bei der Arbeit",
-    "tester": "Spielt {{persona}} auf einer Mission",
-    "testers_one": "{{count}} Missionen laufen",
-    "testers_other": "{{count}} Missionen laufen",
+    "tester": "Lebt ein paar Tage als {{persona}}",
+    "testers_one": "Testet mit {{count}} Persona",
+    "testers_other": "Testet mit {{count}} Personas",
     "sorter_one": "Sortiert {{count}} neues Signal",
     "sorter_other": "Sortiert {{count}} neue Signale"
   },

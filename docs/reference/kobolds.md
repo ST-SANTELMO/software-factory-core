@@ -10,14 +10,14 @@ which is the core's. Their names, hats and colours are in
 `packages/dashboard/src/lib/kobolds.ts`; how they are drawn is in
 [the design system](design-system.md#faces).
 
-| Name     | Job                                          | Id         | Brought by   | Hat             | Guide or skill                                | Its tools                                                                          |
-| -------- | -------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------- | ---------------------------------------------------------------------------------- |
-| Sprocket | the guide, at the bottom of every page       | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`    | `go_to`, and the hand-offs the installed extensions plug in                        |
-| Doodle   | the explorer, on an exploration's whiteboard | `explorer` | Explorations | beret           | `packages/skills/guides/exploration-coach.md` | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`)   |
-| Tinker   | Doodle's helper, who builds the prototype    | —          | Explorations | toque           | the `explore` skill                           | `look_at_prototype` (`packages/server/src/extensions/explorations/maker-tools.ts`) |
-| Bolt     | the builder, who builds the cards in To do   | `builder`  | Factory      | trucker cap     | the factory skill's `board.md`                | the project's own, in a copy of its own                                            |
-| Mimic    | the tester, who plays a persona on a mission | `tester`   | Personas     | cap             | the `persona-test` skill                      | a browser (Playwright's MCP server)                                                |
-| Sieve    | the sorter of what comes in                  | `sorter`   | Signals      | headphones      | —                                             | —                                                                                  |
+| Name     | Job                                                      | Id         | Brought by   | Hat             | Guide or skill                                | Its tools                                                                          |
+| -------- | -------------------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Sprocket | the guide, at the bottom of every page                   | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`    | `go_to`, and the hand-offs the installed extensions plug in                        |
+| Doodle   | the explorer, on an exploration's whiteboard             | `explorer` | Explorations | beret           | `packages/skills/guides/exploration-coach.md` | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`)   |
+| Tinker   | Doodle's helper, who builds the prototype                | —          | Explorations | toque           | the `explore` skill                           | `look_at_prototype` (`packages/server/src/extensions/explorations/maker-tools.ts`) |
+| Bolt     | the builder, who builds the cards in To do               | `builder`  | Factory      | trucker cap     | the factory skill's `board.md`                | the project's own, in a copy of its own                                            |
+| Mimic    | the tester, who lives a few days in the app as a persona | `tester`   | Testing      | cap             | the `persona-test` skill                      | a browser (Playwright's MCP server)                                                |
+| Sieve    | the sorter of what comes in                              | `sorter`   | Signals      | headphones      | —                                             | —                                                                                  |
 
 The skills are in `packages/skills/skills/`. A team can give its factory's
 kobold its own name; Sprocket then carries it (`packages/dashboard/src/lib/brand.ts`).
@@ -31,7 +31,7 @@ People meet the team without asking who is who
   and under it, in grey, what it does and what that means for you ("Making
   variant A to try · about 2 min · nothing to do until it's ready"). Tinker's
   is on a prototype card being made, Bolt's on a Factory card being built,
-  Mimic's on a persona test, Sieve's on the Signals page. Doodle's chat
+  Mimic's on a test's page, Sieve's on the Signals page. Doodle's chat
   header and Sprocket's bar show a face with name and role always written.
 - **Your kobolds** in the sidebar, on every page that has one: each
   kobold's face, name and a live line, "Resting" when it has none; Tinker
@@ -75,9 +75,10 @@ to the team (its guide, `exploration-coach.md`).
 
 Some kobold runs have no face: the setup coach
 (`packages/skills/guides/setup-coach.md`), the spec writer that writes the
-hand-off card (`packages/skills/guides/handoff-spec.md`), the analyst that
-turns a mission's diary into signals, the judge that suggests a release's
-number, and the one that suggests a mission for a persona. There is no
+hand-off card (`packages/skills/guides/handoff-spec.md`), Bolt's quick look
+before Fix makes a card (`packages/skills/guides/fix-plan.md`), the analyst that
+turns a test's diary into signals, and the judge that suggests a release's
+number. There is no
 planner ([decision 0002](../decisions/0002-no-planning-stage.md)).
 
 ## The models

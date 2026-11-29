@@ -10,7 +10,7 @@
     "explorer": "il tuo esploratore",
     "maker": "l'aiutante di Doodle",
     "builder": "il costruttore",
-    "tester": "interpreta i tuoi personaggi",
+    "tester": "vive come i tuoi personaggi",
     "sorter": "smista ciò che arriva"
   },
   "jobs": {
@@ -18,7 +18,7 @@
     "explorer": "Approfondisce le tue idee e racconta la storia dietro ognuna",
     "maker": "L'aiutante di Doodle: prepara le versioni che provi",
     "builder": "Costruisce le schede che hai approvato, una per una",
-    "tester": "Usa la tua app come uno dei tuoi personaggi e dice cosa non va",
+    "tester": "Vive qualche giorno nella tua app come uno dei tuoi personaggi e racconta cosa ha incontrato",
     "sorter": "Smista ciò che arriva: errori, richieste e commenti"
   },
   "where": {
@@ -26,7 +26,7 @@
     "explorer": "Esplorazioni, sulla lavagna e nella chat accanto",
     "maker": "Esplorazioni, sulla scheda di ogni versione",
     "builder": "Factory, sulla scheda su cui lavora",
-    "tester": "Personaggi, in una missione",
+    "tester": "Test, su ogni test",
     "sorter": "Segnali, man mano che arrivano"
   },
   "card": {
@@ -47,11 +47,11 @@
     "maker": "Prepara la variante {{version}} da provare · {{soon}} · niente da fare finché non è pronta",
     "builder": "Costruisce la scheda #{{number}} · niente da fare, chiede qui se si blocca",
     "builderAt": "Costruisce la scheda #{{number}}: {{activity}} · niente da fare, chiede qui se si blocca",
-    "testerQueued": "Aspetta il suo turno per interpretare {{persona}} · niente da fare, ciò che trova appare qui sotto",
-    "testerRunning": "Interpreta {{persona}} in questa missione, passo {{step}} · niente da fare, ciò che trova appare qui sotto",
-    "testerDone_one": "Ha interpretato {{persona}} in questa missione: {{count}} passo · niente da fare, ciò che ha trovato appare qui sotto",
-    "testerDone_many": "Ha interpretato {{persona}} in questa missione: {{count}} passi · niente da fare, ciò che ha trovato appare qui sotto",
-    "testerDone_other": "Ha interpretato {{persona}} in questa missione: {{count}} passi · niente da fare, ciò che ha trovato appare qui sotto",
+    "testerQueued": "Aspetta il suo turno per essere {{persona}} · niente da fare, ciò che incontra appare qui sotto",
+    "testerRunning": "Vive il giorno {{day}} di {{days}} come {{persona}} · niente da fare, ciò che incontra appare qui sotto",
+    "testerDone_one": "Ha vissuto {{count}} giorno come {{persona}} · niente da fare, ciò che ha incontrato appare qui sotto",
+    "testerDone_many": "Ha vissuto {{count}} giorni come {{persona}} · niente da fare, ciò che ha incontrato appare qui sotto",
+    "testerDone_other": "Ha vissuto {{count}} giorni come {{persona}} · niente da fare, ciò che ha incontrato appare qui sotto",
     "sorter_one": "Smista {{count}} nuovo segnale · niente da fare, sceglierne uno qui sotto",
     "sorter_many": "Smista {{count}} nuovi segnali · niente da fare, scegline uno qui sotto",
     "sorter_other": "Smista {{count}} nuovi segnali · niente da fare, scegline uno qui sotto",
@@ -60,10 +60,10 @@
   "now": {
     "maker": "Versione {{version}}: {{activity}}",
     "makerAtWork": "Versione {{version}}: al lavoro",
-    "tester": "Interpreta {{persona}} in una missione",
-    "testers_one": "{{count}} missioni in corso",
-    "testers_many": "{{count}} missioni in corso",
-    "testers_other": "{{count}} missioni in corso",
+    "tester": "Vive qualche giorno come {{persona}}",
+    "testers_one": "Test con {{count}} personaggio",
+    "testers_many": "Test con {{count}} personaggi",
+    "testers_other": "Test con {{count}} personaggi",
     "sorter_one": "Smista {{count}} nuovo segnale",
     "sorter_many": "Smista {{count}} nuovi segnali",
     "sorter_other": "Smista {{count}} nuovi segnali"

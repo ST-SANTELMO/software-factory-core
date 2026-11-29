@@ -9,6 +9,7 @@ import { Archive, ChevronLeft, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
+import { handOffProblem } from "@/i18n/server-texts";
 import { type ExplorationPage as Page, messageOf, post } from "@/api/client";
 import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
@@ -16,7 +17,7 @@ import { useRead } from "@/api/query";
 import { explorationPageSchema } from "@/api/schemas/explorations";
 
 import { Board } from "./board/canvas";
-import { BoardProblem } from "./board/frame";
+import { BoardProblem } from "./board/board-problem";
 import { useLivePrototype } from "./board/live-prototype";
 import { handOffMissing } from "./hand-off-needs";
 import { HandingOff } from "./handing-off";
@@ -70,7 +71,10 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
           <div className="relative flex min-h-0 min-w-0 flex-1">
             {said && (
               <div className="absolute inset-x-4 top-4 z-10 rounded-xl bg-card shadow-card">
-                <ProblemBox title={t("explore.didNotWork")} text={said} />
+                <ProblemBox
+                  title={t("explore.didNotWork")}
+                  text={handOffProblem(said, t)}
+                />
               </div>
             )}
             <Board

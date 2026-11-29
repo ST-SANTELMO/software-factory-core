@@ -43,13 +43,16 @@ type Issue = {
   pull_request?: object;
 };
 
+const marked = (kind: string, text = "") =>
+  `${text}\n\n<sub>Sent with Kobble feedback · ${kind}</sub>`;
+
 const issue = (number: number, more: Partial<Issue> = {}): Issue => ({
   number,
   title: `Post ${String(number)}`,
-  body: "",
+  body: marked("wish"),
   state: "open",
   created_at: `2026-11-2${String(number % 10)}T10:00:00Z`,
-  html_url: `https://github.com/acme/software-factory-feedback/issues/${String(number)}`,
+  html_url: `https://github.com/acme/software-factory-core/issues/${String(number)}`,
   user: { login: "harbor-team" },
   labels: [{ name: "wish" }],
   reactions: { "+1": 2 },
@@ -101,20 +104,26 @@ function factory() {
 
 const url = new URL("http://localhost/");
 
-test("the board is the feedback repository beside the core's releases", () => {
+test("the board is the core's own repository, the one its releases come from", () => {
   assert.equal(
     boardOf("github:acme/software-factory-core"),
-    "acme/software-factory-feedback",
+    "acme/software-factory-core",
   );
 });
 
 test("a post's state comes from the issue: sent, seen, planned, done", async () => {
   const { cli } = github([
     issue(1),
-    issue(2, { labels: [{ name: "bug" }, { name: "seen" }] }),
+    // Its kind from its last line: GitHub dropped the sender's label.
+    issue(2, {
+      body: marked("bug", "It broke."),
+      labels: [{ name: "seen" }],
+    }),
     issue(3, { labels: [{ name: "planned" }] }),
     issue(4, { state: "closed" }),
     issue(5, { pull_request: {} }),
+    // One of the core's own issues, not a post.
+    issue(6, { body: "A card for the builder.", labels: [{ name: "bug" }] }),
   ]);
   const board = new FeedbackBoard(
     cli,
@@ -131,6 +140,7 @@ test("a post's state comes from the issue: sent, seen, planned, done", async () 
       [4, "wish", "done", 2],
     ],
   );
+  assert.equal(posts[1]?.body, "It broke.");
   assert.equal(await board.login(), "me");
 });
 
@@ -163,7 +173,7 @@ test("sending puts a post on the board and remembers it, then follows it", async
     ...plugged(new KobbleStore(root)),
     changed: () => undefined,
     onSignals: () => undefined,
-    repository: "acme/software-factory-feedback",
+    repository: "acme/software-factory-core",
   });
   const route = (name: string) => {
     const found = routes.routes[name];
@@ -183,8 +193,11 @@ test("sending puts a post on the board and remembers it, then follows it", async
   assert.ok(
     asked.some(
       (args) =>
-        args.includes("repos/acme/software-factory-feedback/issues") &&
-        args.includes("labels[]=wish"),
+        args.includes("repos/acme/software-factory-core/issues") &&
+        args.includes("labels[]=wish") &&
+        args.includes(
+          `body=Please.\n\n---\n\n- **page:** Home\n\n<sub>Sent with Kobble feedback · wish</sub>`,
+        ),
     ),
   );
   await route("POST /api/feedback/thumb")({ number: 7 }, url);
@@ -221,7 +234,7 @@ test("sending is refused plainly: no kind, no title, a missing board, a bad numb
   });
   await assert.rejects(
     async () => send({ kind: "bug", title: "Refused" }, url),
-    { message: /not there yet/ },
+    { message: /could not be reached/ },
   );
   await assert.rejects(
     async () => routes["POST /api/feedback/thumb"]?.({ number: 0 }, url),
@@ -235,8 +248,7 @@ test("a post from others arrives once as a signal and is matched to a persona", 
   const { cli } = github([
     issue(41, {
       title: "The builder stops when git push is refused",
-      labels: [{ name: "bug" }],
-      body: "It stops.\n\n---\n\n- **page:** Factory",
+      body: marked("bug", "It stops.\n\n---\n\n- **page:** Factory"),
     }),
     issue(38, { title: "Two cards at once" }),
     issue(22, { title: "Dark look", state: "closed" }),

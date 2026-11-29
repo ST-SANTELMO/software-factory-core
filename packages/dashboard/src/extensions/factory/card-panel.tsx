@@ -6,7 +6,7 @@
 
 import type { TFunction } from "i18next";
 import { ArrowUpRight, GitPullRequest, X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { messageOf, post } from "@/api/client";
@@ -21,8 +21,10 @@ import { cn } from "@/lib/utils";
 
 import { type CardType, TypePicker } from "@/components/card-type";
 import { DeleteCard } from "./delete-card";
-import { Conversation } from "./prototype-conversation";
-import { demoPanel, isDemo } from "./prototype-demo";
+import { Conversation, type Reply } from "./prototype-conversation";
+import { PanelBodyB, TypeMenu } from "./prototype-panel-b";
+import { VARIANT } from "./prototype-switch";
+import { answerDemo, DEMO_ASK, demoPanel, isDemo, useDemoAnswer } from "./prototype-demo";
 
 export function CardPanel({
   number,
@@ -43,6 +45,7 @@ export function CardPanel({
   const path = `/api/kobble/factory/card?number=${String(number)}`;
   // A made-up card (prototype) is not read from the server.
   const demo = isDemo(number);
+  useDemoAnswer();
   const read = useRead(demo ? null : path, cardPanelSchema);
   const [demoType, setDemoType] = useState<CardType | null | undefined>();
   const panel = demo
@@ -85,11 +88,35 @@ export function CardPanel({
         aria-label={t("factory.panel.cardLabel", { number })}
         className="relative flex h-full w-[460px] max-w-full animate-slide-in flex-col overflow-y-auto bg-card shadow-[-12px_0_40px_-16px_rgb(20_24_36/0.25)]"
       >
-        <PanelHead number={number} url={panel?.url ?? null} onClose={onClose} />
+        <PanelHead
+          number={number}
+          url={panel?.url ?? null}
+          onClose={onClose}
+          chip={
+            VARIANT === "B" && panel ? (
+              <TypeMenu type={panel.type} onPick={pick} />
+            ) : null
+          }
+        />
         {problem && (
           <p className="px-5 pt-4 text-[13px] text-destructive">{problem}</p>
         )}
         <Shown
+          reply={{
+            answers: demo ? DEMO_ASK.answers : [],
+            suggested: demo ? DEMO_ASK.suggested : null,
+            send: (text) => {
+              if (demo) {
+                answerDemo(text);
+                return;
+              }
+              post("/api/work/answer", { number, text }).catch(
+                (error: unknown) => {
+                  setProblem(messageOf(error));
+                },
+              );
+            },
+          }}
           panel={panel}
           problem={problem}
           title={title}
@@ -112,11 +139,18 @@ function PanelHead({
   number,
   url,
   onClose,
-}: Readonly<{ number: number; url: string | null; onClose: () => void }>) {
+  chip,
+}: Readonly<{
+  number: number;
+  url: string | null;
+  onClose: () => void;
+  chip: ReactNode;
+}>) {
   const t = useTranslation().t;
   return (
     <header className="flex items-center gap-2 border-b border-border-soft px-5 py-3.5">
       <span className="text-[13px] text-muted-foreground">#{number}</span>
+      {chip}
       <span className="flex-1" />
       {url && (
         <a
@@ -147,15 +181,18 @@ function Shown({
   problem,
   title,
   trace,
+  reply,
   onPick,
 }: Readonly<{
   panel: Panel | null;
   problem: string | null;
   title: string | null;
   trace: string[];
+  reply: Reply;
   onPick: (type: CardType | null) => void;
 }>) {
-  if (panel) return <Body panel={panel} trace={trace} onPick={onPick} />;
+  if (panel)
+    return <Body panel={panel} trace={trace} reply={reply} onPick={onPick} />;
   return problem ? null : <Loading title={title} />;
 }
 
@@ -177,14 +214,28 @@ function Loading({ title }: Readonly<{ title: string | null }>) {
 function Body({
   panel,
   trace,
+  reply,
   onPick,
 }: Readonly<{
   panel: Panel;
   trace: string[];
+  reply: Reply;
   onPick: (type: CardType | null) => void;
 }>) {
   const t = useTranslation().t;
   const [steps, showSteps] = useState(false);
+  if (VARIANT === "B")
+    return (
+      <PanelBodyB
+        panel={panel}
+        status={statusLine(panel)}
+        trace={trace}
+        reply={reply}
+        pullRequest={
+          panel.pullRequest ? <PullRequest pr={panel.pullRequest} /> : null
+        }
+      />
+    );
   return (
     <div className="grid gap-6 px-5 py-5">
       <div className="grid gap-3">
@@ -225,6 +276,14 @@ function Body({
 function statusLine(panel: Panel): string {
   const notes = panel.said.flatMap((one) => (one.note ? [one.note] : []));
   const last = notes.at(-1);
+  // The owner answered the builder's last word: the card is back in To do.
+  const lastAt = panel.said.findLastIndex((one) => one.note);
+  if (
+    last &&
+    ["question", "blocked", "failed", "out-of-sessions"].includes(last) &&
+    panel.said.slice(lastAt + 1).some((one) => one.by === "person")
+  )
+    return "Back in To do: the builder picks it up";
   const started = notes.lastIndexOf("started");
   const session =
     notes.slice(started + 1).filter((note) => note === "progress").length + 1;

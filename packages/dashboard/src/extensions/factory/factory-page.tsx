@@ -26,7 +26,7 @@ import { CARD } from "@/components/page-bits";
 
 import { Card, OpenCard } from "./board-card";
 import { CardPanel } from "./card-panel";
-import { DEMO_FIRST, demoView, useMadeUpBoard } from "./prototype-demo";
+import { DEMO_FIRST, demoView, useDemoAnswer, useMadeUpBoard } from "./prototype-demo";
 import { COLUMN_COLOURS, ColumnIcon } from "./column-icon";
 import { StuckList } from "./stuck-cards";
 import { WaitingCards } from "./waiting-card";
@@ -39,6 +39,7 @@ export function FactoryPage({ state }: Readonly<{ state: FactoryState }>) {
     ? !read.data.connected || read.data.columns.every((c) => c.cards.length === 0)
     : read.problem !== null;
   useMadeUpBoard(made);
+  useDemoAnswer();
   const data = made ? demoView() : read.data;
   const problem = made ? null : read.problem;
   const [said, say] = useState<string | null>(null);

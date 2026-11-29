@@ -20,22 +20,26 @@ import {
   Undo2,
   UserRound,
 } from "lucide-react";
+import { Check, Send } from "lucide-react";
 import { useState } from "react";
 
 import type { CardPanel as Panel } from "@/api/schemas/factory";
 import { KoboldHead } from "@/components/kobold-face";
+import { Button } from "@/components/ui/button";
+import { FIELD_AREA } from "@/lib/field-style";
 import { Markdown } from "@/components/markdown";
 import { useLocale } from "@/i18n/use-t";
 import { momentIn } from "@/i18n/format";
 import { cn } from "@/lib/utils";
 
+import { answerText } from "./answer-text";
 import { VARIANT } from "./prototype-switch";
 
 type Said = Panel["said"][number];
 
 // What each kind of note is called in one line, and its icon.
 const KINDS: Record<string, { label: string; icon: LucideIcon }> = {
-  question: { label: "Asks you a question", icon: HelpCircle },
+  question: { label: "Asked you a question", icon: HelpCircle },
   "plan-agreed": { label: "Plan agreed", icon: FileCheck },
   blocked: { label: "Stopped, waits for you", icon: CirclePause },
   failed: { label: "Could not finish", icon: CircleX },
@@ -63,12 +67,12 @@ const ASKS = new Set([
   "did-it-work",
 ]);
 
-const kindOf = (one: Said) => (one.note && KINDS[one.note]) || OTHER;
-const asks = (one: Said) => one.by === "factory" && !!one.note && ASKS.has(one.note);
+export const kindOf = (one: Said) => (one.note && KINDS[one.note]) || OTHER;
+export const asks = (one: Said) => one.by === "factory" && !!one.note && ASKS.has(one.note);
 
 // One short line for a builder note, in its own words: which session of
 // three it finished, which check failed. Never the note's own text again.
-function lineAt(said: Said[], at: number): string {
+export function lineAt(said: Said[], at: number): string {
   const one = said[at];
   if (!one) return "";
   switch (one.note) {
@@ -95,6 +99,13 @@ function lineAt(said: Said[], at: number): string {
   }
 }
 
+// The builder's suggested answers to a question, and how an answer is sent.
+export type Reply = {
+  answers: { key: string; answer: string; means: string }[];
+  suggested: string | null;
+  send: (text: string) => void;
+};
+
 export function Conversation({ said }: Readonly<{ said: Panel["said"] }>) {
   if (said.length === 0) return null;
   return (
@@ -102,9 +113,7 @@ export function Conversation({ said }: Readonly<{ said: Panel["said"] }>) {
       <h3 className="text-[13px] font-semibold text-muted-foreground">
         Conversation
       </h3>
-      {VARIANT === "B" ? (
-        <Timeline said={said} />
-      ) : VARIANT === "C" ? (
+      {VARIANT === "C" ? (
         <OnlyWhatNeedsYou said={said} />
       ) : (
         <Folded said={said} />
@@ -114,7 +123,7 @@ export function Conversation({ said }: Readonly<{ said: Panel["said"] }>) {
 }
 
 // ——— The one bubble, shared: people's words and questions in full.
-function Bubble({ one }: Readonly<{ one: Said }>) {
+function Bubble({ one, tag }: Readonly<{ one: Said; tag?: string }>) {
   const locale = useLocale();
   const factory = one.by === "factory";
   return (
@@ -128,6 +137,12 @@ function Bubble({ one }: Readonly<{ one: Said }>) {
         {factory ? <KoboldHead size={16} /> : null}
         {factory ? "Kobble" : one.author}
         <span className="font-normal">· {momentIn(locale, one.at)}</span>
+        {tag && (
+          <span className="ml-auto inline-flex items-center gap-1 rounded-full bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
+            <Check aria-hidden className="size-3" />
+            {tag}
+          </span>
+        )}
       </span>
       <Markdown text={one.text} />
     </div>
@@ -147,7 +162,11 @@ function Folded({ said }: Readonly<{ said: Said[] }>) {
           <FoldedNote
             key={at}
             one={one}
-            line={lineAt(said, at)}
+            line={
+              one === last && one.note === "question"
+                ? "Asks you a question"
+                : lineAt(said, at)
+            }
             open={one === last && asks(one)}
           />
         ),
@@ -194,30 +213,7 @@ function FoldedNote({
   );
 }
 
-// ——— B: a short timeline; only questions and people's words are bubbles.
-function Timeline({ said }: Readonly<{ said: Said[] }>) {
-  return (
-    <ol className="grid gap-0">
-      {said.map((one, at) => (
-        <li key={at} className="relative flex min-w-0 gap-3 pb-3 last:pb-0">
-          {at < said.length - 1 && (
-            <span
-              aria-hidden
-              className="absolute top-6 bottom-0 left-[11px] w-px bg-border-soft"
-            />
-          )}
-          {one.by === "person" || (asks(one) && one.note !== "checks-failed") ? (
-            <BubbleStep one={one} />
-          ) : (
-            <Step one={one} line={lineAt(said, at)} />
-          )}
-        </li>
-      ))}
-    </ol>
-  );
-}
-
-function Dot({ icon: Icon, hot }: Readonly<{ icon: LucideIcon; hot?: boolean }>) {
+export function Dot({ icon: Icon, hot }: Readonly<{ icon: LucideIcon; hot?: boolean }>) {
   return (
     <span
       className={cn(
@@ -230,31 +226,84 @@ function Dot({ icon: Icon, hot }: Readonly<{ icon: LucideIcon; hot?: boolean }>)
   );
 }
 
-function Step({ one, line }: Readonly<{ one: Said; line: string }>) {
-  const locale = useLocale();
-  const kind = kindOf(one);
-  return (
-    <>
-      <Dot icon={kind.icon} />
-      <p className="flex min-w-0 flex-1 items-center gap-2 pt-0.5 text-[13px]">
-        <span className="min-w-0 flex-1 truncate font-medium">{line}</span>
-        <span className="flex-none text-xs text-muted-foreground">
-          {momentIn(locale, one.at)}
-        </span>
-      </p>
-    </>
+// A small reply box under an open question: the builder's suggested answers
+// to pick, a text box for your own, and Send.
+export function ReplyBox({ reply }: Readonly<{ reply: Reply }>) {
+  const [picked, pick] = useState<string | null>(null);
+  const [own, write] = useState("");
+  const [sent, setSent] = useState(false);
+  const text = answerText(
+    {
+      number: 0,
+      title: "",
+      url: "",
+      text: "",
+      ask: {
+        about: "",
+        where: "",
+        question: "",
+        answers: reply.answers,
+        suggested: reply.suggested,
+      },
+    },
+    picked,
+    own,
   );
-}
-
-function BubbleStep({ one }: Readonly<{ one: Said }>) {
-  const kind = one.by === "person" ? { icon: UserRound } : kindOf(one);
   return (
-    <>
-      <Dot icon={kind.icon} hot />
-      <div className="min-w-0 flex-1">
-        <Bubble one={one} />
-      </div>
-    </>
+    <div className="grid gap-2">
+      {reply.answers.length > 0 && (
+        <div role="radiogroup" aria-label="Pick an answer" className="flex flex-wrap gap-1.5">
+          {reply.answers.map((one) => {
+            const on = !own.trim() && picked === one.key;
+            return (
+              <button
+                key={one.key}
+                type="button"
+                role="radio"
+                aria-checked={on}
+                onClick={() => {
+                  pick(one.key);
+                  write("");
+                }}
+                className={cn(
+                  "inline-flex min-w-0 items-center gap-1.5 rounded-full border px-3 py-1 text-left text-[12.5px] break-words",
+                  on ? "border-foreground/40 bg-wash font-medium" : "border-border bg-card",
+                )}
+              >
+                {on && <Check aria-hidden className="size-3.5 flex-none" />}
+                {one.answer}
+                {reply.suggested === one.key && (
+                  <span className="text-[11px] text-muted-foreground">· suggested</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
+      <textarea
+        aria-label="Write your own answer"
+        placeholder="Or write your own answer"
+        value={own}
+        rows={2}
+        onChange={(event) => {
+          write(event.target.value);
+          if (event.target.value.trim()) pick(null);
+        }}
+        className={FIELD_AREA}
+      />
+      <Button
+        size="pill"
+        className="justify-self-start"
+        disabled={!text || sent}
+        onClick={() => {
+          setSent(true);
+          reply.send(text);
+        }}
+      >
+        <Send aria-hidden />
+        Send
+      </Button>
+    </div>
   );
 }
 

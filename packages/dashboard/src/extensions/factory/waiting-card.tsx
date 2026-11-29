@@ -17,6 +17,7 @@ import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/markdown";
 
 import { answerText, type Waiting } from "./answer-text";
+import { answerDemo, isDemo } from "./prototype-demo";
 
 export function WaitingCards({ waiting }: Readonly<{ waiting: Waiting[] }>) {
   const t = useTranslation().t;
@@ -42,6 +43,11 @@ function WaitingCard({ waiting }: Readonly<{ waiting: Waiting }>) {
   const send = () => {
     setSending(true);
     setProblem(null);
+    // A made-up card (prototype) is answered in the made-up data only.
+    if (isDemo(waiting.number)) {
+      answerDemo(said);
+      return;
+    }
     post("/api/work/answer", { number: waiting.number, text: said }).catch(
       (error: unknown) => {
         setSending(false);

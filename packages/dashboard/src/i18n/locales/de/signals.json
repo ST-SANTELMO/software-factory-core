@@ -36,13 +36,30 @@
     "nothingHandled": "Noch nichts erledigt"
   },
   "before": {
-    "sendMore": "Schicke mehr Personas los,",
+    "sendMore": "Weitere Personas testen",
     "toImprove": "um zu finden, was besser werden kann.",
     "afterLaunch": "Nach dem Start:",
     "connectApp": "verbinde {{app}},",
     "toHear": "um von Kunden zu hören.",
-    "onMission": "Auf Mission",
-    "noCustomers": "Noch keine Kunden. Schicke deine Personas los, um die App auszuprobieren: Was sie finden, erscheint hier.",
-    "send": "Eine Persona losschicken"
+    "noCustomers": "Noch keine Kunden. Schick deine Personas ein paar Tage in die App: Was sie finden, erscheint hier.",
+    "send": "Eine Persona testen",
+    "inTest": "Im Test"
+  },
+  "fixPlan": {
+    "title": "Das beheben",
+    "looking": "Bolt schaut sich den Code an…",
+    "lookingLine": "Ein kurzer Blick, ohne etwas zu ändern, bevor etwas aufs Board kommt.",
+    "happens": "Was passiert",
+    "cause": "Wahrscheinliche Ursache",
+    "change": "Was ich ändern würde",
+    "check": "Woran wir es merken",
+    "make": "Passt, Karte anlegen",
+    "making": "Lege die Karte an…",
+    "correct": "Ändern",
+    "correctLabel": "Was soll Bolt am Plan ändern?",
+    "redo": "Plan ändern",
+    "cancel": "Abbrechen",
+    "tryAgain": "Nochmal versuchen",
+    "cardTitle": "Die Karte: {{title}}"
   }
 }

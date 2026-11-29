@@ -66,6 +66,9 @@ export class ExplorationPrototypes {
   private readonly options: PrototypesOptions;
   private worldUrl = "";
   private readonly startUp: StartUp;
+  // Where each maker starts, as the kobold who asked for it read the code
+  // (taken by the maker it was given to).
+  private readonly starts = new Map<string, string>();
 
   constructor(options: PrototypesOptions) {
     this.options = options;
@@ -106,6 +109,7 @@ export class ExplorationPrototypes {
     choice: string,
     keys: string[],
     opens?: string,
+    start?: string,
   ): Board {
     const store = this.options.store();
     const planned = choicePrototype(
@@ -118,6 +122,8 @@ export class ExplorationPrototypes {
     if (planned.change)
       notWhileMade(this.mode.runOf(exploration.id, planned.key));
     const saved = store.saveBoard(exploration.id, planned.board);
+    if (start?.trim())
+      this.starts.set(`${exploration.id}/${planned.key}`, start.trim());
     this.begin(exploration, saved, planned.key, planned.change);
     return saved;
   }
@@ -332,6 +338,8 @@ export class ExplorationPrototypes {
   ): Promise<void> {
     const made = prototypeOf(board, key);
     if (!made) return;
+    const start = this.starts.get(`${exploration.id}/${key}`);
+    this.starts.delete(`${exploration.id}/${key}`);
     await makeOne({
       ...this.options,
       mode: this.mode,
@@ -342,6 +350,7 @@ export class ExplorationPrototypes {
       made,
       change,
       resumed,
+      start,
       setUp: () => this.startUp.setUp(exploration.id, key),
       mark: (now) => {
         this.mark(exploration.id, key, now);

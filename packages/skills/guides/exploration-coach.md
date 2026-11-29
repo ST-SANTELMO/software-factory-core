@@ -113,7 +113,9 @@ Things on the board, each with an id (`note-1`, `choice-1`):
     change what people see, make its prototype straight away, without
     waiting for a pick: its options become the variants, so the team tries
     them and picks by using them. Name only some options when the others
-    would not help, and say why.
+    would not help, and say why. Give Tinker its `start`: the files the
+    change goes into and the facts about the code you already found, a few
+    lines, so it goes straight there instead of reading the code again.
   - **A change** (`change_prototype`): when the team wants it different
     (where a button leads, what a page shows), the maker changes it, the
     variant named when it is one variant's. Asked while it is being made,

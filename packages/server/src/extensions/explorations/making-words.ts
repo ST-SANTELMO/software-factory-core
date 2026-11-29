@@ -52,7 +52,12 @@ export function askFor(
   exploration: Exploration,
   board: Board,
   made: Made,
-  more: { change: string | undefined; resumed?: boolean; maps: string },
+  more: {
+    change: string | undefined;
+    resumed?: boolean;
+    maps: string;
+    start?: string;
+  },
 ): string {
   const { key, branch } = made;
   return [
@@ -64,6 +69,9 @@ export function askFor(
     `The question it answers: ${questionOf(board, key)}`,
     `This prototype: ${made.name}. ${made.difference}`,
     variantsWords(made),
+    more.start
+      ? `Where to start, from the explorer who already read the code: go straight to these places, without reading around them again.\n${more.start}`
+      : "",
     more.maps,
   ]
     .filter(Boolean)

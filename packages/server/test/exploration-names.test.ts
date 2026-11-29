@@ -63,6 +63,20 @@ test("changing a prototype asks the maker for the change, and its commit says so
     askFor(exploration, board, made, { change: undefined, maps: "" }),
     /^Make prototype A2/,
   );
+  // Where the explorer found the change goes: the maker starts there.
+  const started = askFor(exploration, board, made, {
+    change: undefined,
+    maps: "",
+    start: "src/routes/invoices/+page.svelte: the issued invoice's actions",
+  });
+  assert.match(
+    started,
+    /Where to start, from the explorer who already read the code[^\n]*\nsrc\/routes\/invoices\/\+page\.svelte: the issued invoice's actions/,
+  );
+  assert.doesNotMatch(
+    askFor(exploration, board, made, { change: undefined, maps: "" }),
+    /Where to start/,
+  );
   assert.equal(
     commitWords(
       "X-1",

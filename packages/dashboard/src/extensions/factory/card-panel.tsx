@@ -5,7 +5,7 @@
 // after a second click: closed as not planned and taken off the board.
 
 import type { TFunction } from "i18next";
-import { ArrowUpRight, GitPullRequest, SquareTerminal, X } from "lucide-react";
+import { ArrowUpRight, GitPullRequest, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -16,14 +16,13 @@ import {
   cardPanelSchema,
 } from "@/api/schemas/factory";
 import { AgentTrace } from "@/components/agent-trace";
-import { KoboldHead } from "@/components/kobold-face";
 import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
 import { type CardType, TypePicker } from "@/components/card-type";
 import { DeleteCard } from "./delete-card";
-import { useLocale } from "@/i18n/use-t";
-import { momentIn } from "@/i18n/format";
+import { Conversation } from "./prototype-conversation";
+import { demoPanel, isDemo } from "./prototype-demo";
 
 export function CardPanel({
   number,
@@ -42,12 +41,15 @@ export function CardPanel({
 }>) {
   const t = useTranslation().t;
   const path = `/api/kobble/factory/card?number=${String(number)}`;
-  const read = useRead(path, cardPanelSchema);
-  const panel = read.data;
+  // A made-up card (prototype) is not read from the server.
+  const demo = isDemo(number);
+  const read = useRead(demo ? null : path, cardPanelSchema);
+  const [demoType, setDemoType] = useState<CardType | null | undefined>();
+  const panel = demo
+    ? { ...demoPanel(number), ...(demoType === undefined ? {} : { type: demoType }) }
+    : read.data;
   const [sendProblem, setProblem] = useState<string | null>(null);
   const problem = sendProblem ?? read.problem;
-  // The card, or what the builder does on it (while it builds).
-  const [tab, setTab] = useState<"card" | "trace">("card");
   useEffect(() => {
     const close = (event: KeyboardEvent) => {
       if (event.key === "Escape") onClose();
@@ -59,6 +61,10 @@ export function CardPanel({
   }, [onClose]);
   const pick = (type: CardType | null) => {
     if (!panel) return;
+    if (demo) {
+      setDemoType(type);
+      return;
+    }
     // Shown at once; the server's next answer confirms it.
     queryClient.setQueryData([path], { ...panel, type });
     post("/api/kobble/factory/type", { number, type: type ?? "none" }).catch(
@@ -83,14 +89,13 @@ export function CardPanel({
         {problem && (
           <p className="px-5 pt-4 text-[13px] text-destructive">{problem}</p>
         )}
-        {trace.length > 0 && <Tabs tab={tab} onTab={setTab} steps={trace} />}
-        {tab === "trace" && trace.length > 0 ? (
-          <div className="p-5">
-            <AgentTrace steps={trace} live />
-          </div>
-        ) : (
-          <Shown panel={panel} problem={problem} title={title} onPick={pick} />
-        )}
+        <Shown
+          panel={panel}
+          problem={problem}
+          title={title}
+          trace={trace}
+          onPick={pick}
+        />
         {panel && (
           <DeleteCard
             number={number}
@@ -136,65 +141,21 @@ function PanelHead({
   );
 }
 
-// The card, or its trace while the builder is on it.
-function Tabs({
-  tab,
-  onTab,
-  steps,
-}: Readonly<{
-  tab: "card" | "trace";
-  onTab: (tab: "card" | "trace") => void;
-  steps: string[];
-}>) {
-  const t = useTranslation().t;
-  const tabs = [
-    { id: "card" as const, name: t("builder.trace.card") },
-    { id: "trace" as const, name: t("builder.trace.tab", { n: steps.length }) },
-  ];
-  return (
-    <div
-      role="tablist"
-      className="flex gap-1 border-b border-border-soft px-5 pt-2"
-    >
-      {tabs.map((one) => (
-        <button
-          key={one.id}
-          type="button"
-          role="tab"
-          aria-selected={tab === one.id}
-          onClick={() => {
-            onTab(one.id);
-          }}
-          className={cn(
-            "-mb-px inline-flex items-center gap-1.5 border-b-2 px-2.5 py-2 text-[13px]",
-            tab === one.id
-              ? "border-foreground font-semibold text-foreground"
-              : "border-transparent text-muted-foreground hover:text-foreground",
-          )}
-        >
-          {one.id === "trace" && (
-            <SquareTerminal aria-hidden className="size-3.5" />
-          )}
-          {one.name}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 // The card's own page: what it is, or a sketch of it while it loads.
 function Shown({
   panel,
   problem,
   title,
+  trace,
   onPick,
 }: Readonly<{
   panel: Panel | null;
   problem: string | null;
   title: string | null;
+  trace: string[];
   onPick: (type: CardType | null) => void;
 }>) {
-  if (panel) return <Body panel={panel} onPick={onPick} />;
+  if (panel) return <Body panel={panel} trace={trace} onPick={onPick} />;
   return problem ? null : <Loading title={title} />;
 }
 
@@ -215,17 +176,38 @@ function Loading({ title }: Readonly<{ title: string | null }>) {
 
 function Body({
   panel,
+  trace,
   onPick,
-}: Readonly<{ panel: Panel; onPick: (type: CardType | null) => void }>) {
+}: Readonly<{
+  panel: Panel;
+  trace: string[];
+  onPick: (type: CardType | null) => void;
+}>) {
   const t = useTranslation().t;
+  const [steps, showSteps] = useState(false);
   return (
     <div className="grid gap-6 px-5 py-5">
       <div className="grid gap-3">
         <h2 className="text-base leading-snug font-semibold">{panel.title}</h2>
         <TypePicker type={panel.type} onPick={onPick} />
-        <p className="flex items-center gap-2 rounded-xl bg-ground px-3 py-2 text-[13px] text-foreground-2">
-          <KoboldHead size={20} /> {panel.status}
+        <p className="rounded-xl bg-ground px-3 py-2 text-[13px] text-foreground-2">
+          {statusLine(panel)}
         </p>
+        {trace.length > 0 && (
+          <div className="grid gap-2">
+            <button
+              type="button"
+              aria-expanded={steps}
+              onClick={() => {
+                showSteps((was) => !was);
+              }}
+              className="justify-self-start text-xs text-muted-foreground hover:text-foreground hover:underline"
+            >
+              {steps ? "Hide what it's doing" : "See what it's doing"}
+            </button>
+            {steps && <AgentTrace steps={trace} live />}
+          </div>
+        )}
       </div>
       {panel.pullRequest && <PullRequest pr={panel.pullRequest} />}
       {panel.about && (
@@ -237,6 +219,41 @@ function Body({
       <Conversation said={panel.said} />
     </div>
   );
+}
+
+// Where the card is, in one plain line: from the factory's last note.
+function statusLine(panel: Panel): string {
+  const notes = panel.said.flatMap((one) => (one.note ? [one.note] : []));
+  const last = notes.at(-1);
+  const started = notes.lastIndexOf("started");
+  const session =
+    notes.slice(started + 1).filter((note) => note === "progress").length + 1;
+  switch (last) {
+    case "question":
+      return "Waiting for your answer";
+    case "blocked":
+      return "Stopped, waiting for you";
+    case "failed":
+      return "Could not finish";
+    case "out-of-sessions":
+      return "Not finished: continue to give it more time";
+    case "checks-failed":
+      return "Built, but some checks still fail";
+    case "review-ready":
+      return "Ready for your review";
+    case "fixed":
+      return "Review comments answered";
+    case "plan-agreed":
+      return "Ready to build";
+    case "moved-back":
+      return "Moved back to planning";
+    case "paused":
+      return "Paused, it carries on by itself";
+    default:
+      return panel.building
+        ? `Building, session ${String(Math.min(session, 3))} of 3`
+        : panel.status;
+  }
 }
 
 function PullRequest({
@@ -271,35 +288,6 @@ function Section({ title, text }: Readonly<{ title: string; text: string }>) {
       <div className="text-[13px] leading-relaxed">
         <Markdown text={text} />
       </div>
-    </section>
-  );
-}
-
-function Conversation({ said }: Readonly<{ said: Panel["said"] }>) {
-  const locale = useLocale();
-  const t = useTranslation().t;
-  if (said.length === 0) return null;
-  return (
-    <section className="grid gap-3">
-      <h3 className="text-[13px] font-semibold text-muted-foreground">
-        {t("factory.panel.conversation")}
-      </h3>
-      {said.map((one, at) => (
-        <div
-          key={at}
-          className={cn(
-            "grid gap-1 rounded-xl px-3.5 py-2.5 text-[13.5px] leading-relaxed",
-            one.by === "factory" ? "bg-ground" : "bg-wash",
-          )}
-        >
-          <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-            {one.by === "factory" ? <KoboldHead size={16} /> : null}
-            {one.by === "factory" ? "Kobble" : one.author}
-            <span className="font-normal">· {momentIn(locale, one.at)}</span>
-          </span>
-          <Markdown text={one.text} />
-        </div>
-      ))}
     </section>
   );
 }

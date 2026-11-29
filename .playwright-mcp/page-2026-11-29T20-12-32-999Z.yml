@@ -1,0 +1,139 @@
+- generic [ref=e4]:
+  - complementary [ref=e5]:
+    - generic [ref=e7]:
+      - button "Meet Sprocket and the team" [ref=e8] [cursor=pointer]
+      - generic [ref=e19]: Acme
+    - navigation "Overview" [ref=e20]:
+      - link "Home" [ref=e21] [cursor=pointer]:
+        - /url: "#/home"
+      - link [ref=e26] [cursor=pointer]:
+        - /url: "#/system"
+        - text: System
+        - generic [ref=e38]:
+          - text: Stopped
+          - img "Stopped" [ref=e39]
+    - navigation "Pages" [ref=e40]:
+      - generic [ref=e41]:
+        - generic [ref=e42]: Work
+        - link "Signals Sieve" [ref=e43] [cursor=pointer]:
+          - /url: "#/signals"
+          - text: Signals
+          - 'generic "Sieve: Sorts the signals that come in" [ref=e49]': Sieve
+        - link "Explorations Doodle 2" [ref=e63] [cursor=pointer]:
+          - /url: "#/explore"
+          - text: Explorations
+          - generic [ref=e67]:
+            - 'generic "Doodle: Thinks explorations through and makes prototypes" [ref=e68]': Doodle
+            - generic [ref=e81]: "2"
+        - link "Factory Bolt" [ref=e82] [cursor=pointer]:
+          - /url: "#/build"
+          - text: Factory
+          - 'generic "Bolt: Builds the agreed cards on the Factory board" [ref=e87]': Bolt
+        - link "Testing Mimic" [ref=e102] [cursor=pointer]:
+          - /url: "#/testing"
+          - text: Testing
+          - 'generic "Mimic: Lives a few days in the app as one of your personas" [ref=e109]': Mimic
+        - link "Releases" [ref=e121] [cursor=pointer]:
+          - /url: "#/releases"
+      - generic [ref=e126]:
+        - generic [ref=e127]: Customers
+        - link "Personas" [ref=e128] [cursor=pointer]:
+          - /url: "#/personas"
+    - navigation "Your kobolds" [ref=e135]:
+      - button "Sprocket Resting" [ref=e137] [cursor=pointer]:
+        - generic [ref=e149]:
+          - generic [ref=e150]: Sprocket
+          - generic [ref=e151]: Resting
+      - button "Doodle Resting" [ref=e152] [cursor=pointer]:
+        - generic [ref=e165]:
+          - generic [ref=e166]: Doodle
+          - generic [ref=e167]: Resting
+      - button "Bolt Resting" [ref=e168] [cursor=pointer]:
+        - generic [ref=e183]:
+          - generic [ref=e184]: Bolt
+          - generic [ref=e185]: Resting
+      - button "Mimic Resting" [ref=e186] [cursor=pointer]:
+        - generic [ref=e198]:
+          - generic [ref=e199]: Mimic
+          - generic [ref=e200]: Resting
+      - button "Sieve Resting" [ref=e201] [cursor=pointer]:
+        - generic [ref=e215]:
+          - generic [ref=e216]: Sieve
+          - generic [ref=e217]: Resting
+    - generic [ref=e218]:
+      - button "Open on your iPad" [ref=e219] [cursor=pointer]
+      - button "Send feedback" [ref=e223] [cursor=pointer]
+      - navigation "The factory" [ref=e228]:
+        - link "Marketplace" [ref=e229] [cursor=pointer]:
+          - /url: "#/extensions"
+        - link "Settings" [ref=e233] [cursor=pointer]:
+          - /url: "#/settings"
+  - main [ref=e238]:
+    - generic [ref=e239]:
+      - generic [ref=e241]:
+        - heading "Factory" [level=1] [ref=e243]
+        - generic [ref=e244]:
+          - generic [ref=e245]:
+            - switch "Building 2 cards" [checked] [ref=e246] [cursor=pointer]
+            - text: Building 2 cards
+          - button "Read it again" [ref=e249] [cursor=pointer]
+      - paragraph [ref=e250]: Made-up cards, to try how a card's messages read. Open one.
+      - generic [ref=e251]:
+        - region "To do" [ref=e252]:
+          - generic [ref=e253]:
+            - heading "To do 1" [level=2] [ref=e254]:
+              - generic [ref=e257]: To do
+              - generic [ref=e258]: "1"
+            - paragraph [ref=e259]: Waiting to be built
+          - button "#9004 Remind riders about a late pick-up Feature" [ref=e261] [cursor=pointer]:
+            - generic [ref=e262]: "#9004"
+            - generic [ref=e263]: Remind riders about a late pick-up
+            - generic [ref=e264]: Feature
+        - region "Building" [ref=e269]:
+          - generic [ref=e270]:
+            - heading "Building 2" [level=2] [ref=e271]:
+              - generic [ref=e275]: Building
+              - generic [ref=e276]: "2"
+            - paragraph [ref=e277]: The builder is on it
+          - generic [ref=e278]:
+            - button "#9001 Building Show saved routes on the map Feature" [ref=e279] [cursor=pointer]:
+              - generic [ref=e282]:
+                - text: "#9001"
+                - generic [ref=e283]: Building
+              - generic [ref=e286]: Show saved routes on the map
+              - generic [ref=e287]: Feature
+            - button "#9002 Building Let a rider rename a saved route Improvement" [ref=e292] [cursor=pointer]:
+              - generic [ref=e295]:
+                - text: "#9002"
+                - generic [ref=e296]: Building
+              - generic [ref=e299]: Let a rider rename a saved route
+              - generic [ref=e300]: Improvement
+        - region "Review" [ref=e305]:
+          - generic [ref=e306]:
+            - heading "Review 1" [level=2] [ref=e307]:
+              - generic [ref=e311]: Review
+              - generic [ref=e312]: "1"
+            - paragraph [ref=e313]: Waiting for your review
+          - button "#9003 Fix the wrong price on a long trip Bug Pull request" [ref=e315] [cursor=pointer]:
+            - generic [ref=e316]: "#9003"
+            - generic [ref=e317]: Fix the wrong price on a long trip
+            - generic [ref=e318]: Bug
+            - link "Pull request" [ref=e329]:
+              - /url: "#12"
+        - region "Done" [ref=e337]:
+          - generic [ref=e338]:
+            - heading "Done 0" [level=2] [ref=e339]:
+              - generic [ref=e343]: Done
+              - generic [ref=e344]: "0"
+            - paragraph [ref=e345]: Merged or closed
+          - paragraph [ref=e347]: Nothing here
+  - region "Sprocket" [ref=e348]:
+    - generic [ref=e349]:
+      - button "Meet Sprocket and the team" [ref=e350] [cursor=pointer]
+      - button "Sprocket · your support kobold Ask Sprocket anything ⌘J" [ref=e361] [cursor=pointer]:
+        - generic [ref=e362]:
+          - generic [ref=e363]:
+            - text: Sprocket
+            - generic [ref=e364]: · your support kobold
+          - generic [ref=e365]: Ask Sprocket anything
+        - generic [ref=e366]: ⌘J

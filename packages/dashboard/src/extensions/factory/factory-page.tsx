@@ -26,13 +26,20 @@ import { CARD } from "@/components/page-bits";
 
 import { Card, OpenCard } from "./board-card";
 import { CardPanel } from "./card-panel";
+import { demoView } from "./prototype-demo";
 import { COLUMN_COLOURS, ColumnIcon } from "./column-icon";
 import { StuckList } from "./stuck-cards";
 import { WaitingCards } from "./waiting-card";
 
 export function FactoryPage({ state }: Readonly<{ state: FactoryState }>) {
   const t = useTranslation().t;
-  const { data, problem } = useFactoryView(state);
+  const read = useFactoryView(state);
+  // Prototype: where no board is connected (or it is empty), a made-up one.
+  const made = read.data
+    ? !read.data.connected || read.data.columns.every((c) => c.cards.length === 0)
+    : read.problem !== null;
+  const data = made ? demoView() : read.data;
+  const problem = made ? null : read.problem;
   const [said, say] = useState<string | null>(null);
   const [open, setOpen] = useState<number | null>(null);
   // Deleted cards leave the board at once; one GitHub refuses comes back.
@@ -70,6 +77,11 @@ export function FactoryPage({ state }: Readonly<{ state: FactoryState }>) {
         }
       />
       {shown && <ProblemBox title={t("factory.didNotWork")} text={shown} />}
+      {made && (
+        <p className="mb-3 text-[13px] text-muted-foreground">
+          Made-up cards, to try how a card&apos;s messages read. Open one.
+        </p>
+      )}
       <OpenCard value={setOpen}>
         {data && <Board view={without(data, gone)} />}
       </OpenCard>
@@ -281,8 +293,10 @@ function Builder({
 }
 
 function builderWords(builder: FactoryView["builder"], m: TFunction): string {
-  if (builder.working)
-    return m("factory.builder.building", { what: builder.working });
+  if (builder.working) {
+    const n = Math.max(builder.cards.length, 1);
+    return n === 1 ? "Building 1 card" : `Building ${String(n)} cards`;
+  }
   return builder.on ? m("factory.builder.on") : m("factory.builder.off");
 }
 

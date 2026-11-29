@@ -36,6 +36,7 @@ export type CardPanel = {
   said: {
     by: "factory" | "person";
     author: string;
+    note: string | null;
     text: string;
     at: string;
   }[];
@@ -139,6 +140,7 @@ function panelOf(
     said: card.comments.map((c) => ({
       by: readNote(c.body) ? "factory" : "person",
       author: c.author,
+      note: readNote(c.body),
       text: stripMarker(c.body),
       at: c.at,
     })),

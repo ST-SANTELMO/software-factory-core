@@ -1,0 +1,76 @@
+{
+  "title": "I tuoi kobold",
+  "intro": "Il team che lavora per te. Clicca un kobold per conoscerlo.",
+  "meet": "Conosci i tuoi kobold",
+  "meetName": "Conosci {{name}} e il team",
+  "resting": "A riposo",
+  "supervisor": "si occupa del team e ti risponde, in ogni pagina",
+  "roles": {
+    "support": "il tuo kobold di supporto",
+    "explorer": "il tuo esploratore",
+    "maker": "l'aiutante di Doodle",
+    "builder": "il costruttore",
+    "tester": "vive come i tuoi personaggi",
+    "sorter": "smista ciò che arriva"
+  },
+  "jobs": {
+    "support": "Risponde alle tue domande e raccoglie i tuoi commenti",
+    "explorer": "Approfondisce le tue idee e racconta la storia dietro ognuna",
+    "maker": "L'aiutante di Doodle: prepara le versioni che provi",
+    "builder": "Costruisce le schede che hai approvato, una per una",
+    "tester": "Vive qualche giorno nella tua app come uno dei tuoi personaggi e racconta cosa ha incontrato",
+    "sorter": "Smista ciò che arriva: errori, richieste e commenti"
+  },
+  "where": {
+    "support": "Ogni pagina, nella barra in basso",
+    "explorer": "Esplorazioni, sulla lavagna e nella chat accanto",
+    "maker": "Esplorazioni, sulla scheda di ogni versione",
+    "builder": "Factory, sulla scheda su cui lavora",
+    "tester": "Test, su ogni test",
+    "sorter": "Segnali, man mano che arrivano"
+  },
+  "card": {
+    "of": "La scheda di {{name}}",
+    "worksAt": "Lavora qui:",
+    "now": "Ora",
+    "lastDid": "Ultima cosa fatta",
+    "nothingYet": "Ancora niente da raccontare.",
+    "close": "Chiudi la scheda"
+  },
+  "soon": {
+    "minutes_one": "circa {{count}} min",
+    "minutes_many": "circa {{count}} min",
+    "minutes_other": "circa {{count}} min",
+    "longer": "ancora un po'"
+  },
+  "tag": {
+    "maker": "Prepara la variante {{version}} da provare · {{soon}} · niente da fare finché non è pronta",
+    "builder": "Costruisce la scheda #{{number}} · niente da fare, chiede qui se si blocca",
+    "builderAt": "Costruisce la scheda #{{number}}: {{activity}} · niente da fare, chiede qui se si blocca",
+    "testerQueued": "Aspetta il suo turno per essere {{persona}} · niente da fare, ciò che incontra appare qui sotto",
+    "testerRunning": "Vive il giorno {{day}} di {{days}} come {{persona}} · niente da fare, ciò che incontra appare qui sotto",
+    "testerDone_one": "Ha vissuto {{count}} giorno come {{persona}} · niente da fare, ciò che ha incontrato appare qui sotto",
+    "testerDone_many": "Ha vissuto {{count}} giorni come {{persona}} · niente da fare, ciò che ha incontrato appare qui sotto",
+    "testerDone_other": "Ha vissuto {{count}} giorni come {{persona}} · niente da fare, ciò che ha incontrato appare qui sotto",
+    "sorter_one": "Smista {{count}} nuovo segnale · niente da fare, sceglierne uno qui sotto",
+    "sorter_many": "Smista {{count}} nuovi segnali · niente da fare, scegline uno qui sotto",
+    "sorter_other": "Smista {{count}} nuovi segnali · niente da fare, scegline uno qui sotto",
+    "sorterQuiet": "Attende ciò che arriva · niente da fare finché non arriva qualcosa"
+  },
+  "now": {
+    "maker": "Versione {{version}}: {{activity}}",
+    "makerAtWork": "Versione {{version}}: al lavoro",
+    "tester": "Vive qualche giorno come {{persona}}",
+    "testers_one": "Test con {{count}} personaggio",
+    "testers_many": "Test con {{count}} personaggi",
+    "testers_other": "Test con {{count}} personaggi",
+    "sorter_one": "Smista {{count}} nuovo segnale",
+    "sorter_many": "Smista {{count}} nuovi segnali",
+    "sorter_other": "Smista {{count}} nuovi segnali"
+  },
+  "last": {
+    "builder": "Ha costruito la scheda #{{number}}, «{{title}}»",
+    "explorer": "Ha approfondito «{{title}}»",
+    "maker": "Ha preparato il prototipo «{{label}}»"
+  }
+}

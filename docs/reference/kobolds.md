@@ -14,13 +14,43 @@ which is the core's. Their names, hats and colours are in
 | -------- | -------------------------------------------------------- | ---------- | ------------ | --------------- | --------------------------------------------- | ---------------------------------------------------------------------------------- |
 | Sprocket | the guide, at the bottom of every page                   | `support`  | the core     | blue floppy cap | `packages/skills/guides/support-kobold.md`    | `go_to`, and the hand-offs the installed extensions plug in                        |
 | Doodle   | the explorer, on an exploration's whiteboard             | `explorer` | Explorations | beret           | `packages/skills/guides/exploration-coach.md` | the board's tools (`packages/server/src/extensions/explorations/board-tools.ts`)   |
-| Tinker   | Doodle's maker, who builds the prototype                 | —          | Explorations | toque           | the `explore` skill                           | `look_at_prototype` (`packages/server/src/extensions/explorations/maker-tools.ts`) |
+| Tinker   | Doodle's helper, who builds the prototype                | —          | Explorations | toque           | the `explore` skill                           | `look_at_prototype` (`packages/server/src/extensions/explorations/maker-tools.ts`) |
 | Bolt     | the builder, who builds the cards in To do               | `builder`  | Factory      | trucker cap     | the factory skill's `board.md`                | the project's own, in a copy of its own                                            |
 | Mimic    | the tester, who lives a few days in the app as a persona | `tester`   | Testing      | cap             | the `persona-test` skill                      | a browser (Playwright's MCP server)                                                |
 | Sieve    | the sorter of what comes in                              | `sorter`   | Signals      | headphones      | —                                             | —                                                                                  |
 
 The skills are in `packages/skills/skills/`. A team can give its factory's
 kobold its own name; Sprocket then carries it (`packages/dashboard/src/lib/brand.ts`).
+
+## Meeting them on the page
+
+People meet the team without asking who is who
+(`packages/dashboard/src/components/meet/`):
+
+- **A name tag where a kobold works**: its face, "Tinker · Doodle's helper"
+  and under it, in grey, what it does and what that means for you ("Making
+  variant A to try · about 2 min · nothing to do until it's ready"). Tinker's
+  is on a prototype card being made, Bolt's on a Factory card being built,
+  Mimic's on a test's page, Sieve's on the Signals page. Doodle's chat
+  header and Sprocket's bar show a face with name and role always written.
+- **Your kobolds** in the sidebar, on every page that has one: each
+  kobold's face, name and a live line, "Resting" when it has none; Tinker
+  under Doodle, only while it works.
+- **The panel**: any face, tag or row of the sidebar's group opens it, the
+  kobold you came from lit. Sprocket is on top; below are Sieve, Doodle,
+  Tinker, Bolt and Mimic. A kobold at work moves in its own way and says what
+  it does now; a resting one sleeps. Clicking one opens its card: its job,
+  where it works (a link) and what it did last. Nothing moves when the
+  computer asks for calm.
+
+Each extension says what its kobolds do through its page module's `Watch`
+(`packages/dashboard/src/lib/page-module.ts`): a component that draws
+nothing and reports a live line and what it did last
+(`packages/dashboard/src/lib/meet.ts`). The frame adds what it knows itself
+(Sprocket, Doodle, Bolt) and shows it everywhere, so no extension reaches
+into another. How the lines are worded is in
+`packages/dashboard/src/lib/meet-view.ts`. Doodle calls Tinker "my helper"
+to the team (its guide, `exploration-coach.md`).
 
 ## What each may do
 

@@ -16,8 +16,10 @@ import { ProblemBox } from "@/components/layout/problem-box";
 import { Button } from "@/components/ui/button";
 import { CARD } from "@/components/page-bits";
 import { Markdown } from "@/components/markdown";
+import { NameTag } from "@/components/meet/name-tag";
 import { useRead } from "@/api/query";
 import { testPageSchema } from "@/api/schemas/testing";
+import { testerTag } from "@/lib/meet-view";
 import { testingPath } from "@/lib/routes";
 import { testWords } from "@/lib/signals-view";
 import { cn } from "@/lib/utils";
@@ -57,8 +59,21 @@ type Test = TestPage["test"];
 function RunBody({ page }: Readonly<{ page: TestPage }>) {
   const t = useTranslation().t;
   const { test } = page;
+  // Mimic's tag: the day it is living, from the moments so far.
+  const mimic = testerTag(
+    {
+      status: test.status,
+      day: Math.max(1, ...page.moments.map((moment) => moment.day)),
+      days: test.days,
+    },
+    test.persona?.name ?? "",
+    t,
+  );
   return (
     <>
+      {mimic && test.persona && (
+        <NameTag id="tester" className="mb-3.5" line={mimic} />
+      )}
       <RunHead test={test} />
       {test.problem && (
         <ProblemBox

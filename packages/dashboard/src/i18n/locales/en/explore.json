@@ -18,6 +18,18 @@
   "nothingExplored": "Nothing is being explored. Start one that waits.",
   "waiting": "Waiting",
   "nothingWaiting": "Nothing waiting",
+  "later": "Later",
+  "laterAbout": "Agreed, but the builder would need longer than the limit you set in Settings. Build it now, or keep exploring to make it smaller.",
+  "buildNow": "Build now",
+  "buildingNow": "Sending to the builder…",
+  "exploreAgain": "Keep exploring",
+  "estimate": "About {{span}} to build",
+  "keptSince": "kept since {{date}}",
+  "keptLater": "Kept for later: the builder would need about {{span}}, longer than your limit.",
+  "span": {
+    "minutes": "{{low}}–{{high}} min",
+    "hours": "{{low}}–{{high}} h"
+  },
   "doneLine": "{{handed}} handed off · {{dropped}} dropped",
   "dropped": "Dropped",
   "start": "Start",

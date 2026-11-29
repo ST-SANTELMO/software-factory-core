@@ -18,6 +18,18 @@
   "nothingExplored": "Niente in esplorazione. Avviane una che aspetta.",
   "waiting": "In attesa",
   "nothingWaiting": "Niente in attesa",
+  "later": "Più tardi",
+  "laterAbout": "Concordate, ma il costruttore impiegherebbe più del limite che hai impostato nelle Impostazioni. Costruiscile ora, oppure continua a esplorare per renderle più piccole.",
+  "buildNow": "Costruisci ora",
+  "buildingNow": "Invio al costruttore…",
+  "exploreAgain": "Continua a esplorare",
+  "estimate": "Circa {{span}} per costruirla",
+  "keptSince": "in attesa dal {{date}}",
+  "keptLater": "Tenuta per più tardi: il costruttore impiegherebbe circa {{span}}, più del tuo limite.",
+  "span": {
+    "minutes": "{{low}}–{{high}} min",
+    "hours": "{{low}}–{{high}} h"
+  },
   "doneLine": "{{handed}} consegnate · {{dropped}} lasciate",
   "dropped": "Lasciata",
   "start": "Avvia",

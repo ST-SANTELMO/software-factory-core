@@ -18,6 +18,18 @@
   "nothingExplored": "Nichts wird gerade erkundet. Starte eine, die wartet.",
   "waiting": "Wartend",
   "nothingWaiting": "Nichts wartet",
+  "later": "Später",
+  "laterAbout": "Vereinbart, aber der Bauer bräuchte länger als das Limit aus den Einstellungen. Jetzt bauen oder weiter erkunden, um es kleiner zu machen.",
+  "buildNow": "Jetzt bauen",
+  "buildingNow": "Wird an den Bauer geschickt…",
+  "exploreAgain": "Weiter erkunden",
+  "estimate": "Etwa {{span}} zum Bauen",
+  "keptSince": "wartet seit {{date}}",
+  "keptLater": "Für später aufgehoben: Der Bauer bräuchte etwa {{span}}, länger als dein Limit.",
+  "span": {
+    "minutes": "{{low}}–{{high}} Min.",
+    "hours": "{{low}}–{{high}} Std."
+  },
   "doneLine": "{{handed}} übergeben · {{dropped}} verworfen",
   "dropped": "Verworfen",
   "start": "Starten",

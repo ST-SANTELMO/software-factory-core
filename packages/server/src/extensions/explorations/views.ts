@@ -7,6 +7,7 @@ import type { HandingOff } from "./handing-off.ts";
 import {
   type Board,
   type DoingKind,
+  type Estimate,
   type Exploration,
   type Face,
   faceOf,
@@ -49,11 +50,16 @@ export type ExplorationRow = Pick<
     doing: DoingKind | null;
     since: string | null;
   } | null;
+  // Kept for later: the builder's estimate, and since when it waits.
+  kept: { estimate: Estimate; since: string } | null;
 };
 
 export type ExplorationsView = {
   exploring: ExplorationRow[];
   waiting: ExplorationRow[];
+  // Agreed, but longer to build than the team's limit: Build now, or
+  // explore it again.
+  later: ExplorationRow[];
   done: ExplorationRow[];
   // The board's ideas (its Backlog) nobody explores yet: they wait here,
   // not on the Factory page.
@@ -153,11 +159,18 @@ export function explorationsView(
           : null,
       busy: busyWith(talk(exploration.id), runs(exploration.id)),
       making: makingOf(runs(exploration.id)),
+      kept: exploration.later
+        ? {
+            estimate: exploration.later.estimate,
+            since: exploration.later.since,
+          }
+        : null,
     };
   });
   return {
     exploring: rows.filter((row) => row.status === "exploring"),
     waiting: rows.filter((row) => row.status === "waiting"),
+    later: rows.filter((row) => row.status === "later"),
     done: rows.filter((row) => ["handed-off", "dropped"].includes(row.status)),
     fromBoard: ideas.filter((idea) => !linked.has(idea.number)),
   };

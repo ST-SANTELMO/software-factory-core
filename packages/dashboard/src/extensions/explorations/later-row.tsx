@@ -1,0 +1,113 @@
+// An exploration kept for later, in Explorations › Later: agreed and its
+// spec written, but the builder would need longer than the team's limit
+// (Settings › AI models, Builder). Build now sends it to the builder as a card in To
+// do, from the spec it already has; Keep exploring opens it again, to make
+// it smaller.
+
+import type { TFunction } from "i18next";
+import { Clock, Hammer, Lightbulb } from "lucide-react";
+import { useState } from "react";
+import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router";
+
+import { type ExplorationRow, messageOf, post } from "@/api/client";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
+import { ROW } from "@/components/page-bits";
+
+import { explorationPath } from "./waiting-row";
+
+type Estimate = NonNullable<ExplorationRow["kept"]>["estimate"];
+
+// "40–70 min", "1–2 h": hours from 90 minutes, to the half hour.
+export function spanWords(estimate: Estimate, t: TFunction): string {
+  if (estimate.high < 90)
+    return t("explore.span.minutes", {
+      low: estimate.low,
+      high: estimate.high,
+    });
+  const hours = (minutes: number) => Math.round((minutes / 60) * 2) / 2;
+  return t("explore.span.hours", {
+    low: hours(estimate.low),
+    high: hours(estimate.high),
+  });
+}
+
+export function LaterRow({ row }: Readonly<{ row: ExplorationRow }>) {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState<"build" | "explore" | null>(null);
+  const [problem, setProblem] = useState<string | null>(null);
+  const press = (what: "build" | "explore") => {
+    setBusy(what);
+    setProblem(null);
+    const path = what === "build" ? "hand-off" : "explore-again";
+    post(`/api/kobble/explorations/${path}`, { id: row.id }).then(
+      () => {
+        setBusy(null);
+        if (what === "explore") void navigate(explorationPath(row.id));
+      },
+      (error: unknown) => {
+        setBusy(null);
+        setProblem(messageOf(error));
+      },
+    );
+  };
+  const since = row.kept
+    ? new Date(row.kept.since).toLocaleDateString(i18n.language, {
+        day: "numeric",
+        month: "short",
+      })
+    : null;
+  return (
+    <div className={cn(ROW, "transition-colors hover:bg-surface")}>
+      <span className="grid size-9 flex-none place-items-center rounded-xl bg-wash text-wash-foreground">
+        <Clock aria-hidden className="size-[18px]" />
+      </span>
+      <span className="grid min-w-0 flex-1">
+        <button
+          type="button"
+          className="w-fit text-left font-semibold hover:underline"
+          onClick={() => {
+            void navigate(explorationPath(row.id));
+          }}
+        >
+          {row.title}
+        </button>
+        <span className="truncate text-[12.5px] text-muted-foreground">
+          {row.kept &&
+            t("explore.estimate", { span: spanWords(row.kept.estimate, t) })}
+          {since && ` · ${t("explore.keptSince", { date: since })}`}
+        </span>
+        {problem && (
+          <span role="alert" className="text-[12.5px] text-destructive">
+            {problem}
+          </span>
+        )}
+      </span>
+      <Button
+        variant="ring"
+        size="pill-sm"
+        busy={busy === "explore"}
+        disabled={busy !== null}
+        onClick={() => {
+          press("explore");
+        }}
+      >
+        <Lightbulb aria-hidden />
+        {t("explore.exploreAgain")}
+      </Button>
+      <Button
+        size="pill-sm"
+        busy={busy === "build"}
+        disabled={busy !== null}
+        onClick={() => {
+          press("build");
+        }}
+      >
+        <Hammer aria-hidden />
+        {busy === "build" ? t("explore.buildingNow") : t("explore.buildNow")}
+      </Button>
+    </div>
+  );
+}

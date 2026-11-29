@@ -1,11 +1,17 @@
 // The Explorations pages' routes: the list, one exploration, and its
-// buttons (Start, New exploration, Drop, Make, Open, Test, Hand off, what a
+// buttons (Start, New exploration, Drop, Make, Open, Test, Hand off, Keep
+// exploring, what a
 // person does on the board, and what they say to the kobold). Each change is told to the page;
 // the kobold's tools are answered at /api/kobble/explorations/mcp/<id>.
 
 import { extname } from "node:path";
 
-import type { Claude, KobbleStore, PersonaTest } from "@software-factory/core";
+import {
+  askOverMinutes,
+  type Claude,
+  type KobbleStore,
+  type PersonaTest,
+} from "@software-factory/core";
 
 import type { Route } from "../../http.ts";
 import { asked, field } from "../../asked.ts";
@@ -19,7 +25,6 @@ import {
   dropExploration,
   explorationOf,
   freshExploration,
-  handOff,
   newExploration,
   startExploration,
 } from "./actions.ts";
@@ -27,19 +32,20 @@ import { withThing } from "./board-things.ts";
 import { ExplorationPrototypes } from "./prototypes.ts";
 import { prototypeBranch, prototypeOf } from "./versions.ts";
 import { toldOfPrototypes } from "./told.ts";
-import { unmadeIn, unmadeOf } from "./unmade.ts";
+import { unmadeIn } from "./unmade.ts";
 import { ExplorationTalks } from "./talks.ts";
 import { talkRoutes } from "./talk-routes.ts";
-import { type SpecWriter, specWriter } from "./spec-writer.ts";
+import { exploreAgain, type HandedOff, handOffAnswer } from "./later.ts";
+import { handOffRunner } from "./hand-off-now.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
-import type { BoardIdea } from "../../plugs/work.ts";
+import type { BoardIdea, PastBuild } from "../../plugs/work.ts";
 import { explorationPage, explorationsView } from "./views.ts";
 import type { Browser } from "../../kobble/browser.ts";
 import { ExplorationWorlds } from "./worlds.ts";
 import { HandOffs } from "./handing-off.ts";
 
-type Options = {
+export type ExplorationsOptions = {
   project: string;
   root: string;
   claude: Claude;
@@ -49,6 +55,9 @@ type Options = {
   cards: () => Cards;
   // The board's ideas (its Backlog), as the builder last read them.
   ideas?: () => BoardIdea[];
+  // The last cards the builder built (the Factory's plug), to estimate a
+  // hand-off by.
+  pastBuilds?: () => Promise<PastBuild[]>;
   // Who an idea is for (Personas' plug) and the prototypes' tests
   // (Testing's); none while that extension is not installed.
   personas: () => PersonasPlug | null;
@@ -58,35 +67,17 @@ type Options = {
   onChange: () => void;
 };
 
-export function servedExplorations(options: Options) {
-  const { store, project } = options;
+export function servedExplorations(options: ExplorationsOptions) {
+  const { store } = options;
   const worlds = new ExplorationWorlds(options);
   const talks = new ExplorationTalks({ ...options, worlds });
   const prototypes = new ExplorationPrototypes({ ...options, worlds });
   toldOfPrototypes(prototypes, talks);
   // A restart while a maker was at work: it carries on.
   prototypes.pickUpCutOff();
-  // Handed off, by the button or the kobold: the spec written (each step
-  // shown on the page), the card made, the prototypes stopped.
+  // Handed off, by the button or the kobold (hand-off-now.ts).
   const handOffs = new HandOffs(options.onChange);
-  const handOffNow = (id: string) =>
-    handOffs.run(id, async ({ stage, step }) => {
-      const write = writerOf(options, step);
-      const handed = await handOff(
-        store(),
-        id,
-        options.cards,
-        async (on) => {
-          const spec = await write(on);
-          stage("card");
-          return spec;
-        },
-        { testing: options.testing(), unmade: unmadeOf(project) },
-      );
-      stage("prototypes");
-      await prototypes.removeAll(id);
-      return handed;
-    });
+  const handOffNow = handOffRunner(handOffs, prototypes, options);
   talks.makeWith(makersFor(store, prototypes, options, handOffNow));
   // A button: done, then the page is told.
   const button =
@@ -128,7 +119,7 @@ export function servedExplorations(options: Options) {
 function makersFor(
   store: () => KobbleStore,
   prototypes: ExplorationPrototypes,
-  options: Options,
+  options: ExplorationsOptions,
   handOffNow: HandOffNow,
 ): Parameters<ExplorationTalks["makeWith"]>[0] {
   return {
@@ -147,10 +138,8 @@ function makersFor(
       return made;
     },
     // Handed off by the kobold, on the team's yes: as the button does.
-    handOff: async (id) => {
-      const handed = await handOffNow(id);
-      return `Handed off as #${String(handed.issue)} (${handed.url}), in To do: the builder takes it from there. The exploration is closed.`;
-    },
+    handOff: async (id) =>
+      handOffAnswer(await handOffNow(id), askOverMinutes(options.root)),
     release: (id, thing) => {
       const made = store()
         .board(id)
@@ -217,7 +206,7 @@ function readRoutes(
     prototypes: ExplorationPrototypes;
     handOffs: HandOffs;
   },
-  options: Options,
+  options: ExplorationsOptions,
 ): Record<string, Route> {
   const { talks, prototypes, handOffs } = on;
   return {
@@ -293,10 +282,15 @@ function buttonRoutes(
     "POST /api/kobble/explorations/open": button(async (body) => ({
       run: await prototypes.open(id(body), key(body), persona(body)),
     })),
-    // Handed off, the exploration is done: its prototypes stop.
+    // Handed off, the exploration is done: its prototypes stop. Handed off
+    // again when kept for later: Build now.
     "POST /api/kobble/explorations/hand-off": button(
       async (body) => await on.handOffNow(id(body)),
     ),
+    // Kept for later, explored again instead (to make it smaller).
+    "POST /api/kobble/explorations/explore-again": button((body) => {
+      exploreAgain(store(), id(body));
+    }),
   };
 }
 
@@ -316,18 +310,4 @@ function persona(body: unknown): string | undefined {
   return typeof value === "string" && value ? value : undefined;
 }
 
-// The spec written at hand-off, by Claude Code reading the project.
-function writerOf(
-  options: Options,
-  onActivity: (line: string) => void,
-): SpecWriter {
-  return specWriter({
-    claude: options.claude,
-    project: options.project,
-    root: options.root,
-    store: options.store,
-    onActivity,
-  });
-}
-
-type HandOffNow = (id: string) => Promise<{ issue: number; url: string }>;
+type HandOffNow = (id: string) => Promise<HandedOff>;

@@ -104,7 +104,7 @@ test("a hand-off that fails between making the issue and adding it carries on wi
     );
 
     const done = await handed();
-    assert.equal(done.issue, 9);
+    assert.equal(done.later ? null : done.issue, 9);
     assert.equal(github.asked.issues.length, 1);
     assert.equal(github.issues.get(9)?.column, "Ready");
     assert.equal(factory.store.get("explorations", "X-1")?.work, 9);

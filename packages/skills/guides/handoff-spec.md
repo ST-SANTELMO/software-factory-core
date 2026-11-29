@@ -8,7 +8,8 @@ code and works out the rest itself when it builds.
 
 You get: the exploration's problem, the conversation, the board, the agreed
 prototype (its branch, the variant agreed, the files its branch changed) and
-a map of the products. You do not read the code: the card says what was
+a map of the products, and the last cards the builder built with how many
+minutes it was at work on each. You do not read the code: the card says what was
 decided, not how the builder should find its way.
 
 ## The rules
@@ -30,7 +31,26 @@ decided, not how the builder should find its way.
   asked for changes to it, list them: they were made on the branch.
 - **Short.** Usually 150 to 400 words; a big change a little more. Short
   steps, not missing ones: every step is there, even as one line.
-- English, Markdown, no greeting and nothing after the spec.
+- English, Markdown, no greeting and nothing after the spec but its
+  estimate line.
+
+## The estimate
+
+End with one line of its own, after the spec:
+
+```
+ESTIMATE: <fewest>-<most> minutes; like #<card>, #<card>
+```
+
+How many minutes the builder will likely be at work on this card: from
+when it starts to when its pull request is ready, checks and fixes
+included. Compare the spec with the past cards you get: pick the one to
+three most like it in size (how many screens, parts and rules change) and
+name them after "like". Give a range a person can plan with, not one
+number; a bigger, less certain change gets a wider one. Without past cards,
+estimate from the size alone and leave out "like". Kobble takes this line
+off the spec and shows it apart: it decides whether the card goes straight
+to To do or waits until the team says Build now.
 
 ## The shape
 

@@ -8,7 +8,6 @@ import {
   type Board,
   type Exploration,
   type KobbleStore,
-  type PersonaTest,
   titleOf,
 } from "@software-factory/core";
 import { z } from "zod";
@@ -16,6 +15,16 @@ import { z } from "zod";
 import type { Cards } from "../../cards/cards.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
+import type { PastBuild } from "../../plugs/work.ts";
+import { chosenVariant, handoffText, type Made } from "./handoff-text.ts";
+import {
+  cardText,
+  type HandedOff,
+  keepForLater,
+  withoutLater,
+  writeEstimated,
+  type Written,
+} from "./later.ts";
 import type { SpecWriter } from "./spec-writer.ts";
 import { Refused } from "../../refused.ts";
 
@@ -25,9 +34,10 @@ export function explorationOf(store: KobbleStore, id: string): Exploration {
   return exploration;
 }
 
+// Not done with yet: waiting, explored, or kept for later.
 function open(store: KobbleStore, id: string): Exploration {
   const exploration = explorationOf(store, id);
-  if (!["waiting", "exploring"].includes(exploration.status))
+  if (!["waiting", "exploring", "later"].includes(exploration.status))
     throw new Refused(`${id} is ${exploration.status} already.`);
   return exploration;
 }
@@ -35,7 +45,7 @@ function open(store: KobbleStore, id: string): Exploration {
 // Start: a waiting exploration is explored now. True when it just started.
 export function startExploration(store: KobbleStore, id: string): boolean {
   const exploration = open(store, id);
-  if (exploration.status === "exploring") return false;
+  if (exploration.status !== "waiting") return false;
   store.put("explorations", { ...exploration, status: "exploring" });
   return true;
 }
@@ -139,6 +149,10 @@ export function dropExploration(store: KobbleStore, id: string): Exploration {
 // on the way to the builder. The board is read again before the card is
 // made, so an agreement that changed meanwhile is never lost. A prototype
 // that was never made (unmade.ts) is left out: nothing in it to build from.
+// The spec ends with an estimate of the builder's time (estimate.ts): over
+// the team's limit, no card is made yet; the exploration is kept for later
+// with its spec, and handing it off again (Build now) makes the card from
+// that spec, written again only when the board's agreement changed since.
 export async function handOff(
   store: KobbleStore,
   id: string,
@@ -146,31 +160,21 @@ export async function handOff(
   // Writes the spec the card gets; the short summary when there is none or
   // it cannot.
   write?: SpecWriter,
-  more: {
-    // The agreed prototype's tests (Testing's plug); none while
-    // Testing is not installed.
-    testing?: TestsPlug | null;
-    // The board's prototypes never made (unmade.ts).
-    unmade?: (board: Board) => string[];
-  } = {},
-): Promise<{ issue: number; url: string }> {
-  const { testing, unmade } = more;
+  more: HandOffMore = {},
+): Promise<HandedOff> {
   const exploration = open(store, id);
-  const board = store.board(id);
-  const agreed = madeToHandOff(board, unmade);
+  const agreed = madeToHandOff(store.board(id), more.unmade);
   const connected = cards();
-  const tests = testing?.of(agreed?.tests ?? []) ?? [];
-  const summary = handoffText(exploration, board, agreed, tests);
-  const spec = await write?.({
+  const written = await specOf(store, exploration, agreed, write, more);
+  const later = keepForLater(
+    store,
     exploration,
-    summary,
-    ...(agreed ? { branch: agreed.branch } : {}),
-  });
-  if (agreedOf(madeToHandOff(store.board(id), unmade)) !== agreedOf(agreed))
-    throw new Refused(
-      "What is agreed on the board changed while the spec was written: hand it off again.",
-    );
-  const text = `${spec ?? summary}\n\n<!-- factory:kobble exploration=${exploration.id} prototype=${agreed?.key ?? "none"} -->`;
+    written,
+    agreedOf(agreed),
+    more,
+  );
+  if (later) return later;
+  const text = cardText(written, exploration.id, agreed?.key);
   // Handed off agreed: straight to To do, the go-ahead to build it. An
   // exploration of a Backlog issue fills in that issue instead.
   const card = await handedOffCard(store, connected, exploration, text);
@@ -180,14 +184,53 @@ export async function handOff(
   );
   // Read again: the issue was remembered on it while the card was made.
   store.put("explorations", {
-    ...explorationOf(store, id),
+    ...withoutLater(explorationOf(store, id)),
     status: "handed-off",
     work: card.number,
   });
-  return { issue: card.number, url: card.url };
+  const { estimate } = written;
+  return { later: false, issue: card.number, url: card.url, estimate };
 }
 
-type Made = Extract<Board["things"][number], { kind: "prototype" }>;
+type HandOffMore = {
+  // The agreed prototype's tests (Testing's plug); none while Testing is
+  // not installed.
+  testing?: TestsPlug | null;
+  // The board's prototypes never made (unmade.ts).
+  unmade?: (board: Board) => string[];
+  // The last cards the builder built (the Factory's plug), to estimate by.
+  past?: () => Promise<PastBuild[]>;
+  // Minutes of building over which it is kept for later; 0 or none never.
+  limit?: number;
+  now?: Date;
+};
+
+// The spec kept for later, when the board's agreement is still the same;
+// otherwise written now, refused when the agreement changed meanwhile.
+async function specOf(
+  store: KobbleStore,
+  exploration: Exploration,
+  agreed: Made | undefined,
+  write: SpecWriter | undefined,
+  more: HandOffMore,
+): Promise<Written> {
+  const kept = exploration.later;
+  if (kept?.agreed === agreedOf(agreed)) return kept;
+  const board = store.board(exploration.id);
+  const tests = more.testing?.of(agreed?.tests ?? []) ?? [];
+  const summary = handoffText(exploration, board, agreed, tests);
+  const written = await writeEstimated(
+    write,
+    { exploration, summary, ...(agreed ? { branch: agreed.branch } : {}) },
+    more.past,
+  );
+  const now = madeToHandOff(store.board(exploration.id), more.unmade);
+  if (agreedOf(now) !== agreedOf(agreed))
+    throw new Refused(
+      "What is agreed on the board changed while the spec was written: hand it off again.",
+    );
+  return written;
+}
 
 // The prototype handed off: the agreed one, with its variant when it has
 // several; none only for a board without a prototype (or only ones never
@@ -256,100 +299,6 @@ async function handedOffCard(
   await cards.move(exploration.issue, "todo");
   const { url } = await cards.show(exploration.issue);
   return { number: exploration.issue, url };
-}
-
-// What the team asked to change on the prototype along the way, in order:
-// all of it is on its branch, and all of it is to be built.
-function changeLines(agreed: Made): string[] {
-  const changes = agreed.changes ?? [];
-  if (changes.length === 0) return [];
-  return [
-    "",
-    "**Changed along the way** (all of it is on the prototype's branch, and all of it is to be built):",
-    ...changes.map((one, at) => `${String(at + 1)}. ${one}`),
-  ];
-}
-
-// The agreed variant, when the prototype has several: build only that one.
-// The variant agreed, when the prototype holds several: it is what was
-// agreed (the prototype itself is named after the question).
-function chosenVariant(agreed: Made) {
-  const variants = agreed.variants ?? [];
-  if (variants.length < 2) return null;
-  return variants.find((one) => one.key === agreed.variant) ?? null;
-}
-
-function agreedLine(agreed: Made): string {
-  const chosen = chosenVariant(agreed) ?? agreed;
-  return [`${chosen.key} · ${chosen.name}.`, chosen.difference]
-    .filter(Boolean)
-    .join(" ");
-}
-
-function variantLines(agreed: Made): string[] {
-  const variants = agreed.variants ?? [];
-  const chosen = chosenVariant(agreed);
-  if (!chosen) return [];
-  return [
-    "",
-    `The prototype holds the variants ${variants.map((one) => one.key).join(", ")}, shown by the page address (\`?variant=${chosen.key}\`). Build only ${chosen.key}: leave out the others and the variant switch.`,
-  ];
-}
-
-function handoffText(
-  exploration: Exploration,
-  board: Board,
-  agreed: Made | undefined,
-  tests: PersonaTest[],
-): string {
-  const question = board.things.find(
-    (one) =>
-      one.kind === "choice" && one.options.some((o) => o.key === agreed?.key),
-  );
-  const learned = [
-    ...board.things.flatMap((one) =>
-      one.kind === "note" ? [`- ${one.text}`] : [],
-    ),
-    ...board.things.flatMap((one) =>
-      one.agreed && (one.kind === "diagram" || one.kind === "picture")
-        ? [`- Agreed ${one.kind}: ${one.title}`]
-        : [],
-    ),
-    ...tests.map((test) => {
-      const fine = test.steps.filter((step) => step.asExpected).length;
-      return `- Persona test ${test.id}: ${String(fine)} of ${String(test.steps.length)} steps as expected.`;
-    }),
-  ];
-  const what = agreed
-    ? [
-        `**The question:** ${question?.kind === "choice" ? question.title : "—"}`,
-        "",
-        `**Agreed:** ${agreedLine(agreed)}`,
-        ...variantLines(agreed),
-        ...changeLines(agreed),
-        "",
-        `**The prototype:** on the branch \`${agreed.branch}\`.`,
-      ]
-    : [
-        "**Agreed, without a prototype** (it changes no screen):",
-        ...choicesAgreed(board),
-      ];
-  return [
-    `**The problem:** ${exploration.problem}`,
-    "",
-    ...what,
-    ...(learned.length > 0 ? ["", "**What we learned:**", ...learned] : []),
-  ].join("\n");
-}
-
-// The board's agreed choices, each with the option picked.
-function choicesAgreed(board: Board): string[] {
-  return board.things.flatMap((one) => {
-    if (one.kind !== "choice" || !one.agreed) return [];
-    const picked = one.options.find((o) => o.key === one.chosen);
-    const answer = picked ? picked.name + "." : "(no option picked)";
-    return [`- ${one.title} ${answer}`];
-  });
 }
 
 // The exploration's title or problem, as the kobold renames it.

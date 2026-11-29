@@ -1,6 +1,7 @@
 // Explorations: what is being explored (a card each, with a small preview
 // of its canvas, its personas and one line from the kobold about what is
-// next), what waits (Start), and one quiet line for what was handed off or
+// next), what waits (Start), what is kept for later (Build now, Keep
+// exploring), and one quiet line for what was handed off or
 // dropped, which opens. New exploration opens a fresh canvas at once, where
 // the team says its idea to the kobold.
 
@@ -27,6 +28,7 @@ import { Markdown } from "@/components/markdown";
 import { Faces, Preview } from "./bits";
 import { KINDS, whereItIs } from "./kinds";
 import { FromBoard } from "./from-board";
+import { LaterRow } from "./later-row";
 import { explorationPath, Waiting } from "./waiting-row";
 
 export function ExplorationsPage() {
@@ -82,6 +84,7 @@ function isEmpty(view: ExplorationsView): boolean {
   return (
     view.exploring.length +
       view.waiting.length +
+      view.later.length +
       view.done.length +
       view.fromBoard.length ===
     0
@@ -132,6 +135,7 @@ function exampleOf(e: TFunction): ExplorationRow {
     line: null,
     busy: null,
     making: null,
+    kept: null,
   };
 }
 
@@ -205,6 +209,19 @@ function Lists({ view }: Readonly<{ view: ExplorationsView }>) {
           </p>
         )}
       </div>
+      {view.later.length > 0 && (
+        <>
+          <Sub title={t("explore.later")} n={view.later.length} />
+          <p className="-mt-1 text-[13px] text-muted-foreground">
+            {t("explore.laterAbout")}
+          </p>
+          <div className={CARD}>
+            {view.later.map((row) => (
+              <LaterRow key={row.id} row={row} />
+            ))}
+          </div>
+        </>
+      )}
       <Done rows={view.done} />
     </>
   );

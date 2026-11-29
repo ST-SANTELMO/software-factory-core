@@ -7,6 +7,7 @@ import { useTranslation } from "react-i18next";
 import { KoboldHead } from "@/components/kobold-face";
 import { GroupLabel } from "@/components/layout/team-pages";
 import { openTeam } from "@/lib/meet";
+import { useDemoNow } from "@/extensions/factory/prototype-demo";
 import { VARIANT } from "@/extensions/factory/prototype-switch";
 import { type Now, shownInGroup } from "@/lib/meet-view";
 import { TEAM, type TeamId } from "@/lib/kobolds";
@@ -63,11 +64,14 @@ function Fading({ text }: Readonly<{ text: string }>) {
 }
 
 export function KoboldGroup({
-  now,
+  now: real,
   onGo,
 }: Readonly<{ now: Now; onGo?: () => void }>) {
   const t = useTranslation().t;
   const calm = VARIANT === "B";
+  // With the made-up board, the made-up work shows too (prototype).
+  const made = useDemoNow();
+  const now: Now = calm ? { ...real, ...made } : real;
   return (
     <nav aria-label={t("meet.title")} className="grid gap-px pt-4">
       <GroupLabel>{t("meet.title")}</GroupLabel>

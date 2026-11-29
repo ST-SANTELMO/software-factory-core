@@ -184,3 +184,80 @@ export function demoPanel(number: number): CardPanel {
     pullRequest: null,
   };
 }
+
+// ——— The made-up work of the kobolds, for the left menu (variant B's
+// "Your kobolds"): while the made-up board shows, Bolt builds #9001 and
+// every 15 seconds one other kobold starts or stops a job.
+
+import { useEffect, useSyncExternalStore } from "react";
+
+type DemoNow = Partial<Record<string, string>>;
+
+const STEPS: DemoNow[] = [
+  {},
+  { maker: "Version A: Editing" },
+  {},
+  { tester: "Living a few days as a rider" },
+  {},
+  { explorer: "Thinking: Saved routes" },
+];
+
+let on = false;
+let step = 0;
+let timer: ReturnType<typeof setInterval> | null = null;
+let current: DemoNow = {};
+const listeners = new Set<() => void>();
+
+function compute(): DemoNow {
+  if (!on) return {};
+  return {
+    builder: "Building #9001 · Show saved routes on the map",
+    ...STEPS[step % STEPS.length],
+  };
+}
+
+function emit() {
+  current = compute();
+  listeners.forEach((listen) => {
+    listen();
+  });
+}
+
+function setMadeUp(value: boolean) {
+  if (on === value) return;
+  on = value;
+  step = 0;
+  if (value) {
+    timer = setInterval(() => {
+      step += 1;
+      emit();
+    }, 15_000);
+  } else if (timer) {
+    clearInterval(timer);
+    timer = null;
+  }
+  emit();
+}
+
+// The Factory page says whether it shows the made-up board.
+export function useMadeUpBoard(made: boolean): void {
+  useEffect(() => {
+    setMadeUp(made);
+    return () => {
+      setMadeUp(false);
+    };
+  }, [made]);
+}
+
+// What the made-up kobolds do now (nothing outside the made-up board).
+export function useDemoNow(): DemoNow {
+  return useSyncExternalStore(
+    (listen) => {
+      listeners.add(listen);
+      return () => {
+        listeners.delete(listen);
+      };
+    },
+    () => current,
+  );
+}

@@ -1,0 +1,3 @@
+- generic [ref=e3]:
+  - alert [ref=e4]: The factory's window seems closed. Start it again with software-factory.
+  - alert [ref=e12]: The factory did not answer. Is its window still open?

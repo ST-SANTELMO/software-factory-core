@@ -1,5 +1,6 @@
 // The sidebar's "Your kobolds": each kobold's face, name and a live line of
-// what it does; Tinker under Doodle, only while it works.
+// what it does; Tinker under Doodle, only while it works. (Prototype, variant
+// B: one row of faces, a calm line under them.)
 
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -63,6 +64,75 @@ function Fading({ text }: Readonly<{ text: string }>) {
   );
 }
 
+// Variant B: the kobolds as one row of faces, in the team's order, Tinker a
+// little smaller after Doodle and always there. A working face breathes with
+// a small green dot; a resting one is calm and a little faded. Pointing at a
+// face (or focusing it) says its name and what it does; a screen reader
+// hears the same. One quiet line under them counts who is at work.
+function FaceRow({
+  now,
+  onGo,
+}: Readonly<{ now: Now; onGo?: () => void }>) {
+  const working = TEAM.filter((one) => now[one.id] !== undefined).length;
+  const summary = working === 0 ? "All resting" : `${String(working)} at work`;
+  return (
+    <>
+      <div className="flex items-center gap-[5px] px-2.5 pt-0.5">
+        {TEAM.map((member, at) => {
+          const line = now[member.id];
+          const says = `${member.name} · ${calmOf(member.id, line)}`;
+          const helper = member.id === "maker";
+          return (
+            <button
+              key={member.id}
+              type="button"
+              aria-label={says}
+              onClick={() => {
+                onGo?.();
+                openTeam(member.id);
+              }}
+              className="group relative flex-none cursor-pointer rounded-lg p-0.5 hover:bg-sidebar-hover focus-visible:outline-2"
+            >
+              <span
+                className={cn(
+                  "relative block transition-opacity duration-300 ease-out",
+                  line ? "opacity-100" : "opacity-55",
+                )}
+              >
+                <KoboldHead
+                  size={helper ? 20 : 24}
+                  hat={member.hat}
+                  color={member.color}
+                  className={cn(line && "motion-safe:animate-breathe")}
+                />
+              </span>
+              <span
+                aria-hidden
+                className={cn(
+                  "absolute top-0 right-0 size-[7px] rounded-full bg-success ring-2 ring-sidebar transition-opacity duration-300",
+                  line ? "opacity-100" : "opacity-0",
+                )}
+              />
+              <span
+                aria-hidden
+                className={cn(
+                  "pointer-events-none absolute bottom-full z-50 mb-1.5 rounded-md bg-foreground px-2 py-1 text-[11px] whitespace-nowrap text-card opacity-0 shadow-card transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100",
+                  at >= 3 ? "right-0" : "left-0",
+                )}
+              >
+                {says}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+      <p className="px-2.5 pt-1.5">
+        <Fading text={summary} />
+      </p>
+    </>
+  );
+}
+
 export function KoboldGroup({
   now: real,
   onGo,
@@ -75,7 +145,8 @@ export function KoboldGroup({
   return (
     <nav aria-label={t("meet.title")} className="grid gap-px pt-4">
       <GroupLabel>{t("meet.title")}</GroupLabel>
-      {(calm ? TEAM : shownInGroup(now)).map((member) => {
+      {calm && <FaceRow now={now} onGo={onGo} />}
+      {(calm ? [] : shownInGroup(now)).map((member) => {
         const line = now[member.id];
         const helper = member.id === "maker";
         return (

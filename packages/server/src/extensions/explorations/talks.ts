@@ -210,8 +210,8 @@ export class ExplorationTalks {
         this.options.onChange();
         return `Pointing at ${thing}.`;
       },
-      make: (choice, options, opens) => {
-        this.makers().make(id, choice, options, opens);
+      make: (choice, options, opens, start) => {
+        this.makers().make(id, choice, options, opens, start);
         const which =
           options.length > 0
             ? `options ${options.join(", ")}`

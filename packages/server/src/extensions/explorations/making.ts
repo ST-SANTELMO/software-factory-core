@@ -41,6 +41,8 @@ type MakeOn = {
   board: Board;
   made: Made;
   change: string | undefined;
+  // Where to start, from what the kobold who asked for it read.
+  start?: string;
   // Works out how to start the app, when the project has no start command.
   setUp: () => Promise<void>;
   // Picked up after the factory closed on it (cut-off.ts).
@@ -90,11 +92,7 @@ async function makeWith(on: MakeOn, browser: Browser | null): Promise<void> {
       saveSession(savedAt, fresh);
     },
   });
-  const asked = askFor(exploration, on.board, made, {
-    change,
-    resumed: on.resumed === true,
-    maps: codeMaps(on.root, on.project),
-  });
+  const asked = askedOf(on);
   let result: Awaited<ReturnType<typeof lookAndFix>>;
   try {
     const first = await ask(asked, false);
@@ -126,6 +124,16 @@ async function makeWith(on: MakeOn, browser: Browser | null): Promise<void> {
     ready: on.ready,
     failed: on.failed,
     look: on.look,
+  });
+}
+
+// What the maker is asked, with where it starts when the explorer said.
+function askedOf(on: MakeOn): string {
+  return askFor(on.exploration, on.board, on.made, {
+    change: on.change,
+    resumed: on.resumed === true,
+    maps: codeMaps(on.root, on.project),
+    ...(on.start ? { start: on.start } : {}),
   });
 }
 

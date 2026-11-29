@@ -61,7 +61,10 @@ test("a choice's options are the variants of one prototype, switched outside the
             options: [{ name: "Top" }, { name: "Bottom" }],
           },
         ],
-        ["make_prototype", { choice: "choice-2" }],
+        [
+          "make_prototype",
+          { choice: "choice-2", start: "src/build.ts: where the button is" },
+        ],
       ],
       reply: "Making it.",
     },
@@ -100,7 +103,10 @@ test("a choice's options are the variants of one prototype, switched outside the
     );
     assert.equal(prototype.variant, "A");
     assert.equal(prototype.opens, "#build");
-    assert.match(factory.seen[1]?.prompt ?? "", /\?variant=A/);
+    const prompt = factory.seen[1]?.prompt ?? "";
+    assert.match(prompt, /\?variant=A/);
+    // The maker starts where the explorer said, without reading again.
+    assert.match(prompt, /src\/build\.ts: where the button is/);
     assert.equal(factory.seen[1]?.mcp?.name, "prototype");
     assert.match(
       factory.answers[1]?.[0] ?? "",

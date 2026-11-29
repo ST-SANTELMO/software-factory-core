@@ -124,8 +124,8 @@ function makersFor(
 ): Parameters<ExplorationTalks["makeWith"]>[0] {
   return {
     making: (id) => prototypes.beingMade(id),
-    make: (id, choice, letters, opens) => {
-      prototypes.make(explorationOf(store(), id), choice, letters, opens);
+    make: (id, ...asked) => {
+      prototypes.make(explorationOf(store(), id), ...asked);
       options.onChange();
     },
     change: (id, prototype, change) => {

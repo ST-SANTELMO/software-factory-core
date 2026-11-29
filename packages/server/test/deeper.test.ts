@@ -34,12 +34,30 @@ test("digging deeper keeps one variant, drops the others and adds refinements of
   assert.match(dug.request, /“Chips first”/);
 });
 
-test("an unknown variant, or none or too many new ones, is refused", () => {
+test("a picked variant kept without new ones is the prototype's new baseline", () => {
+  const kept = deeperIn(made, "b", []);
+  assert.deepEqual(
+    kept.made.variants?.map((one) => one.key),
+    ["B"],
+  );
+  assert.equal(kept.made.variant, "B");
+  assert.deepEqual(kept.keys, []);
+  assert.match(
+    kept.request,
+    /^Keep variant B \(“One inbox”\) as the prototype's baseline/,
+  );
+  assert.match(
+    kept.request,
+    /take out the code of the other variants \(A, C\)/,
+  );
+  assert.match(kept.request, /without the variant switch/);
+});
+
+test("an unknown variant, or too many new ones, is refused", () => {
   const way = { name: "x", difference: "y" };
   assert.throws(() => deeperIn(made, "Z", [way]), /no variant Z/);
-  assert.throws(() => deeperIn(made, "A", []), /one to 3 new variants/);
   assert.throws(
     () => deeperIn(made, "A", [way, way, way, way]),
-    /one to 3 new variants/,
+    /at most 3 new variants/,
   );
 });

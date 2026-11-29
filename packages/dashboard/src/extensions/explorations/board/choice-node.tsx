@@ -2,8 +2,8 @@
 // (again to take it back), and the kobold goes on, making its prototype when
 // that helps; the one the kobold recommends and those with a prototype say
 // so. With its trade-offs (points), the options stand side by side as the
-// columns of a table, a row per point and a cell per option; the chosen one
-// softly green.
+// columns of a table, a row per point and a cell per option, with lines
+// between the rows and the columns; the chosen one softly green.
 
 import type { NodeProps } from "@xyflow/react";
 import { Check, Sparkles } from "lucide-react";
@@ -23,6 +23,9 @@ type Shown = {
 };
 
 const CHOSEN = "bg-[#e3f5ee]";
+// The table's grid: lines between rows and columns, no frame around it.
+const LINE = "border-foreground/15";
+const COLUMN_LINE = `border-l ${LINE}`;
 
 export function ChoiceNode({ data }: NodeProps<ThingNode>) {
   const { thing, page } = data;
@@ -101,7 +104,7 @@ function ChoiceTable({ thing, made, choose }: Readonly<Shown>) {
   return (
     <table className="nodrag w-full table-fixed border-collapse text-[12.5px]">
       <thead>
-        <tr>
+        <tr className={cn("border-b", LINE)}>
           <th className="w-[92px]" />
           {thing.options.map((option) => (
             <OptionHead
@@ -116,7 +119,7 @@ function ChoiceTable({ thing, made, choose }: Readonly<Shown>) {
       </thead>
       <tbody>
         {(thing.points ?? []).map((point) => (
-          <tr key={point.label} className="border-t border-[var(--line-soft)]">
+          <tr key={point.label} className={cn("border-t", LINE)}>
             <th
               scope="row"
               className="py-1.5 pr-2 text-left align-top font-medium text-muted-foreground"
@@ -126,7 +129,11 @@ function ChoiceTable({ thing, made, choose }: Readonly<Shown>) {
             {thing.options.map((option) => (
               <td
                 key={option.key}
-                className={cn("px-2 py-1.5 align-top", tint(option.key))}
+                className={cn(
+                  "px-2 py-1.5 align-top",
+                  COLUMN_LINE,
+                  tint(option.key),
+                )}
               >
                 {point.cells[option.key] ?? "—"}
               </td>
@@ -148,10 +155,7 @@ function OptionHead({
   const chosen = thing.chosen === option.key;
   return (
     <th
-      className={cn(
-        "rounded-t-[10px] p-0 align-top font-normal",
-        chosen && CHOSEN,
-      )}
+      className={cn("p-0 align-top font-normal", COLUMN_LINE, chosen && CHOSEN)}
     >
       <button
         type="button"

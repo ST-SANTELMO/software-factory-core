@@ -59,6 +59,8 @@ type FactoryNavProps = Readonly<{
   pages: (Item & { group: SidebarGroup; count?: ReactNode })[];
   // What each kobold does now (lib/kobolds.ts).
   doing: Doing;
+  // The card the builder builds, when it builds one.
+  building: number | null;
   // The pages the team's own extensions bring, in a group of their own.
   team: ShownView[];
   // The product's light, and where it opens while it runs.
@@ -70,7 +72,7 @@ type FactoryNavProps = Readonly<{
 }>;
 
 export function FactoryNav(props: FactoryNavProps) {
-  const { current, pages, doing, product, onGo } = props;
+  const { current, pages, doing, building, product, onGo } = props;
   const { team, open } = props;
   const nav = useTranslation().t;
   return (
@@ -88,8 +90,10 @@ export function FactoryNav(props: FactoryNavProps) {
         current={current === "team" ? open : null}
         onGo={onGo}
       />
-      <KoboldGroup now={doing} onGo={onGo} />
-      <div className="mt-auto grid gap-0.5 pt-4">
+      {/* The foot of the menu stays pinned while the rest scrolls: the
+          kobolds' faces on top of it, just above "Open on your iPad". */}
+      <div className="sticky bottom-0 z-10 mt-auto grid gap-0.5 bg-sidebar pt-4">
+        <KoboldGroup now={doing} building={building} onGo={onGo} />
         {props.rows}
         <nav aria-label={nav("shell.nav.factory")} className="grid gap-0.5">
           {QUIET.map((item) => (

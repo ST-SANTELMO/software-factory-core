@@ -18,9 +18,11 @@
   "readAgain": "Rileggi",
   "openOnGitHub": "Apri su GitHub",
   "builder": {
-    "building": "Costruisce {{what}}",
     "on": "Il costruttore prende le schede da Da fare",
-    "off": "Il costruttore è spento"
+    "off": "Il costruttore è spento",
+    "building_one": "Costruisce {{count}} scheda",
+    "building_many": "Costruisce {{count}} schede",
+    "building_other": "Costruisce {{count}} schede"
   },
   "notConnected": {
     "title": "Ancora nessuna bacheca GitHub collegata.",
@@ -45,12 +47,18 @@
     "cardLabel": "Scheda #{{number}}",
     "asksFor": "Cosa chiede",
     "plan": "Il piano concordato",
-    "conversation": "Conversazione",
     "pullRequest": "Pull request",
     "merged": "Unita",
     "closed": "Chiusa",
     "draft": "Bozza",
-    "open": "Aperta"
+    "open": "Aperta",
+    "needsYou": "Serve il tuo aiuto",
+    "history": "Storia",
+    "seeSteps": "Guarda cosa sta facendo",
+    "hideSteps": "Nascondi cosa sta facendo",
+    "answered": "Risposto",
+    "setType": "Scegli il tipo",
+    "changeType": "Cambia il tipo"
   },
   "prStates": {
     "open": "Pronta per la tua revisione",
@@ -78,10 +86,47 @@
     "sending": "Invio…",
     "send": "Invia la risposta",
     "talk": "Parliamone",
-    "head": "Kobble ti aspetta · Scheda #{{number}} · {{title}}",
-    "whole": "Vedi tutta la scheda",
     "pick": "Scegli una risposta",
-    "suggestion": "Il suggerimento della fabbrica",
-    "or": "oppure"
+    "or": "oppure",
+    "suggested": "Consigliata",
+    "open": "Apri la scheda",
+    "openLabel": "Apri la scheda #{{number}}"
+  },
+  "status": {
+    "building": "In costruzione, sessione {{n}} di {{of}}",
+    "backInTodo": "Di nuovo in Da fare: il costruttore la riprende",
+    "asking": "Aspetta la tua risposta",
+    "blocked": "Fermo, aspetta te",
+    "failed": "Non è riuscito a finire",
+    "outOfSessions": "Non finita: continua per dargli più tempo",
+    "checksFailed": "Costruita, ma alcuni controlli falliscono ancora",
+    "reviewReady": "Pronta per la tua revisione",
+    "fixed": "Commenti della revisione risolti",
+    "planAgreed": "Pronta da costruire",
+    "movedBack": "Tornata alla pianificazione",
+    "paused": "In pausa, riprende da sola",
+    "byHand": "Qualcuno ci lavora a mano",
+    "done": "Fatta",
+    "todo": "In Da fare, il costruttore la riprende",
+    "planned": "Pianificata",
+    "notPlanned": "Non ancora pianificata"
+  },
+  "note": {
+    "progress": "Sessione {{n}} di {{of}} finita",
+    "question": "Ti ha fatto una domanda",
+    "planAgreed": "Piano concordato",
+    "blocked": "Fermo, aspetta te",
+    "failed": "Non è riuscito a finire",
+    "started": "Ha iniziato a costruire",
+    "movedBack": "Tornata alla pianificazione",
+    "reviewReady": "Controlli superati",
+    "fixed": "Ha risposto alla revisione",
+    "checksFailed": "Alcuni controlli falliscono ancora",
+    "outOfSessions": "Sessioni finite",
+    "paused": "In pausa, limite d'uso",
+    "replied": "Ha risposto",
+    "didItWork": "Chiede se ha funzionato",
+    "byHand": "Lavorata a mano",
+    "other": "Aggiornamento"
   }
 }

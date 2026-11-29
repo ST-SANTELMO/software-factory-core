@@ -1,12 +1,20 @@
-// "Kobble is waiting for you": a card the factory stopped on with a
-// question. It says what the card is about and where the work is, asks the
-// question in plain words and offers its answers (each with what it means,
-// the factory's suggestion tagged); the owner picks one or writes their own
-// and sends it, which posts it on the card as if written on GitHub. "Talk
-// it through" opens the question as an exploration with the kobold.
+// What waits for the owner above the columns: a card the factory stopped on
+// with a question. Its head is one line (number, title, Open card); under it
+// the question in plain words and its answers (each with what it means, the
+// factory's suggestion tagged); the owner picks one or writes their own and
+// sends it, which posts it on the card as if written on GitHub. "Talk it
+// through" opens the question as an exploration with the kobold. The same
+// question and answers are in the card's panel (AskForm).
 
-import { ArrowUpRight, Check, MessagesSquare, Send } from "lucide-react";
-import { useState } from "react";
+import {
+  ArrowUpRight,
+  Check,
+  CircleHelp,
+  MessagesSquare,
+  Send,
+  Star,
+} from "lucide-react";
+import { use, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
@@ -17,6 +25,7 @@ import { cn } from "@/lib/utils";
 import { Markdown } from "@/components/markdown";
 
 import { answerText, type Waiting } from "./answer-text";
+import { OpenCard } from "./board-card";
 
 export function WaitingCards({ waiting }: Readonly<{ waiting: Waiting[] }>) {
   const t = useTranslation().t;
@@ -30,9 +39,26 @@ export function WaitingCards({ waiting }: Readonly<{ waiting: Waiting[] }>) {
   );
 }
 
+// The box above the columns: a head in one line, then the question.
 function WaitingCard({ waiting }: Readonly<{ waiting: Waiting }>) {
+  return (
+    <article className="grid gap-4 rounded-xl border border-warning/40 bg-warning/[0.07] px-5 py-4">
+      <WaitingHead waiting={waiting} />
+      <AskForm waiting={waiting} mark />
+    </article>
+  );
+}
+
+// The question with its answers, the box for an own answer, Send and Talk it
+// through: the same in the box above the columns and in the card's panel, so
+// answering in either does exactly the same. `mark` puts a "?" before the
+// question; `onSent` runs once the answer is on the card.
+export function AskForm({
+  waiting,
+  mark = false,
+  onSent,
+}: Readonly<{ waiting: Waiting; mark?: boolean; onSent?: () => void }>) {
   const t = useTranslation().t;
-  const navigate = useNavigate();
   const [picked, pick] = useState<string | null>(null);
   const [own, write] = useState("");
   const [sending, setSending] = useState(false);
@@ -42,7 +68,10 @@ function WaitingCard({ waiting }: Readonly<{ waiting: Waiting }>) {
   const send = () => {
     setSending(true);
     setProblem(null);
-    post("/api/work/answer", { number: waiting.number, text: said }).catch(
+    post("/api/work/answer", { number: waiting.number, text: said }).then(
+      () => {
+        onSent?.();
+      },
       (error: unknown) => {
         setSending(false);
         setProblem(messageOf(error));
@@ -50,10 +79,17 @@ function WaitingCard({ waiting }: Readonly<{ waiting: Waiting }>) {
     );
   };
   return (
-    <article className="grid gap-4 rounded-xl border border-warning/40 bg-warning/[0.07] px-5 py-4">
-      <WaitingHead waiting={waiting} />
-      <p className="text-[15px] leading-snug font-semibold">
-        <Markdown text={ask?.question ?? waiting.text} inline />
+    <div className="grid gap-4">
+      <p className="flex items-start gap-2 text-[15px] leading-snug font-semibold">
+        {mark && (
+          <CircleHelp
+            aria-hidden
+            className="mt-[3px] size-3.5 flex-none text-muted-foreground"
+          />
+        )}
+        <span className="min-w-0">
+          <Markdown text={ask?.question ?? waiting.text} inline />
+        </span>
       </p>
       {ask && ask.answers.length > 0 && (
         <Answers
@@ -85,58 +121,61 @@ function WaitingCard({ waiting }: Readonly<{ waiting: Waiting }>) {
           <Send aria-hidden />
           {sending ? t("factory.waiting.sending") : t("factory.waiting.send")}
         </Button>
-        <Button
-          size="pill"
-          variant="ring"
-          onClick={() => {
-            talkItThrough(waiting).then(
-              (to) => {
-                if (to) void navigate(to);
-              },
-              (error: unknown) => {
-                setProblem(messageOf(error));
-              },
-            );
-          }}
-        >
-          <MessagesSquare aria-hidden className="size-4" />
-          {t("factory.waiting.talk")}
-        </Button>
+        <TalkItThrough waiting={waiting} onProblem={setProblem} />
       </div>
-    </article>
+    </div>
   );
 }
 
+function TalkItThrough({
+  waiting,
+  onProblem,
+}: Readonly<{ waiting: Waiting; onProblem: (problem: string) => void }>) {
+  const t = useTranslation().t;
+  const navigate = useNavigate();
+  return (
+    <Button
+      size="pill"
+      variant="ring"
+      onClick={() => {
+        talkItThrough(waiting).then(
+          (to) => {
+            if (to) void navigate(to);
+          },
+          (error: unknown) => {
+            onProblem(messageOf(error));
+          },
+        );
+      }}
+    >
+      <MessagesSquare aria-hidden className="size-4" />
+      {t("factory.waiting.talk")}
+    </Button>
+  );
+}
+
+// One line: the number, the title once, and a quiet link that opens the
+// card's panel (not GitHub).
 function WaitingHead({ waiting }: Readonly<{ waiting: Waiting }>) {
   const t = useTranslation().t;
-  const { ask } = waiting;
+  const open = use(OpenCard);
   return (
-    <header className="grid gap-1">
-      <p className="text-[12.5px] font-medium text-foreground-2">
-        {t("factory.waiting.head", {
-          number: waiting.number,
-          title: waiting.title,
-        })}
-      </p>
-      {ask?.about && (
-        <div className="text-[13px]">
-          <Markdown text={ask.about} />
-        </div>
-      )}
-      {ask?.where && (
-        <div className="text-[13px] text-muted-foreground">
-          <Markdown text={ask.where} />
-        </div>
-      )}
-      <a
-        href={waiting.url}
-        target="_blank"
-        rel="noreferrer"
-        className="inline-flex items-center gap-1 text-[12.5px] text-muted-foreground hover:text-foreground"
+    <header className="flex items-baseline gap-2">
+      <span className="flex-none text-xs text-faint">#{waiting.number}</span>
+      <span className="min-w-0 flex-1 truncate text-[13px] font-medium">
+        {waiting.title}
+      </span>
+      <button
+        type="button"
+        aria-label={t("factory.waiting.openLabel", { number: waiting.number })}
+        onClick={() => {
+          open(waiting.number);
+        }}
+        className="inline-flex flex-none items-center gap-0.5 text-xs text-faint hover:text-foreground hover:underline"
       >
-        {t("factory.waiting.whole")}{" "}
-        <ArrowUpRight aria-hidden className="size-3.5" />
-      </a>
+        {t("factory.waiting.open")}
+        <ArrowUpRight aria-hidden className="size-3" />
+      </button>
     </header>
   );
 }
@@ -188,8 +227,9 @@ function Answers({
               )}
             </span>
             {ask.suggested === one.key && (
-              <span className="rounded-full bg-panel px-2 py-0.5 text-xs text-muted-foreground">
-                {t("factory.waiting.suggestion")}
+              <span className="inline-flex items-center gap-1 text-xs text-faint">
+                <Star aria-hidden className="size-3" />
+                {t("factory.waiting.suggested")}
               </span>
             )}
             {on && <Check aria-hidden className="size-4" />}

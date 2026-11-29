@@ -6,7 +6,9 @@ import { messagesIn } from "../src/i18n/messages.ts";
 import { LOCALES } from "../src/i18n/locale.ts";
 import { TEAM } from "../src/lib/kobolds.ts";
 import {
-  builderTag,
+  atWorkLine,
+  calmJobs,
+  faceSays,
   builtLast,
   exploredLast,
   isLit,
@@ -16,7 +18,6 @@ import {
   makerNow,
   makerTag,
   minutesLeft,
-  shownInGroup,
   sorterNow,
   sorterTag,
   testerNow,
@@ -52,17 +53,6 @@ test("the estimate counts down from a typical three minutes and then says a litt
   );
   // Nobody knows when it began: the typical time.
   assert.equal(minutesLeft(null, at(0)), 3);
-});
-
-test("Bolt's tag names the card and, when it has one, what it does", () => {
-  assert.equal(
-    builderTag(12, null, en),
-    "Building card #12 · nothing to do, it asks here if it gets stuck",
-  );
-  assert.equal(
-    builderTag(12, "Writing the test", en),
-    "Building card #12: Writing the test · nothing to do, it asks here if it gets stuck",
-  );
 });
 
 test("Mimic's tag follows its test: waiting, living a day, lived", () => {
@@ -116,29 +106,73 @@ test("the live line of each kobold, and none when it rests", () => {
   assert.equal(sorterNow(4, en), "Sorting 4 new signals");
 });
 
-test("Tinker is in the sidebar's group only while it works", () => {
-  const rest = shownInGroup({ builder: "Building #4" }).map((one) => one.id);
-  assert.deepEqual(rest, [
-    "support",
-    "explorer",
-    "builder",
-    "tester",
-    "sorter",
-  ]);
-  const busy = shownInGroup({ maker: "Version A: at work" }).map(
-    (one) => one.id,
+test("the row of faces has everybody, Tinker always there, right after Doodle", () => {
+  assert.deepEqual(
+    TEAM.map((one) => one.id),
+    ["support", "explorer", "maker", "builder", "tester", "sorter"],
   );
-  // Under Doodle.
-  assert.deepEqual(busy, [
-    "support",
-    "explorer",
-    "maker",
-    "builder",
-    "tester",
-    "sorter",
-  ]);
-  // The panel always has everybody.
-  assert.equal(TEAM.length, 6);
+});
+
+test("a working kobold's calm words name the job, never its steps", () => {
+  const jobs = calmJobs(
+    {
+      support: "Answering a question",
+      explorer: "Reading: A map",
+      maker: "Version A: at work",
+      builder: "Building card #9001: running tests",
+      tester: "Living a few days as Mia",
+      sorter: "Sorting 3 new signals",
+    },
+    9001,
+    en,
+  );
+  assert.deepEqual(jobs, {
+    support: "Answering a question",
+    explorer: "Exploring an idea",
+    maker: "Making a prototype",
+    builder: "Building #9001",
+    tester: "Testing with a persona",
+    sorter: "Sorting signals",
+  });
+  // Without the card's number, Bolt still says what it does.
+  assert.equal(calmJobs({ builder: "x" }, null, en).builder, "Building a card");
+});
+
+test("the calm status changes only when a job starts or stops", () => {
+  const first = calmJobs({ builder: "Building card #9: reading" }, 9, en);
+  // Each step of the same job words its live line differently: no change.
+  assert.deepEqual(
+    calmJobs({ builder: "Building card #9: running tests" }, 9, en),
+    first,
+  );
+  assert.deepEqual(
+    calmJobs({ builder: "Building card #9: opening a pull request" }, 9, en),
+    first,
+  );
+  // The job stops, then another starts.
+  assert.deepEqual(calmJobs({}, null, en), {});
+  assert.notDeepEqual(calmJobs({ builder: "x" }, 10, en), first);
+});
+
+test("a face says its name and its job, or that it rests", () => {
+  const jobs = calmJobs({ builder: "x" }, 9001, en);
+  assert.equal(
+    faceSays({ id: "builder", name: "Bolt" }, jobs, en),
+    "Bolt · Building #9001",
+  );
+  assert.equal(
+    faceSays({ id: "tester", name: "Mimic" }, jobs, en),
+    "Mimic · Resting",
+  );
+});
+
+test("the line under the faces counts who is at work", () => {
+  assert.equal(atWorkLine({}, en), "All resting");
+  assert.equal(atWorkLine(calmJobs({ builder: "x" }, 1, en), en), "1 at work");
+  assert.equal(
+    atWorkLine(calmJobs({ builder: "x", maker: "y" }, 1, en), en),
+    "2 at work",
+  );
 });
 
 test("the kobold you came from is lit, and a kobold with a line works", () => {
@@ -210,8 +244,11 @@ test("what each kobold did last, where the page knows it", () => {
 test("every line is written in all three languages", () => {
   const tags = [
     (m: typeof en) => makerTag({ version: "A", since: START }, at(0), m),
-    (m: typeof en) => builderTag(5, null, m),
-    (m: typeof en) => builderTag(5, "x", m),
+    (m: typeof en) => calmJobs({ builder: "x" }, 5, m).builder ?? "",
+    (m: typeof en) => calmJobs({ builder: "x" }, null, m).builder ?? "",
+    (m: typeof en) => faceSays({ id: "tester", name: "Mimic" }, {}, m),
+    (m: typeof en) => atWorkLine({}, m),
+    (m: typeof en) => atWorkLine({ builder: "x" }, m),
     (m: typeof en) =>
       testerTag({ status: "queued", day: 1, days: 2 }, "Mia", m),
     (m: typeof en) =>
@@ -235,6 +272,13 @@ test("every line is written in all three languages", () => {
       // Every name was filled in, and the key itself never shows.
       assert.doesNotMatch(line, /\{\{|^meet\./, `${locale}: ${line}`);
     }
+  }
+  // Every kobold's calm job, in each language.
+  for (const locale of LOCALES) {
+    const words = messagesIn(locale);
+    const all = Object.fromEntries(TEAM.map((one) => [one.id, "x"]));
+    for (const job of Object.values(calmJobs(all, 7, words)))
+      assert.doesNotMatch(job, /\{\{|^meet\./, locale);
   }
   // The names and jobs of everybody, in each language.
   for (const locale of LOCALES) {

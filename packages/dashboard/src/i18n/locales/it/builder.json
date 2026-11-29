@@ -1,7 +1,5 @@
 {
   "trace": {
-    "card": "Scheda",
-    "tab": "Traccia · {{n}}",
     "steps_one": "1 passo",
     "steps_other": "{{count}} passi",
     "steps_many": "{{count}} passi",

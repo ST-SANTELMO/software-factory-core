@@ -94,6 +94,8 @@ export const cardPanelSchema = z.object({
     z.object({
       by: z.enum(["factory", "person"]),
       author: z.string(),
+      // What kind of note the factory wrote (null for a person's words).
+      note: z.string().nullable(),
       text: z.string(),
       at: z.string(),
     }),

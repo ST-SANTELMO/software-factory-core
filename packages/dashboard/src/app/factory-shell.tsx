@@ -73,6 +73,7 @@ export function FactoryShell({
                 onGo={onGo}
                 {...rows}
                 doing={team.now}
+                building={state.work?.builder.working?.number ?? null}
                 rows={
                   <>
                     <UpdateRow />

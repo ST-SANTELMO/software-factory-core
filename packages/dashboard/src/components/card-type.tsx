@@ -1,7 +1,8 @@
-// A card's type, as a chip on the board and as a choice in its panel: what
+// A card's type, as a chip on the board and as a chip with a menu in its panel: what
 // kind of work it is, each with its colour and icon.
 
-import { Bug, Sparkles, TrendingUp } from "lucide-react";
+import { Bug, Check, ChevronDown, Sparkles, TrendingUp } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
@@ -43,7 +44,9 @@ export function TypeChip({ type }: Readonly<{ type: CardType | null }>) {
   );
 }
 
-export function TypePicker({
+// The type as one small chip, beside the card's number; a click opens the
+// three types to change it (the picked one again takes it away).
+export function TypeMenu({
   type,
   onPick,
 }: Readonly<{
@@ -51,35 +54,57 @@ export function TypePicker({
   onPick: (type: CardType | null) => void;
 }>) {
   const t = useTranslation().t;
+  const [open, setOpen] = useState(false);
+  const shown = TYPES.find((one) => one.id === type);
   return (
-    <div
-      role="radiogroup"
-      aria-label={t("factory.types.label")}
-      className="flex flex-wrap gap-2"
+    <span
+      className="relative"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
+      }}
     >
-      {TYPES.map(({ id, Icon, tint }) => {
-        const on = type === id;
-        return (
-          <button
-            key={id}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            className={cn(
-              "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-medium shadow-[inset_0_0_0_1px_var(--border)] transition-all duration-150 hover:-translate-y-px",
-              on
-                ? cn(tint, "shadow-none ring-2 ring-current/30")
-                : "bg-card text-foreground-2",
-            )}
-            onClick={() => {
-              onPick(on ? null : id);
-            }}
-          >
-            <Icon className="size-4" aria-hidden />
-            {t(`factory.types.${id}`)}
-          </button>
-        );
-      })}
-    </div>
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={t("factory.panel.changeType")}
+        onClick={() => {
+          setOpen((was) => !was);
+        }}
+        className={cn(
+          "inline-flex h-6 items-center gap-1 rounded-full px-2.5 text-xs font-medium",
+          shown ? shown.tint : "bg-ground text-muted-foreground",
+        )}
+      >
+        {shown && <shown.Icon className="size-3" aria-hidden />}
+        {shown ? t(`factory.types.${shown.id}`) : t("factory.panel.setType")}
+        <ChevronDown className="size-3 opacity-60" aria-hidden />
+      </button>
+      {open && (
+        <span
+          role="menu"
+          aria-label={t("factory.types.label")}
+          className="absolute top-full left-0 z-10 mt-1 grid min-w-36 gap-0.5 rounded-xl bg-card p-1 shadow-card ring-1 ring-border"
+        >
+          {TYPES.map(({ id, Icon }) => (
+            <button
+              key={id}
+              type="button"
+              role="menuitemradio"
+              aria-checked={type === id}
+              onClick={() => {
+                onPick(type === id ? null : id);
+                setOpen(false);
+              }}
+              className="flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-[13px] hover:bg-ground"
+            >
+              <Icon className="size-3.5" aria-hidden />
+              <span className="flex-1">{t(`factory.types.${id}`)}</span>
+              {type === id && <Check className="size-3.5" aria-hidden />}
+            </button>
+          ))}
+        </span>
+      )}
+    </span>
   );
 }

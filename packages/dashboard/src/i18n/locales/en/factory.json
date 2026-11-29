@@ -18,9 +18,10 @@
   "readAgain": "Read it again",
   "openOnGitHub": "Open on GitHub",
   "builder": {
-    "building": "Building {{what}}",
     "on": "The builder takes cards from To do",
-    "off": "The builder is off"
+    "off": "The builder is off",
+    "building_one": "Building {{count}} card",
+    "building_other": "Building {{count}} cards"
   },
   "notConnected": {
     "title": "No GitHub board is connected yet.",
@@ -45,12 +46,18 @@
     "cardLabel": "Card #{{number}}",
     "asksFor": "What it asks for",
     "plan": "The agreed plan",
-    "conversation": "Conversation",
     "pullRequest": "Pull request",
     "merged": "Merged",
     "closed": "Closed",
     "draft": "Draft",
-    "open": "Open"
+    "open": "Open",
+    "needsYou": "Needs you",
+    "history": "History",
+    "seeSteps": "See what it's doing",
+    "hideSteps": "Hide what it's doing",
+    "answered": "Answered",
+    "setType": "Set type",
+    "changeType": "Change type"
   },
   "prStates": {
     "open": "Ready for your review",
@@ -78,10 +85,47 @@
     "sending": "Sending…",
     "send": "Send answer",
     "talk": "Talk it through",
-    "head": "Kobble is waiting for you · Card #{{number}} · {{title}}",
-    "whole": "See the whole card",
     "pick": "Pick an answer",
-    "suggestion": "Factory's suggestion",
-    "or": "or"
+    "or": "or",
+    "suggested": "Suggested",
+    "open": "Open card",
+    "openLabel": "Open card #{{number}}"
+  },
+  "status": {
+    "building": "Building, session {{n}} of {{of}}",
+    "backInTodo": "Back in To do: the builder picks it up",
+    "asking": "Waiting for your answer",
+    "blocked": "Stopped, waiting for you",
+    "failed": "Could not finish",
+    "outOfSessions": "Not finished: continue to give it more time",
+    "checksFailed": "Built, but some checks still fail",
+    "reviewReady": "Ready for your review",
+    "fixed": "Review comments answered",
+    "planAgreed": "Ready to build",
+    "movedBack": "Moved back to planning",
+    "paused": "Paused, it carries on by itself",
+    "byHand": "Someone works on it by hand",
+    "done": "Done",
+    "todo": "In To do, the builder picks it up",
+    "planned": "Planned",
+    "notPlanned": "Not planned yet"
+  },
+  "note": {
+    "progress": "Session {{n}} of {{of}} done",
+    "question": "Asked you a question",
+    "planAgreed": "Plan agreed",
+    "blocked": "Stopped, waits for you",
+    "failed": "Could not finish",
+    "started": "Started building",
+    "movedBack": "Moved back to planning",
+    "reviewReady": "Checks passed",
+    "fixed": "Answered the review",
+    "checksFailed": "Some checks still fail",
+    "outOfSessions": "Out of sessions",
+    "paused": "Paused, usage limit",
+    "replied": "Replied",
+    "didItWork": "Asks if it worked",
+    "byHand": "Worked on by hand",
+    "other": "Update"
   }
 }

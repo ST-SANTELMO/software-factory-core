@@ -18,9 +18,10 @@
   "readAgain": "Neu lesen",
   "openOnGitHub": "Auf GitHub öffnen",
   "builder": {
-    "building": "Baut {{what}}",
     "on": "Der Baumeister nimmt Karten aus Zu erledigen",
-    "off": "Der Baumeister ist aus"
+    "off": "Der Baumeister ist aus",
+    "building_one": "Baut {{count}} Karte",
+    "building_other": "Baut {{count}} Karten"
   },
   "notConnected": {
     "title": "Noch kein GitHub-Board verbunden.",
@@ -45,12 +46,18 @@
     "cardLabel": "Karte #{{number}}",
     "asksFor": "Worum sie bittet",
     "plan": "Der vereinbarte Plan",
-    "conversation": "Gespräch",
     "pullRequest": "Pull Request",
     "merged": "Zusammengeführt",
     "closed": "Geschlossen",
     "draft": "Entwurf",
-    "open": "Offen"
+    "open": "Offen",
+    "needsYou": "Braucht dich",
+    "history": "Verlauf",
+    "seeSteps": "Ansehen, was sie tut",
+    "hideSteps": "Ausblenden, was sie tut",
+    "answered": "Beantwortet",
+    "setType": "Typ wählen",
+    "changeType": "Typ ändern"
   },
   "prStates": {
     "open": "Bereit für deine Prüfung",
@@ -78,10 +85,47 @@
     "sending": "Sende…",
     "send": "Antwort senden",
     "talk": "Durchsprechen",
-    "head": "Kobble wartet auf dich · Karte #{{number}} · {{title}}",
-    "whole": "Die ganze Karte ansehen",
     "pick": "Wähle eine Antwort",
-    "suggestion": "Vorschlag der Fabrik",
-    "or": "oder"
+    "or": "oder",
+    "suggested": "Vorgeschlagen",
+    "open": "Karte öffnen",
+    "openLabel": "Karte #{{number}} öffnen"
+  },
+  "status": {
+    "building": "Wird gebaut, Sitzung {{n}} von {{of}}",
+    "backInTodo": "Zurück in Zu erledigen: der Baumeister nimmt sie wieder auf",
+    "asking": "Wartet auf deine Antwort",
+    "blocked": "Angehalten, wartet auf dich",
+    "failed": "Konnte nicht fertig werden",
+    "outOfSessions": "Nicht fertig: Weiter gibt ihr mehr Zeit",
+    "checksFailed": "Gebaut, aber einige Prüfungen schlagen noch fehl",
+    "reviewReady": "Bereit für deine Prüfung",
+    "fixed": "Prüfkommentare beantwortet",
+    "planAgreed": "Bereit zum Bauen",
+    "movedBack": "Zurück in die Planung",
+    "paused": "Pausiert, macht von selbst weiter",
+    "byHand": "Jemand arbeitet von Hand daran",
+    "done": "Fertig",
+    "todo": "In Zu erledigen, der Baumeister nimmt sie auf",
+    "planned": "Geplant",
+    "notPlanned": "Noch nicht geplant"
+  },
+  "note": {
+    "progress": "Sitzung {{n}} von {{of}} fertig",
+    "question": "Hat dir eine Frage gestellt",
+    "planAgreed": "Plan vereinbart",
+    "blocked": "Angehalten, wartet auf dich",
+    "failed": "Konnte nicht fertig werden",
+    "started": "Mit dem Bauen begonnen",
+    "movedBack": "Zurück in die Planung",
+    "reviewReady": "Prüfungen bestanden",
+    "fixed": "Die Prüfung beantwortet",
+    "checksFailed": "Einige Prüfungen schlagen noch fehl",
+    "outOfSessions": "Sitzungen aufgebraucht",
+    "paused": "Pausiert, Nutzungsgrenze",
+    "replied": "Geantwortet",
+    "didItWork": "Fragt, ob es geklappt hat",
+    "byHand": "Von Hand bearbeitet",
+    "other": "Neuigkeit"
   }
 }

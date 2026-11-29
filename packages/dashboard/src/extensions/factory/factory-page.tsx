@@ -90,14 +90,17 @@ export function FactoryPage({ state }: Readonly<{ state: FactoryState }>) {
 }
 
 // What the board knows of a card already: its title, shown while its panel
-// loads, and what the builder did on it so far.
+// loads, its column, what the builder did on it so far and the question it
+// waits on (the same one the box above the columns shows).
 function knownOf(view: FactoryView | null | undefined, number: number) {
-  const card = view?.columns
-    .flatMap((column) => column.cards)
-    .find((one) => one.number === number);
+  const column = view?.columns.find((one) =>
+    one.cards.some((card) => card.number === number),
+  );
   return {
-    title: card?.title ?? null,
+    title: column?.cards.find((card) => card.number === number)?.title ?? null,
+    place: column?.id ?? null,
     trace: view?.builder.trace[number] ?? [],
+    waiting: view?.waiting.find((one) => one.number === number) ?? null,
   };
 }
 
@@ -281,8 +284,12 @@ function Builder({
 }
 
 function builderWords(builder: FactoryView["builder"], m: TFunction): string {
+  // Only how many cards are at work; which one and what it does is on the
+  // cards and in their panels.
   if (builder.working)
-    return m("factory.builder.building", { what: builder.working });
+    return m("factory.builder.building", {
+      count: Math.max(builder.cards.length, 1),
+    });
   return builder.on ? m("factory.builder.on") : m("factory.builder.off");
 }
 

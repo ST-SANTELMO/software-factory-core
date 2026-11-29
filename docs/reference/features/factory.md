@@ -15,8 +15,28 @@ Explorations, and the cards the builder got stuck on show in **Stuck**,
 above the columns. The builder's switch is at the top.
 
 A card says where it came from (an exploration, with its agreed prototype,
-or a fixed signal) and opens in a panel with its type, its plan, its pull
-request, the conversation with the factory, the builder's steps and Delete.
+or a fixed signal). A card at work shows only its small Building mark and
+light, and the page's header says "Building 1 card" (or how many): which step
+the builder is on is not said on the board.
+
+A card opens in a side panel in a few parts, top to bottom: its head (number,
+the type as a chip that opens the three types, the title and one plain
+status line with an icon, such as "Building, session 2 of 3", "Waiting for
+your answer" or "Ready for your review"); **Needs you**, only while the
+builder asks something, with its suggested answers, an own-answer box, Send
+and Talk it through; the pull request; **What it asks for** (and the agreed
+plan, folded); and **History**, a timeline by day with one short line per
+builder note and a person's words as a bubble. "See what it's doing" in the
+History's heading opens the builder's steps inside the panel, and Delete is
+at the foot. The status line and the note lines come from the factory's
+notes on the card (`note` on each message of the card's read) and the board's
+column (`card-view.ts`).
+
+A card's question is answered the same way in the panel and in the box above
+the columns (`AskForm`): the answer is posted on the card as if written on
+GitHub, and the question leaves both. The box's head is one line (number,
+title, **Open card**, which opens the panel).
+
 A card whose pull request clashes with main has **Resolve**, which sends it
 back to the builder to bring main in. The pull request's button has its
 state's colour (see [the design system](../design-system.md#pieces)).
@@ -93,7 +113,7 @@ branch in the factory's copy.
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | The extension       | `packages/server/src/extensions/factory/` (`index.ts`, `factory-view.ts`, `card-look.ts`)                                                                    |
 | The builder         | `packages/server/src/extensions/factory/builder/`: `decide.ts` (the rules), `sessions.ts`, `checks.ts`, `branches.ts` (`publishBranch`), `knowledge-kept.ts` |
-| The page            | `packages/dashboard/src/extensions/factory/` (`factory-page.tsx`, `stuck-cards.tsx`, `card-panel.tsx`)                                                       |
+| The page            | `packages/dashboard/src/extensions/factory/` (`factory-page.tsx`, `stuck-cards.tsx`, `card-panel.tsx`, `card-history.tsx`, `card-view.ts`)                   |
 | The builder's guide | `packages/skills/skills/factory/board.md`                                                                                                                    |
 | The piece of work   | `packages/core/src/work/work.ts`: a card's stage, checks and history                                                                                         |
 
@@ -101,5 +121,7 @@ branch in the factory's copy.
 
 Checked by tests: the builder's rules (`builder.test.ts`, `board-rules.test.ts`),
 branches and pushes through the hooks (`branches.test.ts`), sessions and the
-usage limit, stuck cards and answers, the card look. Not built: reading
+usage limit, stuck cards and answers, the card look, the panel's status and
+note lines (`card-view.test.ts`) and the kobolds' calm words
+(`meet-view.test.ts`). Not built: reading
 Jira's cards; a code host other than GitHub.

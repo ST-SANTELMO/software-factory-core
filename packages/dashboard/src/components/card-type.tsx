@@ -59,6 +59,13 @@ export function TypeMenu({
   return (
     <span
       className="relative"
+      // Escape closes the menu first, not the panel it is in.
+      onKeyDown={(event) => {
+        if (event.key === "Escape" && open) {
+          event.stopPropagation();
+          setOpen(false);
+        }
+      }}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) setOpen(false);
       }}

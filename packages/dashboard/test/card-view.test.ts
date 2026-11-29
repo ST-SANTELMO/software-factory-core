@@ -80,6 +80,20 @@ test("a card the builder asks about says it waits for the owner", () => {
   );
 });
 
+test("an open question comes before the column the card is in", () => {
+  const asked = [factory("started"), factory("question")];
+  assert.equal(line(asked, "building").where, "asking");
+  assert.equal(
+    line(asked, "building", { building: true }).words,
+    "Waiting for your answer",
+  );
+  // Answered: the builder takes it again.
+  assert.equal(
+    line([...asked, person()], "building").words,
+    "Building, session 1 of 3",
+  );
+});
+
 test("an answered question puts the card back in To do", () => {
   for (const note of ["question", "blocked", "failed", "out-of-sessions"])
     assert.deepEqual(line([factory(note), person()], "todo"), {

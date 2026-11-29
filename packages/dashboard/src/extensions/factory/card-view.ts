@@ -169,10 +169,13 @@ function buildingOf(
 function choose(card: Card): [StatusKey, Where, { n: number; of: number }?] {
   const { place, said } = card;
   if (place === "done") return ["done", "done"];
-  if (card.building || place === "building") return buildingOf(said);
   const { note, answered } = lastNoteOf(said);
+  const asks = note !== null && ASKS.includes(note);
+  // A question nobody answered yet comes first, in whichever column.
+  if (asks && !answered) return BY_NOTE[note] ?? ["asking", "asking"];
+  if (card.building || place === "building") return buildingOf(said);
   // The owner answered the builder's last word: the card is back in To do.
-  if (note && answered && ASKS.includes(note)) return ["backInTodo", "other"];
+  if (asks) return ["backInTodo", "other"];
   return (
     told(note, place) ?? [card.planned ? "planned" : "notPlanned", "other"]
   );

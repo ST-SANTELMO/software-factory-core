@@ -33,10 +33,19 @@ People meet the team without asking who is who
   is on a prototype card being made, Bolt's on a Factory card being built,
   Mimic's on a test's page, Sieve's on the Signals page. Doodle's chat
   header and Sprocket's bar show a face with name and role always written.
-- **Your kobolds** in the sidebar, on every page that has one: each
-  kobold's face, name and a live line, "Resting" when it has none; Tinker
-  under Doodle, only while it works.
-- **The panel**: any face, tag or row of the sidebar's group opens it, the
+  Bolt has none on the Factory board: a card being built shows only its
+  Building mark and light, and the page's header says "Building 1 card".
+- **The kobolds' faces** at the foot of the sidebar, pinned above "Open on
+  your iPad" under a thin line (on a phone too): one row of faces in the
+  team's order, nearly touching, Tinker a little smaller after Doodle and
+  always there. A working face breathes with a small green dot; a resting one
+  is calm and a little faded. Pointing at a face (or focusing it) shows,
+  and a screen reader hears, "Bolt · Building #9001" or "Mimic · Resting".
+  Under them a quiet line says "2 at work" or "All resting". These words
+  name the job, never its steps, so they change only when a kobold starts or
+  stops a job (`calmJobs` in `meet-view.ts`), not with each step the live
+  lines report.
+- **The panel**: any face or tag opens it, the
   kobold you came from lit. Sprocket is on top; below are Sieve, Doodle,
   Tinker, Bolt and Mimic. A kobold at work moves in its own way and says what
   it does now; a resting one sleeps. Clicking one opens its card: its job,

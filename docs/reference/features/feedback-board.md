@@ -7,9 +7,8 @@
 ## What it does
 
 Every factory can send a wish or a bug to the people who make the core, with
-nothing to host. Posts land on a public GitHub repository just for feedback,
-`<owner>/software-factory-feedback`, beside the core's own (the owner is the
-one in `RELEASE_SOURCE`); the team's code stays private. Sending uses the
+nothing to host. Posts land as issues on the core's own public repository,
+the one in `RELEASE_SOURCE`; the team's code stays private. Sending uses the
 person's own GitHub sign-in, the GitHub CLI's.
 
 In Sprocket's window, a wish or something wrong is told in words. A short
@@ -20,7 +19,11 @@ like the team's data (repositories, quoted titles, names) is marked, and the
 person can take it out before one **Send**. Nothing leaves the computer
 before Send.
 
-A post is an issue; its kind is the label `bug` or `wish`. Where it stands
+A post is an issue whose last line is `Sent with Kobble feedback · bug` (or
+`· wish`). GitHub drops the labels of someone who may not change the
+repository, so that line carries the kind, and it is how the board tells
+posts from the core's other issues: the board reads only issues with it,
+through GitHub's search. Where it stands
 comes from the issue: no label yet is **sent**, the label `seen` or
 `planned`, and a closed issue is **done**. What a person sent is kept in
 `factory/settings/feedback-sent.json`, never in git.

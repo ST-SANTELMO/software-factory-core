@@ -1,10 +1,12 @@
-// The public feedback board: a GitHub repository just for feedback, beside
-// the core's own (github:owner/software-factory-core →
-// owner/software-factory-feedback). Anyone with a GitHub account sends from
-// their factory with their own sign-in (the GitHub CLI's, as for the
-// factory's board); each post is an issue there. Where a post stands comes
-// from the issue: no label yet is "sent", the label `seen` or `planned`,
-// and a closed issue is "done".
+// The public feedback board: the issues of the core's own repository (the
+// one its releases come from, github:owner/software-factory-core). Anyone
+// with a GitHub account sends from their factory with their own sign-in (the
+// GitHub CLI's, as for the factory's board); each post is an issue there.
+// GitHub drops the labels of someone who may not change the repository, so
+// a post carries its kind in its last line (MARK); that line is also how the
+// board tells posts apart from the core's other issues. Where a post stands
+// comes from the issue: no label yet is "sent", the label `seen` or
+// `planned` (set by the makers), and a closed issue is "done".
 //
 // What this person sent is kept on this computer, in the personal settings
 // folder (never in git), so the page can follow each post.
@@ -38,11 +40,15 @@ export type Post = {
 // With the post as it was then, shown until the board lists it again.
 export type Sent = { number: number; at: string; own: boolean; post?: Post };
 
-// The board's repository for a core's release source.
+// The board's repository for a core's release source: that repository.
 export function boardOf(source: string): string {
-  const owner = source.replace(/^github:/, "").split("/")[0] ?? "";
-  return `${owner}/software-factory-feedback`;
+  return source.replace(/^github:/, "");
 }
+
+// The last line of every post: says it came from a factory, and its kind.
+export const MARK = "Sent with Kobble feedback";
+const markLine = (kind: Kind) => `<sub>${MARK} · ${kind}</sub>`;
+const MARKED = new RegExp(`\\n*<sub>${MARK} · (bug|wish)</sub>\\s*$`);
 
 type Issue = {
   number: number;
@@ -71,11 +77,13 @@ function postOf(issue: Issue): Post {
   const labels = issue.labels.map((one) =>
     typeof one === "string" ? one : one.name,
   );
+  const body = issue.body ?? "";
+  const marked = MARKED.exec(body)?.[1];
   return {
     number: issue.number,
-    kind: labels.includes("bug") ? "bug" : "wish",
+    kind: (marked ?? (labels.includes("bug") ? "bug" : "wish")) as Kind,
     title: issue.title,
-    body: issue.body ?? "",
+    body: body.replace(MARKED, ""),
     thumbs: issue.reactions?.["+1"] ?? 0,
     state: stateOf(issue),
     at: issue.created_at,
@@ -108,20 +116,24 @@ export class FeedbackBoard {
   }
 
   // The posts on the board, newest first (none while nobody is signed in or
-  // the board is not there), read again after a minute.
+  // the board is not there), read again after a minute. Only the issues
+  // with the mark: the core's own cards and issues are not posts.
   async posts(now = Date.now()): Promise<Post[]> {
     if (this.read && now - this.read.at < FRESH_MS) return this.read.posts;
+    const query = `repo:${this.repository} is:issue in:body "${MARK}"`;
     const ran = await this.cli
       .run([
         "api",
-        `repos/${this.repository}/issues?state=all&per_page=100`,
+        `search/issues?q=${encodeURIComponent(query)}&sort=created&order=desc&per_page=100`,
         "--jq",
-        "[.[]]",
+        ".items",
       ])
       .catch(() => null);
     if (ran?.code !== 0) return this.read?.posts ?? [];
     const issues = JSON.parse(ran.out || "[]") as Issue[];
-    const posts = issues.filter((one) => !one.pull_request).map(postOf);
+    const posts = issues
+      .filter((one) => !one.pull_request && MARKED.test(one.body ?? ""))
+      .map(postOf);
     this.read = { at: now, posts };
     return posts;
   }
@@ -155,7 +167,7 @@ export class FeedbackBoard {
       "-f",
       `title=${title}`,
       "-f",
-      `body=${body}`,
+      `body=${body.trimEnd()}\n\n${markLine(kind)}`,
       "-f",
       `labels[]=${kind}`,
     ]);
@@ -184,7 +196,7 @@ export class FeedbackBoard {
 
 function problemOf(err: string): string {
   if (/404|not found/i.test(err))
-    return "The feedback board is not there yet: the makers have to create it first.";
+    return "The feedback board could not be reached: the core's repository was not found.";
   if (/auth|login|401|403/i.test(err))
     return "GitHub did not accept the sign-in: sign in again and try once more.";
   return err.trim() || "GitHub did not answer.";

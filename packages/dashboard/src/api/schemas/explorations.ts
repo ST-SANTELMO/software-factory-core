@@ -11,6 +11,7 @@ import {
 import { DOING_KINDS } from "../../../../core/src/kobble/doing.ts";
 import {
   boardSchema,
+  estimateSchema,
   explorationSchema,
   TEST_STATUSES,
 } from "../../../../core/src/kobble/schemas.ts";
@@ -73,6 +74,7 @@ const explorationRowSchema = z.object({
       since: z.string().nullable(),
     })
     .nullable(),
+  kept: z.object({ estimate: estimateSchema, since: z.string() }).nullable(),
 }) satisfies z.ZodType<ServedRow>;
 
 // An idea in the board's Backlog nobody explores yet.
@@ -85,6 +87,7 @@ const boardIdeaSchema = z.object({
 export const explorationsViewSchema = z.object({
   exploring: z.array(explorationRowSchema),
   waiting: z.array(explorationRowSchema),
+  later: z.array(explorationRowSchema),
   done: z.array(explorationRowSchema),
   fromBoard: z.array(boardIdeaSchema),
 }) satisfies z.ZodType<Served>;

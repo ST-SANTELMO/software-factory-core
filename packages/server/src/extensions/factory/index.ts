@@ -22,6 +22,7 @@ import { WEBHOOK_PATH } from "./builder/signals.ts";
 import { supportCards } from "./card-look.ts";
 import { factoryCardRoutes } from "./factory-card.ts";
 import { boardIdeas, columnOf, factoryView } from "./factory-view.ts";
+import { PastBuilds } from "./past-builds.ts";
 import { factoryPlug } from "./support.ts";
 
 export const extension = defineExtension({
@@ -58,7 +59,7 @@ export function serve(host: Host): Served {
     boards: host.slots.tasks,
     ...(host.builderBrowser ? { browser: host.builderBrowser } : {}),
   });
-  const offer = workOffer(work);
+  const offer = workOffer(work, new PastBuilds(host.cards));
   const following = followed(host, work);
   return {
     routes: {
@@ -101,7 +102,7 @@ export function serve(host: Host): Served {
 }
 
 // The board work, as the core and the other extensions reach it.
-function workOffer(work: ConnectedWork): WorkPlug {
+function workOffer(work: ConnectedWork, past: PastBuilds): WorkPlug {
   return {
     view: () => work.view(),
     answer: (number, said) => work.orRefuse().answer(number, said),
@@ -110,6 +111,7 @@ function workOffer(work: ConnectedWork): WorkPlug {
     },
     ideas: () => boardIdeas(work.view()),
     column: (issue) => columnOf(issue, work.view()),
+    pastBuilds: () => past.list(),
   };
 }
 

@@ -466,7 +466,12 @@ test("hand off writes handoff.md and the issue, with what was learned", async ()
     const answer = await handOff(factory.store, "X-1", () => cards, undefined, {
       testing: plugsOf(factory.store).tests,
     });
-    assert.deepEqual(answer, { issue: 51, url: "https://example.com/51" });
+    assert.deepEqual(answer, {
+      later: false,
+      issue: 51,
+      url: "https://example.com/51",
+      estimate: null,
+    });
     const [issue] = made;
     assert.ok(issue);
     assert.match(

@@ -154,6 +154,7 @@ export {
 export { describeEvent, formatDuration } from "./agents/activity.ts";
 export { makerModel, withChosenModel } from "./agents/model-setting.ts";
 export {
+  askOverMinutes,
   builderModel,
   builderSettings,
   parallelCards,
@@ -223,6 +224,7 @@ export {
   type Already,
   type Board,
   type BoardLink,
+  type Estimate,
   type Exploration,
   type Heard,
   type KobblePersona,

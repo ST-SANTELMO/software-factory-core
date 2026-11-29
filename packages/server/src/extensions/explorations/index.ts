@@ -4,7 +4,8 @@
 // the `explorations` records and offers them through its plug (`ideas`);
 // who an idea is for comes from Personas' plug, a prototype's tests from
 // Testing's (`tests`),
-// the board's ideas from the Factory's (`work`).
+// the board's ideas and the builder's past build times (a hand-off's
+// estimate) from the Factory's (`work`).
 
 import { defineExtension } from "@software-factory/core";
 
@@ -49,6 +50,7 @@ export function serve(host: Host): Served {
     store: host.store,
     cards: host.cards,
     ideas: () => host.plug("work")?.ideas() ?? [],
+    pastBuilds: async () => (await host.plug("work")?.pastBuilds()) ?? [],
     personas,
     testing: () => host.plug("tests"),
     onChange: () => {
@@ -73,15 +75,7 @@ export function serve(host: Host): Served {
         prototype: (id, key, persona) =>
           explorations.prototypes.address(id, key, persona),
       }),
-      home: {
-        blocks: () => ({
-          exploring: {
-            count: (host.records()?.all("explorations") ?? []).filter(
-              (one) => one.status === "exploring",
-            ).length,
-          },
-        }),
-      },
+      home: { blocks: () => homeBlocks(host) },
     },
     support: () =>
       explorationsPlug({
@@ -97,6 +91,16 @@ export function serve(host: Host): Served {
     },
     stop: () => {
       explorations.close();
+    },
+  };
+}
+
+// The data of the Explorations Home block: how many are being explored.
+function homeBlocks(host: Host): Record<string, unknown> {
+  const all = host.records()?.all("explorations") ?? [];
+  return {
+    exploring: {
+      count: all.filter((one) => one.status === "exploring").length,
     },
   };
 }

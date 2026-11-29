@@ -25,6 +25,9 @@ state's colour (see [the design system](../design-system.md#pieces)).
 
 **Bolt**, the builder, works the cards in To do, up to five at once (Settings
 › AI models, "Cards at once"), each in a copy of its own next to the project.
+Its notes on each card ("started", "review-ready", …) also tell how long it
+was at work: Explorations estimates a hand-off from the last built cards
+([the hand-off](explorations.md#the-hand-off)).
 
 1. It builds the card on its branch, `factory/issue-<number>`, test-first.
    The card's text is the plan

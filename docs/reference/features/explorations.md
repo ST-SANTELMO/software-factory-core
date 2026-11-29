@@ -156,7 +156,25 @@ choices and notes go instead.
    ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md)).
 2. It reads the board again before the card is made, and refuses when the
    agreement changed.
-3. The card goes to **To do** on the team's board, through the `tasks` slot:
+3. **The estimate.** The spec ends with how long Bolt will likely be at work
+   on the card, as a range ("ESTIMATE: 40-70 minutes; like #63, #66",
+   `estimate.ts`). The spec writer compares the idea with the last 30 cards
+   Bolt built, which the Factory offers through its `work` plug
+   (`past-builds.ts`): the time from each "started" note to the note that
+   ended that stretch, added up until the card was first ready for review,
+   without waiting for the owner or for Claude's usage limit. The line is
+   taken off the spec and written on the card in words ("**Estimate:**
+   about 40–70 minutes of building (like #63)"). When the longest it may
+   take is over the team's limit (Settings › AI models, Builder, "Ask before long
+   cards", 60 minutes; 0 never asks), no card is made: the exploration is
+   **kept for later** (status `later`) with its spec, its estimate and what
+   was agreed, and its prototypes stay. It shows under **Later** on the
+   Explorations page and on its own page with **Build now** and **Keep
+   exploring**. Build now hands it off again: the card is made from the
+   kept spec, written again only when the board's agreement changed since.
+   Keep exploring opens it again (to make it smaller), and drops the kept
+   spec. Doodle, handing off on the team's yes, says so and asks which.
+4. The card goes to **To do** on the team's board, through the `tasks` slot:
    the go-ahead to build. `handoff.md` keeps a copy. The issue is made and
    remembered on the exploration (its `issue`) at once, then added to the
    board. A board that adds new issues by itself answers that the content
@@ -166,7 +184,7 @@ choices and notes go instead.
    issue, adding it to the board first if it is missing, so no second issue
    is made. The same step makes every card the factory creates, so all of
    them take in such a board.
-4. The exploration keeps the card's number and closes. The prototype's copy
+5. The exploration keeps the card's number and closes. The prototype's copy
    is removed; its branch stays, and the builder starts from its code and
    look ([decision 0003](../../decisions/0003-build-from-the-agreed-prototype.md)).
 
@@ -198,7 +216,8 @@ The routes are under `/api/kobble/explorations` and
 ## Checked and not checked
 
 Checked by tests: explorations and their versions, the board's acts, the
-hand-off and its refusals (`explorations-handoff.test.ts`), the card step
+hand-off and its refusals (`explorations-handoff.test.ts`), the estimate,
+the past build times and keeping for later (`hand-off-estimate.test.ts`), the card step
 against a board that adds issues by itself, late or never, and a hand-off
 tried again (`card-create.test.ts`), the spec
 writer, the ideas plug. Not checked by a test: what Doodle draws; that is

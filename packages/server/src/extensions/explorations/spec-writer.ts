@@ -1,7 +1,8 @@
 // The spec written at hand-off: Claude Code writes the short card the
 // builder builds from (guide handoff-spec.md): what was planned, at the
 // level it was planned, from the exploration's conversation, its board, the
-// agreed prototype and the files its branch changed. It does not read the
+// agreed prototype and the files its branch changed, ending with how long
+// the builder will likely need, compared with its last built cards. It does not read the
 // code: the builder does, when it builds. The fixed summary
 // (handoffText) is what it starts from, and what the card gets when it
 // cannot write.
@@ -16,7 +17,9 @@ import { GIT } from "@software-factory/knowledge-base";
 import { guidesFolder } from "@software-factory/skills";
 
 import { boardText } from "./board-things.ts";
+import { pastBuildsText } from "./estimate.ts";
 import { productPicture } from "./product-picture.ts";
+import type { PastBuild } from "../../plugs/work.ts";
 
 const TIME_LIMIT_MS = 5 * 60_000;
 // Shorter than this is not a spec.
@@ -28,6 +31,8 @@ export type SpecInput = {
   summary: string;
   // The agreed prototype's branch; none when the idea changes no screen.
   branch?: string;
+  // The last cards the builder built, to estimate this one by.
+  past?: PastBuild[];
 };
 
 export type SpecWriter = (input: SpecInput) => Promise<string | null>;
@@ -39,7 +44,7 @@ export function specWriter(options: {
   store: () => KobbleStore;
   onActivity?: (line: string) => void;
 }): SpecWriter {
-  return async ({ exploration, summary, branch }) => {
+  return async ({ exploration, summary, branch, past = [] }) => {
     const store = options.store();
     const said = store
       .conversation(exploration.id)
@@ -70,6 +75,9 @@ export function specWriter(options: {
       "",
       "## The products",
       productPicture(options.root, options.project),
+      "",
+      "## The last cards the builder built (minutes at work)",
+      pastBuildsText(past),
     ].join("\n");
     const result = await options.claude.run({
       cwd: options.project,

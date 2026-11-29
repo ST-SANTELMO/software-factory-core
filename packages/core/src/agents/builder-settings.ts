@@ -1,5 +1,6 @@
 // The builder's own settings, in the factory's Settings tab: how many cards
-// each lane works on at once, and the model the builder uses (Sonnet unless
+// each lane works on at once, how long a card may take before a hand-off is
+// kept for later, and the model the builder uses (Sonnet unless
 // the team picks another, or none for the model for talking). Read again for each job, so a change counts from
 // the next one. The same for the whole team, so they are kept in the
 // factory's team.env, which git shares (team-file.ts).
@@ -10,6 +11,10 @@ import { MODEL_CHOICES } from "./model-setting.ts";
 
 export const PARALLEL_KEY = "FACTORY_PARALLEL_CARDS";
 export const BUILDER_MODEL_KEY = "FACTORY_BUILDER_MODEL";
+export const ASK_OVER_KEY = "FACTORY_ASK_OVER_MINUTES";
+// A hand-off the builder will likely need longer than this for is kept for
+// later, until the team says Build now.
+const ASK_OVER_DEFAULT = 60;
 const MOST_CARDS = 5;
 // Most of a card's time goes to checks and looking at the result; Sonnet
 // writes the code about twice as fast as Opus, and the checks catch what it
@@ -44,6 +49,15 @@ export const builderSettings: SettingGroup = {
         ...MODEL_CHOICES,
       ],
     },
+    {
+      key: ASK_OVER_KEY,
+      label: "Ask before long cards (minutes)",
+      help: "When the builder will likely need longer than this for a handed-off idea, it is kept for later in Explorations until you press Build now. 0 sends every idea straight to To do.",
+      kind: "number",
+      default: String(ASK_OVER_DEFAULT),
+      min: 0,
+      max: 1440,
+    },
   ],
 };
 
@@ -63,4 +77,18 @@ export function builderModel(root: string | null): string | undefined {
   const value = readGroup(builderSettings, root)[BUILDER_MODEL_KEY];
   if (value === undefined) return BUILDER_DEFAULT;
   return value.trim() || undefined;
+}
+
+// Minutes of building over which a hand-off is kept for later; 0 never
+// keeps one; 60 when the file says nothing usable.
+export function askOverMinutes(root: string | null): number {
+  if (!root) return ASK_OVER_DEFAULT;
+  const said = readGroup(builderSettings, root)[ASK_OVER_KEY];
+  const value = Number(said);
+  return said !== undefined &&
+    said.trim() !== "" &&
+    Number.isInteger(value) &&
+    value >= 0
+    ? value
+    : ASK_OVER_DEFAULT;
 }

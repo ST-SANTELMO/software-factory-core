@@ -83,12 +83,25 @@ export const kobbleSignalSchema = z.strictObject({
   why: text.optional(),
 });
 
+// later: agreed and its spec written, but the builder would need longer
+// than the team wants to wait for now; it is sent to the builder when the
+// team says so (Build now), or explored further.
 export const EXPLORATION_STATUSES = [
   "waiting",
   "exploring",
+  "later",
   "handed-off",
   "dropped",
 ] as const;
+
+// How long the builder will likely need for a card, in minutes (from the
+// shortest to the longest it may take), and the past cards it was compared
+// with.
+export const estimateSchema = z.strictObject({
+  low: z.number().int().positive(),
+  high: z.number().int().positive(),
+  like: z.array(z.number().int().positive()),
+});
 
 // What an exploration heard: its own copy of each signal's words, so the
 // exploration reads the same on a teammate's computer, where the signal
@@ -116,6 +129,16 @@ export const explorationSchema = z.strictObject({
   // The board's issue it started from (an idea in the board's Backlog);
   // handing off fills in that issue instead of making a new one.
   issue: z.number().int().positive().nullable().optional(),
+  // Kept for later (status "later"): the spec written at hand-off, its
+  // estimate, what was agreed on the board then, and since when it waits.
+  later: z
+    .strictObject({
+      spec: z.string().min(1),
+      estimate: estimateSchema,
+      agreed: z.string(),
+      since: time,
+    })
+    .optional(),
 });
 
 // A prototype's branch: proto/X-<n>-<key>, the key in small letters.
@@ -392,6 +415,7 @@ export const syncStateSchema = z.strictObject({
 
 export type KobbleSignal = z.infer<typeof kobbleSignalSchema>;
 export type Exploration = z.infer<typeof explorationSchema>;
+export type Estimate = z.infer<typeof estimateSchema>;
 export type Heard = z.infer<typeof heardSchema>;
 export type KobblePersona = z.infer<typeof kobblePersonaSchema>;
 export type SyncState = z.infer<typeof syncStateSchema>;

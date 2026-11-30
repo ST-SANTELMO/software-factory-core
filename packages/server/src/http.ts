@@ -14,10 +14,20 @@ export type Route = (body: unknown, url: URL) => unknown;
 export class FileAnswer {
   readonly file: string;
   readonly type: string;
-  constructor(file: string, type: string) {
+  // The name it is saved under, when the browser should download it
+  // rather than show it.
+  readonly download: string | undefined;
+  constructor(file: string, type: string, options?: { download?: string }) {
     this.file = file;
     this.type = type;
+    this.download = options?.download;
   }
+}
+
+// A download's name for the header, any letter kept (RFC 6266).
+function downloadHeader(name: string): string {
+  const plain = name.replace(/[^\x20-\x7e]|["\\]/g, "_");
+  return `attachment; filename="${plain}"; filename*=UTF-8''${encodeURIComponent(name)}`;
 }
 
 export function send(
@@ -30,6 +40,9 @@ export function send(
       "content-type": body.type,
       "cache-control": "no-store",
       "x-content-type-options": "nosniff",
+      ...(body.download === undefined
+        ? {}
+        : { "content-disposition": downloadHeader(body.download) }),
     });
     response.end(readFileSync(body.file));
     return;

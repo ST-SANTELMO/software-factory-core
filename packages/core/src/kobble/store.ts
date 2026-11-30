@@ -47,6 +47,7 @@ import {
 } from "./ignored.ts";
 import { readPosition, savePosition } from "./read-position.ts";
 import {
+  BOARD_FILE_NAME,
   type Board,
   boardSchema,
   type Exploration,
@@ -91,6 +92,12 @@ const NAMED: Record<KobbleKind, string> = {
 };
 
 const BOARD_FILE = "board.json";
+// The folders of what a person put on a board, and the names kept there.
+type OwnFolder = "pictures" | "files";
+const OWN_NAMES: Record<OwnFolder, RegExp> = {
+  pictures: /^[\w-]+\.(png|jpe?g|gif|webp)$/,
+  files: BOARD_FILE_NAME,
+};
 const TALK_FILE = "conversation.md";
 const WORLD_FILE = "world.json";
 const EMPTY_BOARD: Board = { things: [], links: [] };
@@ -242,19 +249,19 @@ export class KobbleStore {
     writeText(join(this.root, "explorations", id, TALK_FILE), talkText(talk));
   }
 
-  // A picture a person put on the board, kept in the exploration's
-  // pictures/ folder; its file's name.
-  savePicture(id: string, name: string, bytes: Uint8Array): string {
+  // A picture a person put on the board (pictures/), or any other file
+  // (files/), kept in the exploration's folder of that name; its file's name.
+  saveOwn(id: string, folder: OwnFolder, name: string, bytes: Uint8Array) {
     this.explorationOrRefuse(id);
-    const file = join(this.root, "explorations", id, "pictures", name);
+    const file = join(this.root, "explorations", id, folder, name);
     mkdirSync(dirname(file), { recursive: true });
     writeFileSync(file, bytes);
     return name;
   }
 
-  pictureFile(id: string, name: string): string | null {
-    if (!/^[\w-]+\.(png|jpe?g|gif|webp)$/.test(name)) return null;
-    const file = join(this.root, "explorations", id, "pictures", name);
+  ownFile(id: string, folder: OwnFolder, name: string): string | null {
+    if (!OWN_NAMES[folder].test(name)) return null;
+    const file = join(this.root, "explorations", id, folder, name);
     return existsSync(file) ? file : null;
   }
 

@@ -20,6 +20,7 @@ import { Refused } from "../../refused.ts";
 import { FileAnswer } from "../../http.ts";
 import { PICTURE_TYPES } from "../../coach/pictures.ts";
 import type { Look } from "./link-preview.ts";
+import { fileAnswer } from "./board-files.ts";
 import { boardRoutes } from "./board-routes.ts";
 import {
   dropExploration,
@@ -211,13 +212,20 @@ function readRoutes(
   const { talks, prototypes, handOffs } = on;
   return {
     "GET /api/kobble/explorations/picture": (_body, url) => {
-      const file = store().pictureFile(
+      const file = store().ownFile(
         explorationOf(store(), asked(url, "id", "exploration")).id,
+        "pictures",
         asked(url, "name", "picture"),
       );
       if (!file) throw new Refused("There is no such picture.");
       return new FileAnswer(file, PICTURE_TYPES[extname(file)] ?? "image/png");
     },
+    "GET /api/kobble/explorations/file": (_body, url) =>
+      fileAnswer(
+        store(),
+        explorationOf(store(), asked(url, "id", "exploration")).id,
+        asked(url, "name", "file"),
+      ),
     "GET /api/kobble/explorations": () =>
       explorationsView(
         store(),

@@ -46,6 +46,7 @@ const thingKindSchema = z.enum([
   "prototype",
   "diagram",
   "picture",
+  "file",
 ]);
 
 const explorationRowSchema = z.object({

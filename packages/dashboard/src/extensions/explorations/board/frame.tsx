@@ -15,7 +15,7 @@ import { cn } from "@/lib/utils";
 import { KINDS } from "../kinds";
 import { BoardProblem } from "./board-problem";
 import { TakenIn, YoursTag } from "./mine/tags";
-import type { ThingData } from "./nodes";
+import { droppedCard, type ThingData } from "./nodes";
 
 // What a person does on the board; why it did not work is said.
 export function useBoardDo(exploration: string) {
@@ -76,12 +76,12 @@ function outlineOf(
   return cn(ground, "border-dashed", line);
 }
 
-// The person's own pictures can be taken off.
+// The person's own pictures and files can be taken off.
 function RemoveButton({ data }: Readonly<{ data: ThingData }>) {
   const t = useTranslation().t;
   const { thing, page } = data;
   const act = useBoardDo(page.exploration.id);
-  if (thing.by !== "person" || thing.kind !== "picture") return null;
+  if (thing.by !== "person" || !droppedCard(thing)) return null;
   return (
     <button
       type="button"
@@ -116,8 +116,8 @@ export function Frame({
   const t = useTranslation().t;
   const { thing, pointed, attached, placed } = data;
   const kindName = t(`explore.kinds.${thing.kind}`);
-  // A picture the team put there themselves.
-  const yours = thing.by === "person" && thing.kind === "picture";
+  // A picture or a file the team put there themselves.
+  const yours = thing.by === "person" && droppedCard(thing);
   return (
     <article
       aria-label={title ? `${kindName}: ${title}` : kindName}

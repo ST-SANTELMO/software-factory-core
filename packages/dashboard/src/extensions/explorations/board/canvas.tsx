@@ -37,6 +37,7 @@ import {
   PictureNode,
   ProblemNode,
 } from "./things";
+import { FileNode } from "./file-node";
 import { AddToolbar } from "./mine/add-toolbar";
 import { MineLayer } from "./mine/mine-layer";
 import { MineProvider } from "./mine/mine-state";
@@ -54,6 +55,7 @@ const NODE_TYPES: NodeTypes = {
   prototype: PrototypeNode,
   diagram: DiagramNode,
   picture: PictureNode,
+  file: FileNode,
 };
 
 const COLOURS = {
@@ -103,7 +105,7 @@ function Canvas({ page, attached, onPick }: BoardProps) {
   const point = useBoardPoint(area);
   const act = useBoardDo(page.exploration.id);
   const adding = useAdding(nodes, act, point.flowAt);
-  // Pasted or dropped pictures and web addresses land at the pointer.
+  // Pasted or dropped files and web addresses land at the pointer.
   const pictures = usePictureDrop(page.exploration.id, area, {
     pointer: point.pointer,
     flowAt: point.flowAt,
@@ -197,7 +199,7 @@ function Tools({
       <AddToolbar
         tool={adding.tool}
         onTool={adding.setTool}
-        onPicture={pictures.choose}
+        onFiles={pictures.choose}
         onLink={adding.addLink}
       />
     </>

@@ -253,6 +253,7 @@ function labelOf(thing: Thing, problem: string): string {
         return `${thing.key}: ${thing.name}`;
       case "diagram":
       case "picture":
+      case "file":
       case "link":
         return thing.title;
       case "sketch":

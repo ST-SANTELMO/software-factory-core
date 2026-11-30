@@ -1,9 +1,10 @@
-// The toolbar for adding to the board: pen, note, picture, link, floating
-// centred at the bottom (clear of the zoom buttons bottom-left). The picture
-// tool opens a picker; the link tool asks for the address.
+// The toolbar for adding to the board: pen, note, file, link, floating
+// centred at the bottom (clear of the zoom buttons bottom-left). The file
+// tool opens a picker (pictures and any other file); the link tool asks for
+// the address.
 
 import { Panel } from "@xyflow/react";
-import { Image, Link2, Pencil, StickyNote } from "lucide-react";
+import { Link2, Paperclip, Pencil, StickyNote } from "lucide-react";
 import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -57,20 +58,20 @@ function LinkForm({ onLink }: Readonly<{ onLink: (address: string) => void }>) {
   );
 }
 
-// The picture tool opens the computer's picker; the chosen picture goes in
-// the middle of the view.
-function PictureTool({
-  onPicture,
+// The file tool opens the computer's picker; the chosen files (pictures, or
+// anything else) go in the middle of the view.
+function FileTool({
+  onFiles,
   onBefore,
-}: Readonly<{ onPicture: (file: File) => void; onBefore: () => void }>) {
+}: Readonly<{ onFiles: (files: File[]) => void; onBefore: () => void }>) {
   const t = useTranslation().t;
   const picker = useRef<HTMLInputElement>(null);
   return (
     <>
       <ToolButton
-        title={t("explore.board.mine.pictureHint")}
-        icon={<Image aria-hidden />}
-        label={t("explore.board.mine.picture")}
+        title={t("explore.board.mine.fileHint")}
+        icon={<Paperclip aria-hidden />}
+        label={t("explore.board.mine.file")}
         onClick={() => {
           onBefore();
           picker.current?.click();
@@ -79,14 +80,14 @@ function PictureTool({
       <input
         ref={picker}
         type="file"
-        accept="image/*"
+        multiple
         tabIndex={-1}
-        aria-label={t("explore.board.mine.picture")}
+        aria-label={t("explore.board.mine.file")}
         className="sr-only"
         onChange={(event) => {
-          const file = event.target.files?.[0];
+          const files = Array.from(event.target.files ?? []);
           event.target.value = "";
-          if (file) onPicture(file);
+          if (files.length > 0) onFiles(files);
         }}
       />
     </>
@@ -125,12 +126,12 @@ function ToolButton({
 export function AddToolbar({
   tool,
   onTool,
-  onPicture,
+  onFiles,
   onLink,
 }: Readonly<{
   tool: Tool;
   onTool: (tool: Tool) => void;
-  onPicture: (file: File) => void;
+  onFiles: (files: File[]) => void;
   onLink: (address: string) => void;
 }>) {
   const t = useTranslation().t;
@@ -164,8 +165,8 @@ export function AddToolbar({
             toggle("note");
           }}
         />
-        <PictureTool
-          onPicture={onPicture}
+        <FileTool
+          onFiles={onFiles}
           onBefore={() => {
             setLinking(false);
             onTool(null);

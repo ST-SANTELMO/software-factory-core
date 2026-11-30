@@ -31,5 +31,10 @@ export function saveBytes(
   bytes: Uint8Array,
   kind: string,
 ): string {
-  return store.savePicture(id, `${randomUUID().slice(0, 8)}.${kind}`, bytes);
+  return store.saveOwn(
+    id,
+    "pictures",
+    `${randomUUID().slice(0, 8)}.${kind}`,
+    bytes,
+  );
 }

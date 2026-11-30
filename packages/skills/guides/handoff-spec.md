@@ -32,7 +32,7 @@ decided, not how the builder should find its way.
 - **Short.** Usually 150 to 400 words; a big change a little more. Short
   steps, not missing ones: every step is there, even as one line.
 - English, Markdown, no greeting and nothing after the spec but its
-  estimate line.
+  estimate line (and, when it is over the team's limit, its parts).
 
 ## The estimate
 
@@ -51,6 +51,35 @@ number; a bigger, less certain change gets a wider one. Without past cards,
 estimate from the size alone and leave out "like". Kobble takes this line
 off the spec and shows it apart: it decides whether the card goes straight
 to To do or waits until the team says Build now.
+
+## Over the limit: the parts
+
+You are told the team's limit for one card. When the most of your
+estimate is over it, the team may build it in smaller cards instead. After
+the estimate line, add a line `SPLIT` and the parts, two to five:
+
+```
+SPLIT
+### Part 1: <title>
+<what this part builds: the screens, parts and rules of the spec it covers, and the part of the prototype it takes, in a few lines>
+ESTIMATE: <fewest>-<most> minutes; like #<card>
+
+### Part 2: <title>
+…
+```
+
+- **Each part works on its own.** Merged alone, the product still works
+  and a person can use what it adds: a thin piece through the screen and
+  what it needs behind it, not a layer ("the data first, then the
+  screens"). The first part is the smallest useful one.
+- **In the order to build.** Each part builds on the ones before it; the
+  builder starts the next only once the one before is merged.
+- **Each under the limit,** with its own estimate line as above.
+- **Nothing new.** The parts share out the spec; they add nothing it does
+  not say. The builder gets the whole spec with each part, to see where it
+  fits.
+
+Under the limit, write no parts.
 
 ## The shape
 

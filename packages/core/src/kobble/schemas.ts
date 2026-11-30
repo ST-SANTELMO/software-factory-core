@@ -106,6 +106,14 @@ export const estimateSchema = z.strictObject({
   like: z.array(z.number().int().positive()),
 });
 
+// A part of a hand-off too big for one card: its title, what it builds,
+// and how long the builder will likely need for it.
+export const handOffPartSchema = z.strictObject({
+  title: text,
+  spec: z.string().min(1),
+  estimate: estimateSchema,
+});
+
 // What an exploration heard: its own copy of each signal's words, so the
 // exploration reads the same on a teammate's computer, where the signal
 // files are not (they stay on the computer that read the live app).
@@ -135,13 +143,16 @@ export const explorationSchema = z.strictObject({
   // handing off fills in that issue instead of making a new one.
   issue: z.number().int().positive().nullable().optional(),
   // Kept for later (status "later"): the spec written at hand-off, its
-  // estimate, what was agreed on the board then, and since when it waits.
+  // estimate, what was agreed on the board then, and since when it waits;
+  // and the smaller parts the spec writer split it into, each a card that
+  // waits for the one before (Split it).
   later: z
     .strictObject({
       spec: z.string().min(1),
       estimate: estimateSchema,
       agreed: z.string(),
       since: time,
+      parts: z.array(handOffPartSchema).optional(),
     })
     .optional(),
 });

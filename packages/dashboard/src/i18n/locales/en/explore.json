@@ -244,5 +244,6 @@
     "add_exploration": "Parked an idea as a new exploration",
     "prototype_made": "Tinker finished the prototype",
     "prototype_failed": "Tinker could not make the prototype"
-  }
+  },
+  "splitIt": "Split into {{count}} cards"
 }

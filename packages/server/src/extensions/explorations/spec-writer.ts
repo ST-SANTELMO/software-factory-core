@@ -33,6 +33,8 @@ export type SpecInput = {
   branch?: string;
   // The last cards the builder built, to estimate this one by.
   past?: PastBuild[];
+  // Minutes of building over which it is split into parts; 0 or none never.
+  limit?: number;
 };
 
 export type SpecWriter = (input: SpecInput) => Promise<string | null>;
@@ -44,7 +46,7 @@ export function specWriter(options: {
   store: () => KobbleStore;
   onActivity?: (line: string) => void;
 }): SpecWriter {
-  return async ({ exploration, summary, branch, past = [] }) => {
+  return async ({ exploration, summary, branch, past = [], limit = 0 }) => {
     const store = options.store();
     const said = store
       .conversation(exploration.id)
@@ -78,6 +80,9 @@ export function specWriter(options: {
       "",
       "## The last cards the builder built (minutes at work)",
       pastBuildsText(past),
+      "",
+      "## The team's limit for one card",
+      limitText(limit),
     ].join("\n");
     const result = await options.claude.run({
       cwd: options.project,
@@ -108,4 +113,11 @@ function changesOf(project: string, branch: string): string {
   } catch {
     return "(The branch could not be read here.)";
   }
+}
+
+// The team's limit, as the spec writer reads it: over it, the parts.
+function limitText(limit: number): string {
+  return limit > 0
+    ? `${String(limit)} minutes: over it, add the parts after the estimate (SPLIT), as the guide says.`
+    : "None: never split it.";
 }

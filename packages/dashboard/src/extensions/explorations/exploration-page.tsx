@@ -22,7 +22,7 @@ import { BoardProblem } from "./board/board-problem";
 import { useLivePrototype } from "./board/live-prototype";
 import { handOffMissing } from "./hand-off-needs";
 import { HandingOff } from "./handing-off";
-import { spanWords } from "./later-row";
+import { SplitButton, spanWords } from "./later-row";
 import { TalkPanel } from "./talk-panel";
 
 export function ExplorationPage({ id }: Readonly<{ id: string }>) {
@@ -99,7 +99,8 @@ function usePress(id: string, say: (text: string | null) => void) {
   const [pending, setPending] = useState<string | null>(null);
   const press = (path: string, body: object) => {
     say(null);
-    setPending(path);
+    // Split it is a hand-off too, but its own button spins.
+    setPending("split" in body ? "split" : path);
     post<{ later?: boolean }>(`/api/kobble/explorations/${path}`, {
       id,
       ...body,
@@ -154,7 +155,8 @@ function HandOffButton({
   // button shows no tooltip, so the words are on the page. Prototypes never
   // made are left out, as the server leaves them out.
   const missing = handOffMissing(board.things, page.unmade);
-  const busy = pending === "hand-off" || page.handingOff !== null;
+  const busy =
+    pending === "hand-off" || (page.handingOff !== null && pending !== "split");
   const handOffWords = key
     ? t("explore.handOff", { key })
     : t("explore.handOffBoard");
@@ -258,7 +260,8 @@ function KeptForLater({
 }>) {
   const t = useTranslation().t;
   const kept = page.exploration.later;
-  const busy = pending === "hand-off" || page.handingOff !== null;
+  const busy =
+    pending === "hand-off" || (page.handingOff !== null && pending !== "split");
   return (
     <>
       {kept && (
@@ -278,6 +281,14 @@ function KeptForLater({
         <Lightbulb aria-hidden />
         {t("explore.exploreAgain")}
       </Button>
+      <SplitButton
+        parts={kept?.parts?.length ?? 0}
+        busy={pending === "split"}
+        disabled={pending !== null || page.handingOff !== null}
+        onPress={() => {
+          press("hand-off", { split: true });
+        }}
+      />
       <Button
         size="pill-sm"
         busy={busy}

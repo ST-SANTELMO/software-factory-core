@@ -74,7 +74,9 @@ const explorationRowSchema = z.object({
       since: z.string().nullable(),
     })
     .nullable(),
-  kept: z.object({ estimate: estimateSchema, since: z.string() }).nullable(),
+  kept: z
+    .object({ estimate: estimateSchema, since: z.string(), parts: z.number() })
+    .nullable(),
 }) satisfies z.ZodType<ServedRow>;
 
 // An idea in the board's Backlog nobody explores yet.

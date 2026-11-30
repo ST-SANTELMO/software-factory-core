@@ -1,6 +1,123 @@
 {
   "releases": [
     {
+      "version": "0.15.0",
+      "date": "2026-11-30",
+      "notes": {
+        "en": [
+          {
+            "kind": "New",
+            "title": "Bolt's build time at the hand-off.",
+            "text": "When you hand off an idea, its spec says how long Bolt will likely need, compared with the last cards it built. When that is longer than your team's limit (Settings › AI models, Builder; 60 minutes at first), no card is made yet: the exploration waits in Explorations › Later until you press Build now or Keep exploring."
+          },
+          {
+            "kind": "New",
+            "title": "Bugs from tests come with how to reproduce them.",
+            "text": "While a persona lives a day in your app, Kobble keeps what they did in the browser, with the exact values they typed, and what the app answered when a request failed. A bug's card says how to reproduce it, Bolt's plan for Fix reads it, and the signal's page shows it with Copy as JSON."
+          },
+          {
+            "kind": "Changed",
+            "title": "A picked choice stays as the decision.",
+            "text": "On an exploration's board the chosen option stays, marked as decided; its variant becomes the prototype's new starting point and the other variants go."
+          },
+          {
+            "kind": "Changed",
+            "title": "A quieter Factory page.",
+            "text": "A card's panel has a short head with one status line, \"Needs you\" only when Bolt asks something, then what the card asks for and its history by day. The board shows only a Building mark on a card at work, and the kobolds in the menu are one row of faces."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypes start sooner.",
+            "text": "Tinker begins in the files Doodle already read, instead of reading the code again."
+          },
+          {
+            "kind": "Changed",
+            "title": "No Sieve banner on Signals.",
+            "text": "The page starts with the signals."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Send feedback works.",
+            "text": "It posts to the core's own repository; before, every send failed."
+          }
+        ],
+        "it": [
+          {
+            "kind": "New",
+            "title": "Il tempo di costruzione di Bolt al passaggio.",
+            "text": "Quando passate un'idea, la sua specifica dice quanto tempo servirà probabilmente a Bolt, confrontandola con le ultime schede che ha costruito. Se è più del limite della vostra squadra (Impostazioni › Modelli AI, Costruttore; 60 minuti all'inizio), la scheda non viene ancora creata: l'esplorazione aspetta in Esplorazioni › Più tardi finché non premete Costruisci ora o Continua a esplorare."
+          },
+          {
+            "kind": "New",
+            "title": "I bug dei test arrivano con il modo per riprodurli.",
+            "text": "Mentre una persona vive una giornata nella vostra app, Kobble tiene ciò che ha fatto nel browser, con i valori esatti che ha scritto, e cosa ha risposto l'app quando una richiesta è fallita. La scheda di un bug dice come riprodurlo, il piano di Bolt per Correggi lo legge, e la pagina del segnale lo mostra con Copia come JSON."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una scelta presa resta la decisione.",
+            "text": "Sulla lavagna di un'esplorazione l'opzione scelta resta, segnata come decisa; la sua variante diventa il nuovo punto di partenza del prototipo e le altre varianti spariscono."
+          },
+          {
+            "kind": "Changed",
+            "title": "Una pagina Fabbrica più tranquilla.",
+            "text": "Il pannello di una scheda ha una testata breve con una riga di stato, \"Serve a te\" solo quando Bolt chiede qualcosa, poi cosa chiede la scheda e la sua storia giorno per giorno. La bacheca mostra solo un segno In costruzione sulla scheda al lavoro, e i kobold nel menu sono una riga di volti."
+          },
+          {
+            "kind": "Changed",
+            "title": "I prototipi partono prima.",
+            "text": "Tinker comincia dai file che Doodle ha già letto, invece di rileggere il codice."
+          },
+          {
+            "kind": "Changed",
+            "title": "Niente più banner di Sieve in Segnali.",
+            "text": "La pagina comincia con i segnali."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Invia feedback funziona.",
+            "text": "Pubblica nel repository del core stesso; prima ogni invio falliva."
+          }
+        ],
+        "de": [
+          {
+            "kind": "New",
+            "title": "Bolts Bauzeit bei der Übergabe.",
+            "text": "Wenn ihr eine Idee übergebt, sagt ihre Spezifikation, wie lange Bolt wahrscheinlich braucht, verglichen mit den letzten Karten, die er gebaut hat. Ist das länger als das Limit eures Teams (Einstellungen › KI-Modelle, Bauer; anfangs 60 Minuten), wird noch keine Karte angelegt: Die Exploration wartet in Explorationen › Später, bis ihr Jetzt bauen oder Weiter erkunden drückt."
+          },
+          {
+            "kind": "New",
+            "title": "Bugs aus Tests kommen mit dem Weg, sie nachzustellen.",
+            "text": "Während eine Persona einen Tag in eurer App lebt, behält Kobble, was sie im Browser getan hat, mit den genauen eingegebenen Werten, und was die App geantwortet hat, wenn eine Anfrage fehlschlug. Die Karte eines Bugs sagt, wie man ihn nachstellt, Bolts Plan für Beheben liest es, und die Seite des Signals zeigt es mit Als JSON kopieren."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine getroffene Entscheidung bleibt stehen.",
+            "text": "Auf dem Board einer Exploration bleibt die gewählte Option, als entschieden markiert; ihre Variante wird der neue Ausgangspunkt des Prototyps, und die anderen Varianten verschwinden."
+          },
+          {
+            "kind": "Changed",
+            "title": "Eine ruhigere Fabrik-Seite.",
+            "text": "Das Panel einer Karte hat einen kurzen Kopf mit einer Statuszeile, \"Braucht dich\" nur, wenn Bolt etwas fragt, dann, was die Karte verlangt, und ihren Verlauf nach Tagen. Das Board zeigt an einer Karte in Arbeit nur noch ein Wird-gebaut-Zeichen, und die Kobolde im Menü sind eine Reihe von Gesichtern."
+          },
+          {
+            "kind": "Changed",
+            "title": "Prototypen starten schneller.",
+            "text": "Tinker beginnt in den Dateien, die Doodle schon gelesen hat, statt den Code noch einmal zu lesen."
+          },
+          {
+            "kind": "Changed",
+            "title": "Kein Sieve-Banner mehr bei Signalen.",
+            "text": "Die Seite beginnt mit den Signalen."
+          },
+          {
+            "kind": "Fixed",
+            "title": "Feedback senden funktioniert.",
+            "text": "Es geht an das Repository des Cores selbst; vorher schlug jedes Senden fehl."
+          }
+        ]
+      }
+    },
+    {
       "version": "0.14.3",
       "date": "2026-11-29",
       "notes": {

@@ -3,7 +3,3 @@
 
 // The GitHub CLI, the one installed and signed in on this computer.
 export const GH = "gh";
-
-// npx, the one installed with Node, which fetches Playwright's MCP server
-// once and keeps it.
-export const NPX = "npx";

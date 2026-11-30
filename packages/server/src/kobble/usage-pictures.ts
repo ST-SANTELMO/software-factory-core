@@ -9,6 +9,7 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { run } from "@software-factory/core";
+import { resolveCommand } from "@software-factory/launcher";
 
 import type { UsageLog } from "./usage-log.ts";
 
@@ -16,7 +17,6 @@ const SIZES = [
   { name: "computer", size: "1440,900" },
   { name: "phone", size: "390,844" },
 ];
-const NPX = process.platform === "win32" ? "npx.cmd" : "npx";
 
 export type Photograph = (
   url: string,
@@ -30,8 +30,10 @@ export type Photograph = (
 const PLAYWRIGHT = "playwright@1.57.0";
 
 export const playwrightPhotograph: Photograph = async (url, file, size) => {
-  const take = (browser: string[]) =>
-    run(NPX, [
+  const take = (browser: string[]) => {
+    // npx through Node: Node refuses to start npx.cmd without a shell.
+    const npx = resolveCommand([
+      "npx",
       "--yes",
       PLAYWRIGHT,
       "screenshot",
@@ -41,6 +43,8 @@ export const playwrightPhotograph: Photograph = async (url, file, size) => {
       url,
       file,
     ]);
+    return run(npx.file, npx.args);
+  };
   try {
     await take(["--channel=chrome"]);
   } catch {

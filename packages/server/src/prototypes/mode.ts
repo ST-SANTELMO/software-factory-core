@@ -14,6 +14,7 @@ import { dirname } from "node:path";
 import { createInterface } from "node:readline";
 
 import type { DoingKind } from "@software-factory/core";
+import { stopTree } from "@software-factory/launcher";
 
 import { Refused } from "../refused.ts";
 import {
@@ -320,21 +321,21 @@ export class PrototypeMode {
     const child = this.children.get(key);
     this.children.delete(key);
     if (child?.pid === undefined || child.exitCode !== null) return;
-    try {
-      process.kill(-child.pid, "SIGTERM");
-    } catch {
-      child.kill("SIGTERM");
-    }
+    stopTree(child.pid);
   }
 }
 
-// A project command in the copy (its own process group, so it can be
-// stopped with all it started), told which version and where.
+// A project command in the copy (its own process group elsewhere, so it can
+// be stopped with all it started; on Windows a detached command gets a
+// console window of its own and its output never reaches the factory, so it
+// is not detached there and is stopped by its process tree), told which
+// version and where.
 function spawnIn(copy: PrototypeCopy, command: string): ChildProcess {
   return spawn(command, {
     cwd: existsSync(copy.folder) ? copy.folder : dirname(copy.folder),
     shell: true,
-    detached: true,
+    detached: process.platform !== "win32",
+    windowsHide: true,
     stdio: ["ignore", "pipe", "pipe"],
     env: { ...process.env, ...copy.env },
   });

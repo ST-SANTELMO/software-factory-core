@@ -10,9 +10,8 @@ import { writeFileSync } from "node:fs";
 import { type AddressInfo, createServer } from "node:net";
 import { join } from "node:path";
 
-import type { Launcher } from "@software-factory/launcher";
+import { type Launcher, resolveCommand } from "@software-factory/launcher";
 
-import { NPX } from "../programs.ts";
 import { REQUEST_WATCH } from "./request-watch.ts";
 
 // A reason a test cannot go on, said in plain words.
@@ -90,19 +89,17 @@ export async function playwrightBrowser(
   wish: BrowserWish = {},
 ): Promise<Browser> {
   const port = await freePort();
-  const child = spawn(
-    NPX,
-    [
-      "--yes",
-      PLAYWRIGHT_MCP,
-      "--headless",
-      "--isolated",
-      "--port",
-      String(port),
-      ...browserOptions(wish),
-    ],
-    { stdio: "ignore" },
-  );
+  const { file, args } = resolveCommand([
+    "npx",
+    "--yes",
+    PLAYWRIGHT_MCP,
+    "--headless",
+    "--isolated",
+    "--port",
+    String(port),
+    ...browserOptions(wish),
+  ]);
+  const child = spawn(file, args, { stdio: "ignore", windowsHide: true });
   const close = () => {
     child.kill();
   };

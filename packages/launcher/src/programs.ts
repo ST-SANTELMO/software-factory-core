@@ -8,21 +8,22 @@ import { stripVTControlCharacters } from "node:util";
 
 const LOG_LINES = 40;
 
-// "node" and "npm" run through this computer's Node directly, which avoids the
-// npm vs npm.cmd trap in PowerShell and works the same on every system.
+// "node", "npm" and "npx" run through this computer's Node directly, which
+// avoids the npm.cmd / npx.cmd trap on Windows (a plain spawn of "npx" fails
+// there with ENOENT) and works the same on every system.
 export function resolveCommand(command: string[]): {
   file: string;
   args: string[];
 } {
   const [first, ...rest] = command;
   if (first === "node") return { file: process.execPath, args: rest };
-  if (first === "npm") {
+  if (first === "npm" || first === "npx") {
     const cli = join(
       dirname(process.execPath),
       "node_modules",
       "npm",
       "bin",
-      "npm-cli.js",
+      `${first}-cli.js`,
     );
     if (existsSync(cli))
       return { file: process.execPath, args: [cli, ...rest] };
@@ -109,7 +110,9 @@ const TASKKILL = join(
   "taskkill.exe",
 );
 
-function stopTree(pid: number | undefined): void {
+// Stops a program with everything it started: its process group elsewhere
+// (so it must have been started detached), its process tree on Windows.
+export function stopTree(pid: number | undefined): void {
   if (!pid) return;
   if (process.platform === "win32") {
     spawnSync(TASKKILL, ["/pid", String(pid), "/T", "/F"], {

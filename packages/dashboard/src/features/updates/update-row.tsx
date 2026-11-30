@@ -1,9 +1,10 @@
 // Updates in the sidebar, only when something needs the owner (see
 // updateRow): changes ready to take, an update running, changes this folder
-// cannot take yet, a newer Kobble, or that it just updated. Pressed, it
-// opens what there is to know and do: the changes, Update, Look again, and
-// preparing the new Kobble as a card for the builder. The "Update by
-// itself" switch is in Settings › Updates.
+// cannot take yet, a newer Kobble and where its upgrade card is, or that it
+// just updated. Pressed, it opens what there is to know and do: the
+// changes, Update, Look again, and preparing the new Kobble as a card for
+// the builder. Update and Prepare close it: the row then says what happens.
+// The "Update by itself" switch is in Settings › Updates.
 
 import {
   ArrowDownToLine,
@@ -37,6 +38,7 @@ import {
   type UpdateRow as Row,
   updateRow,
   updatesSummary,
+  upgradeStep,
 } from "./updates-model";
 
 const ICON: Record<Row["tone"], ReactNode> = {
@@ -83,24 +85,26 @@ export function UpdateRow() {
         </button>
       </DialogTrigger>
       <DialogContent className="grid max-w-[460px] gap-3.5">
-        <UpdateDetails data={data} />
+        <UpdateDetails
+          data={data}
+          onStarted={() => {
+            setOpen(false);
+          }}
+        />
       </DialogContent>
     </Dialog>
   );
 }
 
-function UpdateDetails({ data }: Readonly<{ data: UpdatesView }>) {
-  const [problem, setProblem] = useState<string | null>(null);
+function UpdateDetails({
+  data,
+  onStarted,
+}: Readonly<{ data: UpdatesView; onStarted: () => void }>) {
+  const { problem, pressed, press } = usePress(onStarted);
   const { locale } = useLanguage();
   const m = messagesIn(locale);
   const summary = updatesSummary(data, { m, locale });
   const { release } = data;
-  const press = (path: string) => {
-    setProblem(null);
-    post(path).catch((error: unknown) => {
-      setProblem(messageOf(error));
-    });
-  };
   return (
     <>
       <DialogTitle className="text-base font-semibold">
@@ -135,12 +139,13 @@ function UpdateDetails({ data }: Readonly<{ data: UpdatesView }>) {
       {release.newest && (
         <ReleaseBox
           release={release}
+          pressed={pressed}
           onPrepare={() => {
-            press("/api/updates/prepare-release");
+            press("/api/updates/prepare-release", true);
           }}
         />
       )}
-      {problem && <p className="text-[13px] text-destructive">{problem}</p>}
+      <Problem text={problem ?? release.problem} />
       <div className="flex flex-wrap justify-end gap-2">
         <Button
           variant="outline"
@@ -156,8 +161,9 @@ function UpdateDetails({ data }: Readonly<{ data: UpdatesView }>) {
         {summary.canUpdate && (
           <Button
             className="h-8 px-3 text-[13px]"
+            disabled={pressed}
             onClick={() => {
-              press("/api/updates/update");
+              press("/api/updates/update", true);
             }}
           >
             <Download aria-hidden />
@@ -169,43 +175,110 @@ function UpdateDetails({ data }: Readonly<{ data: UpdatesView }>) {
   );
 }
 
-// A newer Kobble: what happens with it, and Prepare the upgrade or the card
-// that prepares it.
+function Problem({ text }: Readonly<{ text: string | null }>) {
+  return text ? <p className="text-[13px] text-destructive">{text}</p> : null;
+}
+
+// A press of a button: Look again stays open (its answer shows in the
+// dialog); Update and Prepare close it once the factory took them, and the
+// row follows.
+function usePress(onStarted: () => void) {
+  const [problem, setProblem] = useState<string | null>(null);
+  const [pressed, setPressed] = useState(false);
+  const press = (path: string, close = false) => {
+    setProblem(null);
+    setPressed(true);
+    post(path)
+      .then(() => {
+        if (close) onStarted();
+      })
+      .catch((error: unknown) => {
+        setProblem(messageOf(error));
+      })
+      .finally(() => {
+        setPressed(false);
+      });
+  };
+  return { problem, pressed, press };
+}
+
+// The one thing to do about the upgrade card: Prepare (none yet) or Build
+// it now (it waits in Backlog).
+function upgradeAction(
+  card: UpdatesView["release"]["card"],
+  m: ReturnType<typeof messagesIn>,
+): string | null {
+  if (!card) return m("updates.release.prepare");
+  return card.step === "parked" ? m("updates.release.buildNow") : null;
+}
+
+// A newer Kobble: what happens with it, where its upgrade card is, and the
+// one thing to do: Prepare the upgrade (no card yet) or Build it now (the
+// card waits in Backlog); links to the card and its pull request.
 function ReleaseBox({
   release,
+  pressed,
   onPrepare,
-}: Readonly<{ release: UpdatesView["release"]; onPrepare: () => void }>) {
+}: Readonly<{
+  release: UpdatesView["release"];
+  pressed: boolean;
+  onPrepare: () => void;
+}>) {
   const m = messagesIn(useLanguage().locale);
+  const { card } = release;
+  const action = upgradeAction(card, m);
   return (
     <div className="grid gap-2 rounded-[10px] bg-surface px-3 py-2.5 text-[13px]">
       <span className="font-medium">
         {m("updates.release.out", { version: release.newest ?? "" })}
       </span>
       <span className="text-foreground-2">
-        {release.card
-          ? m("updates.release.beingPrepared")
-          : m("updates.release.canPrepare")}
+        {card ? upgradeStep(card, m) : m("updates.release.canPrepare")}
       </span>
-      {release.card ? (
-        <a
-          href={release.card.url}
-          target="_blank"
-          rel="noreferrer"
-          className="inline-flex items-center gap-1 justify-self-start text-blue hover:underline"
-        >
-          {m("updates.release.openCard", { number: release.card.number })}
-          <ExternalLink aria-hidden className="size-3" />
-        </a>
-      ) : (
-        <Button
-          variant="outline"
-          className="h-8 justify-self-start px-3 text-[13px]"
-          onClick={onPrepare}
-        >
-          <PackagePlus aria-hidden />
-          {m("updates.release.prepare")}
-        </Button>
-      )}
+      <div className="flex flex-wrap items-center gap-3">
+        {action && (
+          <Button
+            variant="outline"
+            className="h-8 px-3 text-[13px]"
+            disabled={pressed}
+            onClick={onPrepare}
+          >
+            {pressed ? (
+              <RefreshCw aria-hidden className="animate-spin" />
+            ) : (
+              <PackagePlus aria-hidden />
+            )}
+            {action}
+          </Button>
+        )}
+        {card?.url && card.number !== null && (
+          <OutLink href={card.url}>
+            {m("updates.release.openCard", { number: card.number })}
+          </OutLink>
+        )}
+        {card?.pullRequest && (
+          <OutLink href={card.pullRequest}>
+            {m("updates.release.openPullRequest")}
+          </OutLink>
+        )}
+      </div>
     </div>
+  );
+}
+
+function OutLink({
+  href,
+  children,
+}: Readonly<{ href: string; children: ReactNode }>) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex items-center gap-1 text-blue hover:underline"
+    >
+      {children}
+      <ExternalLink aria-hidden className="size-3" />
+    </a>
   );
 }

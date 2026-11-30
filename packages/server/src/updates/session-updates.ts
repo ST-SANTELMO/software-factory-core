@@ -75,7 +75,9 @@ export function updatesOf(
       offline: () => offlineNotes(import.meta.dirname),
       online: () => hostNotes(kobbleReleases(session, hosts)),
       cards: () => session.plugged.plug("work")?.view()?.cards ?? [],
-      create: (title, body) => cards().create(title, body, "todo"),
+      create: (title, body, made) => cards().create(title, body, "todo", made),
+      build: (number) => cards().move(number, "todo"),
+      refresh: () => session.plugged.plug("work")?.refresh(),
     },
   });
 }

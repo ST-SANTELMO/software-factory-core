@@ -11,7 +11,22 @@ import { releaseChangeSchema } from "./releases.ts";
 
 const releaseSchema = z.object({
   newest: z.string().nullable(),
-  card: z.object({ number: z.number(), url: z.string() }).nullable(),
+  card: z
+    .object({
+      number: z.number().nullable(),
+      url: z.string().nullable(),
+      step: z.enum([
+        "placing",
+        "parked",
+        "waiting",
+        "building",
+        "review",
+        "stuck",
+      ]),
+      pullRequest: z.string().nullable(),
+    })
+    .nullable(),
+  problem: z.string().nullable(),
 });
 
 export const updatesViewSchema = z.object({

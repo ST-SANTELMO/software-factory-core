@@ -33,12 +33,13 @@ import {
   type Job,
   type Lane,
   stuckCards,
-  waitsForOwner,
+  askingOf,
 } from "./decide.ts";
 import type { Jobs } from "./jobs.ts";
 import { markComment } from "./protocol.ts";
 import type { PullRequests } from "../../../code-host.ts";
 import { snapshotOf } from "./snapshot.ts";
+import { Unplaced } from "./unplaced.ts";
 import { clockOf } from "./usage-limit.ts";
 import { SeenPullRequests } from "./seen-pull-requests.ts";
 
@@ -82,6 +83,7 @@ export class BoardWork {
   private stuck: StuckView[] = [];
   // The cards in To do handed back with the owner's hint.
   private hinted = new Set<number>();
+  private unplaced = new Unplaced();
   private problem: string | null = null;
   private laneProblem: string | null = null;
   private read: string | null = null;
@@ -278,16 +280,14 @@ export class BoardWork {
     const { cards, pullRequests } = this.options;
     const board = await snapshotOf(listed, cards, pullRequests, this.waiting());
     this.notePullRequests(board);
-    this.asking = board.flatMap((card) => {
-      const waits = waitsForOwner(card);
-      return waits
-        ? [{ number: card.number, title: card.title, url: card.url, ...waits }]
-        : [];
-    });
+    this.asking = askingOf(board);
     this.stuck = stuckCards(board);
     this.hinted = new Set(board.filter(handedBack).map((card) => card.number));
     const busy = new Set(this.running.keys());
-    const decision = decide(board, busy, this.now());
+    const decision = this.unplaced.settle(
+      decide(board, busy, this.now()),
+      board,
+    );
     this.decided = new Set(decision.asks);
     await this.apply(decision);
     for (const next of this.paused() ? [] : decision.jobs) {

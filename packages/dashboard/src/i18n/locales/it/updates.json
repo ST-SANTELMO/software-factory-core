@@ -22,17 +22,17 @@
     "ready_other": "{{count}} modifiche pronte",
     "ready_many": "{{count}} modifiche pronte",
     "release": "È uscito Kobble {{version}}",
-    "preparing": "In preparazione in #{{number}}",
     "prepare": "Prepara l'aggiornamento per il team",
     "updated": "Aggiornato",
     "updatedText": "{{changes}}, tutto è ripartito"
   },
   "release": {
     "out": "È uscito Kobble {{version}}",
-    "beingPrepared": "Il costruttore prepara l'aggiornamento sulla bacheca. Quando la sua pull request è unita, ogni computer lo prende con il prossimo aggiornamento.",
     "canPrepare": "Il costruttore può preparare l'aggiornamento come scheda: la nuova versione, le sue migrazioni e i controlli, come pull request da unire per il team.",
     "openCard": "Apri #{{number}}",
-    "prepare": "Prepara l'aggiornamento"
+    "prepare": "Prepara l'aggiornamento",
+    "buildNow": "Costruiscila ora",
+    "openPullRequest": "Apri la pull request"
   },
   "lookAgain": "Guarda di nuovo",
   "updateNow": "Aggiorna ora",
@@ -54,5 +54,14 @@
     "own": "questa cartella ha {{count}} modifiche salvate sue che non sono su GitHub",
     "overwrite": "file che git non tiene verrebbero sovrascritti dalla nuova versione",
     "git": "git non è riuscito a portare avanti questa cartella"
+  },
+  "step": {
+    "placing": "Metto la scheda dell'aggiornamento sulla bacheca…",
+    "placingCard": "Sposto #{{number}} in Da fare…",
+    "parked": "#{{number}} aspetta nel Backlog; il costruttore parte quando è in Da fare",
+    "waiting": "#{{number}} è in Da fare; il costruttore la prende come prossima",
+    "building": "Il costruttore sta aggiornando in #{{number}}",
+    "review": "#{{number}} è pronta: unisci la sua pull request per prenderla",
+    "stuck": "Il costruttore è bloccato su #{{number}} e aspetta una risposta"
   }
 }

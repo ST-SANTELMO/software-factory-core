@@ -7,7 +7,12 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
-import type { Claude, KobbleSignal, PersonaTest } from "@software-factory/core";
+import {
+  type Claude,
+  type KobbleSignal,
+  type PersonaTest,
+  reproText,
+} from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 import { z } from "zod";
 
@@ -33,10 +38,13 @@ export const fixAskedSchema = z.object({
   correction: z.string().trim().min(1).nullable().catch(null).default(null),
 });
 
-// Where a test found it: what the persona did, expected and said there.
+// Where a test found it: how to reproduce it, when it was recorded (the
+// exact values, what the app answered); else what the persona did,
+// expected and said there.
 function momentOf(signal: KobbleSignal, test: PersonaTest | null): string {
   const step = signal.step;
   if (!step) return "";
+  if (signal.repro) return reproText(signal.repro);
   const moment = test?.steps[step.number - 1];
   return [
     `Where it happened (test ${step.test}, moment ${String(step.number)}):`,

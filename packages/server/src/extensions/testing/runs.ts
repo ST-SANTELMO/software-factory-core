@@ -6,7 +6,6 @@
 // others wait; one at a time for each persona.
 
 import { randomUUID } from "node:crypto";
-import { basename } from "node:path";
 
 import {
   type Claude,
@@ -31,15 +30,17 @@ import { BrowserConsole } from "./browser-console.ts";
 import { askedOf, newTest, type TestDraft } from "./new-test.ts";
 import {
   analystPrompt,
-  answerOf,
   dayPrompt,
-  diarySchema,
+  diaryOf,
   draftOf,
   draftPrompt,
   findingsOf,
   personaTestSkill,
   stepNow,
+  stepNumber,
 } from "./prompts.ts";
+import { BrowserRecorder } from "./recorder.ts";
+import { failedRequests, type Recording, reproOf } from "./repro.ts";
 
 export type TestOptions = {
   claude: Claude;
@@ -182,39 +183,28 @@ export class TestRuns {
 
   private async run(id: string): Promise<void> {
     let browser: Browser | null = null;
+    let recorder: BrowserRecorder | null = null;
     try {
       const test = this.update(id, { status: "running", started: this.now() });
       const persona = this.options.personas()?.get(test.persona);
       if (!persona) throw new TestProblem("Its persona is gone.");
       const app = await this.appFor(test);
       const shots = this.options.store().testShots(test.id);
-      const reported = new BrowserConsole(shots);
       browser = await this.options.browser({
         shots,
         locale: test.locale ?? null,
         timeZone: test.timeZone ?? null,
       });
-      const steps: TestStep[] = [];
-      const errors: { day: number; text: string }[] = [];
-      for (const [index, day] of test.days.entries()) {
-        const number = index + 1;
-        const lived = await this.live(test, persona, app, browser.url, {
-          shots,
-          number,
-          day,
-          before: steps,
-        });
-        steps.push(...lived.steps);
-        errors.push(
-          ...reported.errors().map((text) => ({ day: number, text })),
-        );
-        const stuck = lived.stuck ? number : null;
-        this.update(id, { steps: [...steps], errors: [...errors], stuck });
-        // Stuck as the person would be: the days after would only repeat it.
-        if (stuck) break;
-      }
+      // The persona reaches the browser through the recorder.
+      const recording = await new BrowserRecorder(browser.url, shots).start();
+      recorder = recording;
+      const steps = await this.liveDays(test, persona, app, recording);
       const lived = this.update(id, { doing: null });
-      const signals = await this.analyse(lived, persona, steps);
+      const signals = await this.analyse(lived, persona, {
+        steps,
+        recording: (moment) => recording.at(moment),
+        address: app,
+      });
       this.update(id, { status: "done", ended: this.now(), signals });
     } catch (error) {
       this.update(id, {
@@ -224,8 +214,39 @@ export class TestRuns {
         problem: error instanceof Error ? error.message : String(error),
       });
     } finally {
+      recorder?.close();
       browser?.close();
     }
+  }
+
+  // The days, one after another, until the last or the one they got stuck
+  // on; the diary of them all.
+  private async liveDays(
+    test: PersonaTest,
+    persona: KobblePersona,
+    app: string,
+    recorder: BrowserRecorder,
+  ): Promise<TestStep[]> {
+    const shots = this.options.store().testShots(test.id);
+    const reported = new BrowserConsole(shots);
+    const steps: TestStep[] = [];
+    const errors: { day: number; text: string }[] = [];
+    for (const [index, day] of test.days.entries()) {
+      const number = index + 1;
+      const lived = await this.live(test, persona, app, recorder, {
+        shots,
+        number,
+        day,
+        before: steps,
+      });
+      steps.push(...lived.steps);
+      errors.push(...reported.errors().map((text) => ({ day: number, text })));
+      const stuck = lived.stuck ? number : null;
+      this.update(test.id, { steps: [...steps], errors: [...errors], stuck });
+      // Stuck as the person would be: the days after would only repeat it.
+      if (stuck) break;
+    }
+    return steps;
   }
 
   // The app's address; the same app asked for twice at once is started once.
@@ -250,7 +271,7 @@ export class TestRuns {
     test: PersonaTest,
     persona: KobblePersona,
     app: string,
-    browser: string,
+    recorder: BrowserRecorder,
     today: {
       shots: string;
       number: number;
@@ -260,11 +281,15 @@ export class TestRuns {
   ): Promise<{ steps: TestStep[]; stuck: boolean }> {
     let doing: string | null = null;
     const { shots, number, day, before } = today;
+    // Each moment's actions are kept at it, numbered over all the days.
+    recorder.moment = before.length + 1;
     const said = await this.ask(
       dayPrompt({ test, persona, app, shots, number, day, before }),
       {
-        mcp: { name: "browser", url: browser, headers: {} },
+        mcp: { name: "browser", url: recorder.url, headers: {} },
         onText: (text) => {
+          const step = stepNumber(text);
+          if (step) recorder.moment = before.length + step;
           const now = stepNow(text);
           if (now && now !== doing) {
             doing = now;
@@ -273,32 +298,29 @@ export class TestRuns {
         },
       },
     );
-    const store = this.options.store();
-    const diary = answerOf(said, diarySchema, "diary");
-    const steps = diary.steps.map((step) => {
-      // The file's name, also when the diary gives its whole path.
-      const shot = step.shot ? basename(step.shot) : null;
-      return {
-        day: number,
-        time: step.time ?? null,
-        did: step.did,
-        expected: step.expected,
-        asExpected: step.asExpected,
-        ...(step.note ? { note: step.note } : {}),
-        shot: shot && store.testShotFile(test.id, shot) ? shot : null,
-      };
-    });
-    return { steps, stuck: diary.stuck === true };
+    return diaryOf(said, number, (shot) =>
+      Boolean(this.options.store().testShotFile(test.id, shot)),
+    );
   }
 
   // Part 2: the analyst turns the diary into signals, each at its moment.
+  // A bug comes with how to reproduce it (repro.ts).
   private async analyse(
     test: PersonaTest,
     persona: KobblePersona,
-    steps: TestStep[],
+    of: { steps: TestStep[]; recording: Recording; address: string },
   ): Promise<string[]> {
-    const said = await this.ask(analystPrompt(test, persona, steps));
-    const reported = findingsOf(said, { test, persona, steps, at: this.now() });
+    const { steps, recording } = of;
+    const said = await this.ask(
+      analystPrompt(test, persona, steps, failedRequests(steps, recording)),
+    );
+    const reported = findingsOf(said, {
+      test,
+      persona,
+      steps,
+      at: this.now(),
+      repro: (moment) => reproOf(test, of, moment),
+    });
     return (this.options.signals()?.report(reported) ?? []).map(
       (signal) => signal.id,
     );

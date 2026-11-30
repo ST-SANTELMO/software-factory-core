@@ -13,6 +13,7 @@ import { join } from "node:path";
 import type { Launcher } from "@software-factory/launcher";
 
 import { NPX } from "../programs.ts";
+import { REQUEST_WATCH } from "./request-watch.ts";
 
 // A reason a test cannot go on, said in plain words.
 export class TestProblem extends Error {}
@@ -129,7 +130,10 @@ export async function playwrightBrowser(
 // file (written in that folder) with the language and time zone.
 export function browserOptions(wish: BrowserWish): string[] {
   if (!wish.shots) return [];
-  const options = ["--output-dir", wish.shots];
+  // The failed requests reported to the console (request-watch.ts).
+  const watch = join(wish.shots, "watch-requests.js");
+  writeFileSync(watch, REQUEST_WATCH);
+  const options = ["--output-dir", wish.shots, "--init-script", watch];
   const context = {
     ...(wish.locale ? { locale: wish.locale } : {}),
     ...(wish.timeZone ? { timezoneId: wish.timeZone } : {}),

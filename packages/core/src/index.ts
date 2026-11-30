@@ -236,6 +236,13 @@ export {
   type TestStep,
   type Thing,
 } from "./kobble/schemas.ts";
+export {
+  REPRO_BODY_MOST,
+  type Repro,
+  type ReproAction,
+  type ReproRequest,
+  reproText,
+} from "./kobble/repro.ts";
 export { checkKobbleIn } from "./kobble/check.ts";
 export {
   type SituationName,

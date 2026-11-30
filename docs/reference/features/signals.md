@@ -41,8 +41,9 @@ posts to personas.
   and says what it would do: what happens, the likely cause, what it would
   change, how we will know. **Looks right** makes a card on the team's
   board, in To do, through the `tasks` slot, with that plan as the card's
-  agreed plan (so the builder does not plan again) and the signal's id in a
-  hidden mark; **Change** asks Bolt to change the plan; **Cancel** makes
+  agreed plan (so the builder does not plan again), a bug's **How to
+  reproduce** when a test recorded it ([testing](testing.md)), and the
+  signal's id in a hidden mark; **Change** asks Bolt to change the plan; **Cancel** makes
   nothing. A card is made once: a second Fix while the first is still being
   made is refused. The signal goes with the card, and the row then shows
   its column.

@@ -6,6 +6,7 @@
 import { z } from "zod";
 
 import { PERSONA_COLORS, PERSONA_HATS } from "./face.ts";
+import { reproSchema } from "./repro.ts";
 
 // An id that is also a file or folder name: letters, digits and dashes.
 const fileId = z
@@ -76,6 +77,8 @@ export const kobbleSignalSchema = z.strictObject({
   // Where it happened, for a signal from a test: the test, the moment's
   // number (from 1, over all its days) and what the persona did there.
   step: stepOfSchema.optional(),
+  // How the test came to it, for a bug from a test (repro.ts).
+  repro: reproSchema.optional(),
   // The exploration or factory item it went to.
   to: text.nullable(),
   already: alreadySchema.nullable(),
@@ -113,6 +116,8 @@ const heardSchema = z.strictObject({
   persona: fileId.nullable(),
   at: time,
   text,
+  // How to reproduce it, for a bug from a test (repro.ts).
+  repro: reproSchema.optional(),
 });
 
 export const explorationSchema = z.strictObject({

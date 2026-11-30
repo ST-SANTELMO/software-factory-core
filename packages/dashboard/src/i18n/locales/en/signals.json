@@ -61,5 +61,10 @@
     "cancel": "Cancel",
     "tryAgain": "Try again",
     "cardTitle": "The card: {{title}}"
+  },
+  "repro": {
+    "title": "How to reproduce ({{n}} moments recorded)",
+    "copy": "Copy as JSON",
+    "copied": "Copied"
   }
 }

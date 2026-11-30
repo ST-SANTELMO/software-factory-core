@@ -61,5 +61,10 @@
     "cancel": "Abbrechen",
     "tryAgain": "Nochmal versuchen",
     "cardTitle": "Die Karte: {{title}}"
+  },
+  "repro": {
+    "title": "So tritt es auf ({{n}} Momente aufgezeichnet)",
+    "copy": "Als JSON kopieren",
+    "copied": "Kopiert"
   }
 }

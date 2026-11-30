@@ -62,8 +62,10 @@ and what the console got meanwhile. A script run in every page before the
 app's own (`packages/server/src/kobble/request-watch.ts`, the browser's
 `--init-script`) reports each `fetch` and `XMLHttpRequest` that answered 400
 or more to the console, with the reply's first 2,000 characters. The
-recorder files each action under the moment Mimic is at (its last
-`Step N: …` line).
+recorder files each action under the moment Mimic is at: the picture it
+saves after each step (`d<day>-<step>.png`) moves it on to the next step,
+and a `Step N: …` line sets it too (Mimic does not always write one). The
+pictures themselves are not kept as actions.
 
 A bug from a test is kept with its reproduction (`repro` on the signal), as
 data so it can be used again: shown, copied, replayed in a real browser, or

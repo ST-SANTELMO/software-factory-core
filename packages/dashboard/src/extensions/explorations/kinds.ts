@@ -11,6 +11,7 @@ import {
   type LucideIcon,
   MessagesSquare,
   MonitorSmartphone,
+  Paperclip,
   Pencil,
   StickyNote,
   Workflow,
@@ -44,6 +45,10 @@ export const KINDS: Record<Thing["kind"], { Icon: LucideIcon; tint: string }> =
     },
     picture: {
       Icon: Image,
+      tint: "bg-[#fdeef3] text-[#a02a55]",
+    },
+    file: {
+      Icon: Paperclip,
       tint: "bg-[#fdeef3] text-[#a02a55]",
     },
     // What the team put on the board themselves (blue, as their things are).

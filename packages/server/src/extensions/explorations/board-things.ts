@@ -233,10 +233,8 @@ function line(
       return `${head}: ${thing.key} · ${thing.name}, on ${thing.branch}${versionWords(thing)}`;
     case "diagram":
       return `${head}: ${thing.title}`;
-    case "picture":
-    case "link":
-    case "sketch":
-    case "mark":
+    // The team's own: a picture, a file, a link, a sketch, a mark.
+    default:
       return ownLine(head, thing, exploration, all);
   }
 }

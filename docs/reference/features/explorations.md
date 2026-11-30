@@ -18,8 +18,8 @@ Each exploration has one board, a **whiteboard** to think on (React Flow, pan
 and zoom). On it: the problem, what was heard, choices with options A, B,
 C and Doodle's recommendation (with their trade-offs, the options side by
 side in a table: a row per point, such as cost or work, a cell per option), one living diagram (Mermaid), rare notes, the
-prototype, and what the team adds themselves (pictures, links, notes, sketch
-cards and pen marks, below). Arrows join things,
+prototype, and what the team adds themselves (pictures, files, links, notes,
+sketch cards and pen marks, below). Arrows join things,
 with short labels. Each thing is a **sketch** or **agreed**. The board is
 laid out left to right in columns along its arrows (ELK, layered): an arrow
 leaves a thing on its right and comes in on the left of the next, so arrows
@@ -44,7 +44,7 @@ answer, and **Stop** ends it.
 
 ### The team's own things
 
-A toolbar floats at the foot of the board: **pen · note · picture · link**.
+A toolbar floats at the foot of the board: **pen · note · file · link**.
 What the team adds is blue and carries a "Yours" tag, so it reads apart from
 Doodle's things. It is kept with the board (`board.json`, written by the
 person, `by: "person"`), so it survives a reload and Doodle reads it:
@@ -59,18 +59,26 @@ person, `by: "person"`), so it survives a reload and Doodle reads it:
   Delete takes a card or a mark off.
 - **Note.** A double-click on empty space (or the note tool) opens a one-line
   box. Doodle hears a note at once, as the person's own words.
-- **Picture and link.** The picture tool opens a picker. Ctrl/Cmd+V anywhere
-  on the board (not while typing in the chat or a note), or dropping a
-  picture file or a link dragged from a browser, places a picture card or a
-  link card at the pointer, or in the middle of the view when the pointer is
-  off the board. A link card shows the page's preview picture, its title in
+- **Picture, file and link.** The file tool opens a picker (any file,
+  several at once). Ctrl/Cmd+V anywhere on the board (not while typing in the
+  chat or a note), or dropping files or a link dragged from a browser, places
+  a card at the pointer, or in the middle of the view when the pointer is off
+  the board; several files land side by side. A png, jpg, gif or webp up to
+  3.7 MB (what Doodle can look at) becomes a **picture card**; any other file
+  (a PDF, a text, a spreadsheet, a slide deck, a recording, up to 25 MB)
+  becomes a **file card**: its kind's icon, its name, kind and size, Open,
+  and a player for sound and film. It is kept in the exploration's `files/`
+  folder; the browser shows it only when that is safe (PDF, plain text,
+  sound, film), anything else is downloaded under its own name. Doodle is
+  told the file's type, size and path, and reads it (a PDF or a text
+  directly, other kinds with a tool). A link card shows the page's preview picture, its title in
   bold and the site's icon and name; a click opens it in a new tab. Kobble's
   own server reads the page (title, site, preview picture, icon; no key, and
   only pages on the open web, never an address on the computer or its local
   network). The simple card (the site's icon, the address and the title) is
   shown at once and when a page shares no preview, is slow or fails.
 - **Taken in.** A thing fades to "Taken in" only once Doodle has answered
-  with it in front of it, never by itself. Marks, pictures and links come with
+  with it in front of it, never by itself. Marks, pictures, files and links come with
   the person's next message; only the person removes a thing. Doodle may move
   and regroup what the team added, never change or remove it.
 - **The view stays still.** Adding something does not re-fit or move the

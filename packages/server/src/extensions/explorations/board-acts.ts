@@ -100,7 +100,8 @@ function changed(board: Board, act: Change): Done {
   if (
     (next.kind === "diagram" ||
       next.kind === "choice" ||
-      next.kind === "picture") &&
+      next.kind === "picture" ||
+      next.kind === "file") &&
     act.title
   )
     next.title = act.title.trim();
@@ -162,7 +163,7 @@ function recommendedOf(
 
 // What a person adds themselves (a prototype is made for them, and stays the
 // kobold's to take off).
-const THEIRS = new Set(["note", "picture", "link", "sketch", "mark"]);
+const THEIRS = new Set(["note", "picture", "file", "link", "sketch", "mark"]);
 
 // What a person put on the board is theirs: the kobold may move it, never
 // change or remove it.

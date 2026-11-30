@@ -36,13 +36,17 @@ export function onLayer(thing: Thing): boolean {
   );
 }
 
-// What the person put on the board as a card themselves (a picture dropped
-// where they wanted it) lies over the layout: it is not laid out with the
+// What the person put on the board as a card themselves (a picture or a
+// file dropped where they wanted it) lies over the layout: it is not laid out with the
 // rest, so adding it moves nothing else and the view stays where it is.
 export const ownedByPerson = (n: ThingNode) =>
   n.data.thing.by === "person" &&
   n.data.thing.place !== null &&
-  n.data.thing.kind === "picture";
+  droppedCard(n.data.thing);
+
+// A card a person dropped onto the board: a picture or any other file.
+export const droppedCard = (thing: Thing) =>
+  thing.kind === "picture" || thing.kind === "file";
 
 export function widthOf(thing: Thing): number {
   switch (thing.kind) {
@@ -52,6 +56,8 @@ export function widthOf(thing: Thing): number {
       return 380;
     case "picture":
       return 300;
+    case "file":
+      return 280;
     case "choice":
       // With its trade-offs, a column per option beside the points' labels.
       return thing.points?.length

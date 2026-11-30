@@ -73,6 +73,7 @@
     "prototype": "Prototyp",
     "diagram": "Diagramm",
     "picture": "Bild",
+    "file": "Datei",
     "link": "Link",
     "sketch": "Zeichnung",
     "mark": "Markierung"
@@ -134,8 +135,10 @@
     "testing": "Wird getestet…",
     "problemHere": "Der Kobold schreibt das Problem hierher.",
     "running": "{{title}}, läuft",
-    "pictureUnreadable": "Das Bild konnte nicht gelesen werden.",
+    "fileUnreadable": "Die Datei konnte nicht gelesen werden.",
     "pasted": "Eingefügtes Bild",
+    "pastedFile": "Eingefügte Datei",
+    "openFile": "Öffnen",
     "recommended": "Empfohlen",
     "recommendsThis": "Der Kobold empfiehlt diese",
     "variant": "Variante",
@@ -163,8 +166,8 @@
       "noteHere": "Auf das Board klicken, um eine Notiz zu schreiben",
       "noteLabel": "Deine Notiz",
       "notePlaceholder": "Eine Zeile, dann Enter",
-      "picture": "Bild",
-      "pictureHint": "Bild: eines vom Computer auswählen (Einfügen und Ablegen gehen auch)",
+      "file": "Datei",
+      "fileHint": "Datei: ein Bild, PDF, Text, eine Tabelle, Aufnahme oder etwas anderes von deinem Computer (Einfügen und Hineinziehen gehen auch)",
       "link": "Link",
       "linkHint": "Link: eine Webadresse hinzufügen (Einfügen geht auch)",
       "linkLabel": "Webadresse",
@@ -178,7 +181,7 @@
       "takenInHint": "Doodle hat das aufgenommen. Es kann es verschieben, aber nie umschreiben oder löschen: nur du kannst das.",
       "remove": "Vom Board entfernen (nur du kannst das)"
     },
-    "onlyPicturesAndLinks": "Auf das Board können nur Bilder und Webadressen."
+    "onlyFilesAndLinks": "Auf das Board können nur Dateien und Webadressen."
   },
   "doing": {
     "start": "Sich bereit machen",

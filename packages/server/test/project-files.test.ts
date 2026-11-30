@@ -86,6 +86,10 @@ test("a new project gets the core's package.json, git hooks and a place for the 
     CORE_HOOKS,
     /software-factory verify --pushed\n {6}use_stdin: true/,
   );
+  assert.match(
+    CORE_HOOKS,
+    /post-merge:\n(?:.*\n)*? {6}glob: "\{package\.json,package-lock\.json\}"\n {6}run: npm install\n/,
+  );
   assert.match(CORE_HOOKS, /extends:\n {2}- factory\/hooks\.yml\n$/);
   assert.match(
     readFileSync(join(project, TEAM_HOOKS), "utf8"),

@@ -10,7 +10,7 @@ import { writeFileSync } from "node:fs";
 import { type AddressInfo, createServer } from "node:net";
 import { join } from "node:path";
 
-import type { Launcher } from "@software-factory/launcher";
+import { type Launcher, resolveCommand } from "@software-factory/launcher";
 
 import { NPX } from "../programs.ts";
 import { REQUEST_WATCH } from "./request-watch.ts";
@@ -90,19 +90,18 @@ export async function playwrightBrowser(
   wish: BrowserWish = {},
 ): Promise<Browser> {
   const port = await freePort();
-  const child = spawn(
+  // Through Node's own npx script, which Windows finds too.
+  const { file, args } = resolveCommand([
     NPX,
-    [
-      "--yes",
-      PLAYWRIGHT_MCP,
-      "--headless",
-      "--isolated",
-      "--port",
-      String(port),
-      ...browserOptions(wish),
-    ],
-    { stdio: "ignore" },
-  );
+    "--yes",
+    PLAYWRIGHT_MCP,
+    "--headless",
+    "--isolated",
+    "--port",
+    String(port),
+    ...browserOptions(wish),
+  ]);
+  const child = spawn(file, args, { stdio: "ignore" });
   const close = () => {
     child.kill();
   };

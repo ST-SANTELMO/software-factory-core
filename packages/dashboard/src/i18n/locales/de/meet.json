@@ -47,10 +47,7 @@
     "testerQueued": "Wartet, bis es {{persona}} sein darf · nichts zu tun, worauf es stößt, steht unten",
     "testerRunning": "Lebt Tag {{day}} von {{days}} als {{persona}} · nichts zu tun, worauf es stößt, steht unten",
     "testerDone_one": "Hat {{count}} Tag als {{persona}} gelebt · nichts zu tun, worauf es gestoßen ist, steht unten",
-    "testerDone_other": "Hat {{count}} Tage als {{persona}} gelebt · nichts zu tun, worauf es gestoßen ist, steht unten",
-    "sorter_one": "Sortiert {{count}} neues Signal · nichts zu tun, wähle unten eins aus",
-    "sorter_other": "Sortiert {{count}} neue Signale · nichts zu tun, wähle unten eins aus",
-    "sorterQuiet": "Wartet auf Neues · nichts zu tun, bis etwas hereinkommt"
+    "testerDone_other": "Hat {{count}} Tage als {{persona}} gelebt · nichts zu tun, worauf es gestoßen ist, steht unten"
   },
   "now": {
     "maker": "Version {{version}}: {{activity}}",

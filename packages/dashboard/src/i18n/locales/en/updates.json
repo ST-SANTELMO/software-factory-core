@@ -20,17 +20,17 @@
     "ready_one": "1 change ready",
     "ready_other": "{{count}} changes ready",
     "release": "Kobble {{version}} is out",
-    "preparing": "Being prepared in #{{number}}",
     "prepare": "Prepare the upgrade for the team",
     "updated": "Updated",
     "updatedText": "{{changes}}, everything started again"
   },
   "release": {
     "out": "Kobble {{version}} is out",
-    "beingPrepared": "The builder prepares the upgrade on the board. Once its pull request is merged, every computer takes it with its next update.",
     "canPrepare": "The builder can prepare the upgrade as a card: the new version, its migrations and the checks, as a pull request for the team to merge.",
     "openCard": "Open #{{number}}",
-    "prepare": "Prepare the upgrade"
+    "prepare": "Prepare the upgrade",
+    "buildNow": "Build it now",
+    "openPullRequest": "Open the pull request"
   },
   "lookAgain": "Look again",
   "updateNow": "Update now",
@@ -52,5 +52,14 @@
     "own": "this folder has {{count}} saved change(s) of its own that are not on GitHub",
     "overwrite": "files here that git does not keep would be overwritten by the new version",
     "git": "git could not move this folder forward"
+  },
+  "step": {
+    "placing": "Putting the upgrade card on the board…",
+    "placingCard": "Putting #{{number}} in To do…",
+    "parked": "#{{number}} waits in Backlog; the builder starts once it is in To do",
+    "waiting": "#{{number}} is in To do; the builder starts on it next",
+    "building": "The builder is upgrading in #{{number}}",
+    "review": "#{{number}} is built: merge its pull request to take it",
+    "stuck": "The builder is stuck on #{{number}} and needs an answer"
   }
 }

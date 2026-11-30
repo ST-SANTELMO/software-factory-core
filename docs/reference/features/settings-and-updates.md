@@ -37,8 +37,14 @@ the team: changes ready on GitHub, an update running, or a newer Kobble.
   starts again on it with the parts that ran; otherwise the running products
   start again.
 - **A newer Kobble** is looked for once a day. **Prepare the upgrade** puts
-  "Upgrade Kobble to <version>" on the board for the builder; its pull
-  request, once merged, reaches every computer the same way.
+  "Upgrade Kobble to <version>" in To do for the builder; its pull
+  request, once merged, reaches every computer the same way. The press
+  answers at once and closes the dialog (so does Update now); the card is
+  made in the background, never twice. The row then follows the card:
+  being put on the board, waiting in Backlog (**Build it now** moves it to
+  To do), in To do, building, its pull request to merge, or stuck. Only
+  open cards count; of several, the one furthest along
+  (`packages/server/src/updates/kobble-release.ts`).
 - **What's new in Kobble** shows what each version changed, in the
   person's language (else in English): the notes of Kobble's GitHub
   releases, read through the code host of the `code` slot after each look

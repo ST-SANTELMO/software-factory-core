@@ -137,15 +137,39 @@ function changesRow(updates: UpdatesState, m: Words): UpdateRow | null {
   };
 }
 
+type Release = UpdatesState["release"];
+type Step = NonNullable<Release["card"]>["step"];
+
+const STEP_TONE: Record<Step, UpdateRow["tone"]> = {
+  placing: "busy",
+  parked: "release",
+  waiting: "release",
+  building: "busy",
+  review: "release",
+  stuck: "blocked",
+};
+
 function releaseRow({ release }: UpdatesState, m: Words): UpdateRow | null {
   if (!release.newest) return null;
+  const { card } = release;
   return {
-    tone: "release",
+    tone: card ? STEP_TONE[card.step] : "release",
     title: m("updates.row.release", { version: release.newest }),
-    text: release.card
-      ? m("updates.row.preparing", { number: release.card.number })
-      : m("updates.row.prepare"),
+    text: card ? upgradeStep(card, m) : m("updates.row.prepare"),
   };
+}
+
+// Where the upgrade card is, in a line: the sidebar row and the dialog.
+export function upgradeStep(
+  card: NonNullable<Release["card"]>,
+  m: Words,
+): string {
+  const number = card.number ?? "";
+  if (card.step === "placing")
+    return card.number
+      ? m("updates.step.placingCard", { number })
+      : m("updates.step.placing");
+  return m(`updates.step.${card.step}`, { number });
 }
 
 function doneRow(

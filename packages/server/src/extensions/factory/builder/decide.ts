@@ -299,3 +299,13 @@ export function stuckCards(board: BoardCard[]): StuckView[] {
     })
     .sort((a, b) => a.since.localeCompare(b.since));
 }
+
+// The cards where the factory waits for the owner's answer.
+export function askingOf(board: BoardCard[]) {
+  return board.flatMap((card) => {
+    const waits = waitsForOwner(card);
+    return waits
+      ? [{ number: card.number, title: card.title, url: card.url, ...waits }]
+      : [];
+  });
+}

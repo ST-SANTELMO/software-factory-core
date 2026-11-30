@@ -221,7 +221,7 @@ const quiet = {
   lastLookAt: null,
   lastUpdate: null,
   step: null,
-  release: { newest: null, card: null },
+  release: { newest: null, card: null, problem: null },
 };
 
 test("the sidebar's update row shows only when something needs the owner", () => {
@@ -251,19 +251,38 @@ test("the sidebar's update row shows only when something needs the owner", () =>
     })?.tone,
     "blocked",
   );
-  const release = { ...quiet, release: { newest: "0.12.0", card: null } };
+  const release = {
+    ...quiet,
+    release: { newest: "0.12.0", card: null, problem: null },
+  };
   assert.deepEqual(updateRow(release), {
     tone: "release",
     title: "Kobble 0.12.0 is out",
     text: "Prepare the upgrade for the team",
   });
-  assert.equal(
+  const upgrade = (
+    step: "placing" | "parked" | "waiting" | "building" | "review" | "stuck",
+    number: number | null = 61,
+  ) =>
     updateRow({
       ...release,
-      release: { newest: "0.12.0", card: { number: 61, url: "" } },
-    })?.text,
-    "Being prepared in #61",
-  );
+      release: {
+        newest: "0.12.0",
+        card: { number, url: "", step, pullRequest: null },
+        problem: null,
+      },
+    });
+  assert.deepEqual(upgrade("placing", null), {
+    tone: "busy",
+    title: "Kobble 0.12.0 is out",
+    text: "Putting the upgrade card on the board…",
+  });
+  assert.equal(upgrade("placing")?.text, "Putting #61 in To do…");
+  assert.match(upgrade("parked")?.text ?? "", /#61 waits in Backlog/);
+  assert.match(upgrade("waiting")?.text ?? "", /#61 is in To do/);
+  assert.equal(upgrade("building")?.tone, "busy");
+  assert.match(upgrade("review")?.text ?? "", /merge its pull request/);
+  assert.equal(upgrade("stuck")?.tone, "blocked");
   const now = Date.parse("2026-11-19T10:05:00Z");
   const updated = {
     ...quiet,

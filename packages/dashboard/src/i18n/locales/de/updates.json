@@ -20,17 +20,17 @@
     "ready_one": "1 Änderung bereit",
     "ready_other": "{{count}} Änderungen bereit",
     "release": "Kobble {{version}} ist da",
-    "preparing": "Wird in #{{number}} vorbereitet",
     "prepare": "Das Update fürs Team vorbereiten",
     "updated": "Aktualisiert",
     "updatedText": "{{changes}}, alles ist neu gestartet"
   },
   "release": {
     "out": "Kobble {{version}} ist da",
-    "beingPrepared": "Der Baumeister bereitet das Update auf dem Board vor. Sobald sein Pull Request zusammengeführt ist, übernimmt jeder Computer es mit dem nächsten Update.",
     "canPrepare": "Der Baumeister kann das Update als Karte vorbereiten: die neue Version, ihre Migrationen und die Prüfungen, als Pull Request, den das Team zusammenführt.",
     "openCard": "#{{number}} öffnen",
-    "prepare": "Update vorbereiten"
+    "prepare": "Update vorbereiten",
+    "buildNow": "Jetzt bauen",
+    "openPullRequest": "Pull Request öffnen"
   },
   "lookAgain": "Nochmal schauen",
   "updateNow": "Jetzt aktualisieren",
@@ -52,5 +52,14 @@
     "own": "dieser Ordner {{count}} eigene gespeicherte Änderung(en) hat, die nicht auf GitHub sind",
     "overwrite": "Dateien, die git nicht verwaltet, von der neuen Version überschrieben würden",
     "git": "git diesen Ordner nicht weiterbringen konnte"
+  },
+  "step": {
+    "placing": "Die Karte für das Update kommt aufs Board…",
+    "placingCard": "#{{number}} kommt nach Zu erledigen…",
+    "parked": "#{{number}} wartet im Backlog; der Baumeister beginnt, sobald sie in Zu erledigen ist",
+    "waiting": "#{{number}} ist in Zu erledigen; der Baumeister nimmt sie als Nächstes",
+    "building": "Der Baumeister macht das Update in #{{number}}",
+    "review": "#{{number}} ist gebaut: den Pull Request zusammenführen, um es zu übernehmen",
+    "stuck": "Der Baumeister kommt bei #{{number}} nicht weiter und braucht eine Antwort"
   }
 }

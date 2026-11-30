@@ -20,9 +20,9 @@ import type { Route } from "../http.ts";
 import { on } from "../asked.ts";
 import {
   KobbleReleases,
+  type ReleaseCard,
   type ReleaseView,
   upgradeBody,
-  upgradeTitle,
 } from "./kobble-release.ts";
 import { KobbleNotes, type KobbleNotesOptions } from "./kobble-notes.ts";
 import {
@@ -48,14 +48,18 @@ export type UpdatesOptions = {
   restartFactory?: () => Promise<void>;
   releases: KobbleNotesOptions & {
     tags: () => Promise<string[] | null>;
-    cards: () => {
-      number: number;
-      title: string;
-      url: string;
-      closed: boolean;
-    }[];
-    // Puts a card in To do on the connected board.
-    create: (title: string, body: string) => Promise<unknown>;
+    cards: () => ReleaseCard[];
+    // Puts a card in To do on the connected board, told its number as soon
+    // as the issue is made.
+    create: (
+      title: string,
+      body: string,
+      made: (issue: { number: number; url: string }) => void,
+    ) => Promise<unknown>;
+    // Moves a card to To do.
+    build?: (number: number) => Promise<unknown>;
+    // Reads the board again.
+    refresh?: () => void;
   };
   onChange: () => void;
   git?: Git;
@@ -129,16 +133,13 @@ export function servedUpdates(options: UpdatesOptions) {
     "POST /api/updates/by-itself": (body) => {
       updates.chooseByItself(on(body));
     },
-    // The upgrade to the newest Kobble, as a card for the builder; the one
-    // already on the board when there is one.
-    "POST /api/updates/prepare-release": async () => {
-      const { newest, card } = releases.view();
-      if (!newest || card) return view();
-      await options.releases.create(
-        upgradeTitle(newest),
+    // The upgrade to the newest Kobble, as a card in To do for the builder:
+    // made, or the one waiting in Backlog moved. It answers at once; the
+    // view follows the card (kobble-release.ts).
+    "POST /api/updates/prepare-release": () => {
+      releases.prepare((newest) =>
         upgradeBody(options.releases.current, newest),
       );
-      options.onChange();
       return view();
     },
   };

@@ -9,14 +9,15 @@ import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 
 import { run } from "@software-factory/core";
+import { resolveCommand } from "@software-factory/launcher";
 
+import { NPX } from "../programs.ts";
 import type { UsageLog } from "./usage-log.ts";
 
 const SIZES = [
   { name: "computer", size: "1440,900" },
   { name: "phone", size: "390,844" },
 ];
-const NPX = process.platform === "win32" ? "npx.cmd" : "npx";
 
 export type Photograph = (
   url: string,
@@ -30,8 +31,11 @@ export type Photograph = (
 const PLAYWRIGHT = "playwright@1.57.0";
 
 export const playwrightPhotograph: Photograph = async (url, file, size) => {
-  const take = (browser: string[]) =>
-    run(NPX, [
+  // Through Node's own npx script: on Windows npx is npx.cmd, which Node
+  // starts only through a shell.
+  const take = (browser: string[]) => {
+    const command = resolveCommand([
+      NPX,
       "--yes",
       PLAYWRIGHT,
       "screenshot",
@@ -41,6 +45,8 @@ export const playwrightPhotograph: Photograph = async (url, file, size) => {
       url,
       file,
     ]);
+    return run(command.file, command.args);
+  };
   try {
     await take(["--channel=chrome"]);
   } catch {

@@ -220,11 +220,11 @@ export {
   type LiveEvent,
   type LiveExport,
 } from "./kobble/live.ts";
+export * from "./kobble/plan.ts";
 export {
   type Already,
   type Board,
   type BoardLink,
-  type Estimate,
   type Exploration,
   type Heard,
   type KobblePersona,

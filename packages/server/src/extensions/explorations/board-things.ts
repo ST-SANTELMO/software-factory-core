@@ -11,6 +11,7 @@ import type {
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
+import { extrasLines } from "./choice-modes.ts";
 import { ownLine } from "./own-lines.ts";
 
 export type Option = { key: string; name: string; difference: string };
@@ -212,7 +213,12 @@ function choiceLine(head: string, thing: Extract<Thing, { kind: "choice" }>) {
     );
     return `    ${point.label}: ${cells.join("; ")}`;
   });
-  return [`${head}: ${thing.title}${chosen}`, ...options, ...points].join("\n");
+  return [
+    `${head}: ${thing.title}${chosen}`,
+    ...options,
+    ...points,
+    ...extrasLines(thing),
+  ].join("\n");
 }
 
 function line(

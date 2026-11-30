@@ -181,7 +181,19 @@
       "takenInHint": "Doodle has taken this in. It can move it, but never rewrites or deletes it: only you can.",
       "remove": "Take it off the board (only you can)"
     },
-    "onlyFilesAndLinks": "Only files and web addresses can go on the board."
+    "onlyFilesAndLinks": "Only files and web addresses can go on the board.",
+    "tellDoodle": "Tell Doodle",
+    "scope": {
+      "now": "Now",
+      "later": "Later",
+      "not": "Not"
+    },
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "pickAmount": "Pick a value",
+    "amount": "{{value}} {{unit}}",
+    "decides": "Decides: {{area}}",
+    "checked": "read {{day}}"
   },
   "doing": {
     "start": "Getting ready",
@@ -196,7 +208,7 @@
     "find-screens": "Finding the screens",
     "search": "Looking for where this happens",
     "look-around": "Looking around the product",
-    "look-up": "Looking something up",
+    "look-up": "Searching online",
     "helper": "Asking a helper",
     "unknown": "Looking around the product",
     "draw": "Drawing on the board",
@@ -248,5 +260,35 @@
     "prototype_made": "Tinker finished the prototype",
     "prototype_failed": "Tinker could not make the prototype"
   },
-  "splitIt": "Split into {{count}} cards"
+  "splitIt": "Split into {{count}} cards",
+  "card": {
+    "title": "Plan card",
+    "fold": "Fold the plan card away",
+    "areas": {
+      "product": "Product",
+      "uiux": "UI/UX",
+      "tech": "Tech",
+      "testing": "Testing"
+    },
+    "state": {
+      "agreed": "Agreed",
+      "proposed": "Proposed so far",
+      "missing": "Not talked about yet"
+    },
+    "stateSr": ", {{state}}",
+    "testingNote": "Doodle writes this",
+    "testingEmpty": "Doodle adds how the builder checks it.",
+    "missing": "Nothing yet: Doodle asks about it.",
+    "proposed": "Proposed:",
+    "agreedLine": "Agreed",
+    "tick": "Tick to agree to it",
+    "question": "Question this line",
+    "questioned": "You questioned it: Doodle takes it up next.",
+    "agree_one": "Agree to {{count}} line",
+    "agree_other": "Agree to {{count}} lines",
+    "noEstimate": "No estimate yet: Doodle gives one as the card takes shape.",
+    "estimate": "About {{span}} of building.",
+    "parts_one": "Over your limit: {{count}} part.",
+    "parts_other": "Over your limit: split into {{count}} parts."
+  }
 }

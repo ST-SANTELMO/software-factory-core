@@ -3,7 +3,9 @@
 // that helps; the one the kobold recommends and those with a prototype say
 // so. With its trade-offs (points), the options stand side by side as the
 // columns of a table, a row per point and a cell per option, with lines
-// between the rows and the columns; the chosen one softly green.
+// between the rows and the columns; the chosen one softly green. A choice
+// answered in its own way (several, scope, order, amount) shows its own
+// answer (choice-answers.tsx).
 
 import type { NodeProps } from "@xyflow/react";
 import { Check, Sparkles } from "lucide-react";
@@ -11,6 +13,7 @@ import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
+import { ChoiceAnswer, ChoiceFoot } from "./choice-answers";
 import { Frame, useBoardDo } from "./frame";
 import type { ThingNode } from "./nodes";
 
@@ -51,15 +54,19 @@ export function ChoiceNode({ data }: NodeProps<ThingNode>) {
     });
   };
   const shown = { thing, made, choose };
+  const own = thing.mode !== undefined && thing.mode !== "one";
   return (
     <Frame data={data} title={thing.title}>
-      {thing.points?.length ? (
-        <ChoiceTable {...shown} />
-      ) : (
-        thing.options.map((option) => (
-          <OptionRow key={option.key} option={option} {...shown} />
-        ))
-      )}
+      {own && <ChoiceAnswer thing={thing} act={act} />}
+      {!own &&
+        (thing.points?.length ? (
+          <ChoiceTable {...shown} />
+        ) : (
+          thing.options.map((option) => (
+            <OptionRow key={option.key} option={option} {...shown} />
+          ))
+        ))}
+      <ChoiceFoot thing={thing} />
     </Frame>
   );
 }

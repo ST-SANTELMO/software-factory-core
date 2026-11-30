@@ -20,9 +20,10 @@ import type { Option, Point } from "./board-things.ts";
 import { addWorldTools } from "./world-tools.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { addDeeperTool, type Way } from "./deeper.ts";
+import { addCardTools, type CardTools } from "./card-tools.ts";
 import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
-import { option, points } from "./choice-input.ts";
+import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type MakeAsked, START } from "./makers.ts";
 
 export type BoardTools = {
@@ -44,7 +45,7 @@ export type BoardTools = {
   deeper: (prototype: string, keep: string, ways: Way[]) => string[];
   // The made-up world its prototypes share, and the exploration's id.
   world: { worlds: ExplorationWorlds; id: string };
-};
+} & CardTools;
 
 // The arrow a new thing comes with: from the thing it follows on the board.
 const FROM = {
@@ -89,7 +90,7 @@ const TOOLS: {
   {
     name: "add_choice",
     description:
-      "A real choice: the question that has to be decided and its options (A, B, C), each a few words with a one-line difference, and the one you recommend (its letter), which the board marks. When the options trade things off, add the points they differ on (at most six): the card shows them side by side as a table, a row per point and a cell per option.",
+      "A real choice: the question that has to be decided and its options (A, B, C), each a few words with a one-line difference, and the one you recommend (its letter), which the board marks. When the options trade things off, add the points they differ on (at most six): the card shows them side by side as a table, a row per point and a cell per option. Say the part of the plan it decides (area), how the team answers it (mode: one option by default; several to tick, scope to sort each into now/later/not, order to rank, amount for a number on a scale) and the pages its facts came from (sources). A yes or no is a choice of two options.",
     input: {
       title: z.string().min(1),
       options: z.array(option),
@@ -100,9 +101,11 @@ const TOOLS: {
         .string()
         .optional()
         .describe("The option you recommend (A, B …)."),
+      ...extras,
       ...FROM,
     },
     act: (a) => ({
+      ...extrasOf(a),
       act: "choice",
       title: String(a.title),
       options: a.options as Partial<Option>[],
@@ -116,7 +119,7 @@ const TOOLS: {
   {
     name: "change_thing",
     description:
-      "Change a thing by its id: a note's text, a title, a diagram, a choice's options (change by letter, add without one, removeOptions by letter), its points (the whole table again; [] takes it off) or the option you recommend.",
+      "Change a thing by its id: a note's text, a title, a diagram, a choice's options (change by letter, add without one, removeOptions by letter), its points (the whole table again; [] takes it off), the option you recommend, its area, how it is answered (mode; changing it clears the answers), its scale (amount) or its sources (the whole list again).",
     input: {
       id: z.string(),
       text: z.string().optional(),
@@ -126,6 +129,7 @@ const TOOLS: {
       removeOptions: z.array(z.string()).optional(),
       points: points.optional(),
       recommended: z.string().optional(),
+      ...extras,
     },
     act: (a) => ({ act: "change", ...(a as { id: string }) }),
   },
@@ -226,6 +230,7 @@ function serverFor(on: BoardTools): McpServer {
   addPrototypeTools(server, on);
   addDeeperTool(server, on.deeper);
   addHandOffTool(server, on.handOff);
+  addCardTools(server, on);
   addWorldTools(server, on.world.worlds, on.world.id);
   return server;
 }

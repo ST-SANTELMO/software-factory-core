@@ -6,6 +6,13 @@
 import { z } from "zod";
 
 import { PERSONA_COLORS, PERSONA_HATS } from "./face.ts";
+import {
+  choicePlanFields,
+  estimateSchema,
+  handOffPartSchema,
+  optionKey,
+} from "./plan.ts";
+
 import { reproSchema } from "./repro.ts";
 
 // An id that is also a file or folder name: letters, digits and dashes.
@@ -97,23 +104,6 @@ export const EXPLORATION_STATUSES = [
   "dropped",
 ] as const;
 
-// How long the builder will likely need for a card, in minutes (from the
-// shortest to the longest it may take), and the past cards it was compared
-// with.
-export const estimateSchema = z.strictObject({
-  low: z.number().int().positive(),
-  high: z.number().int().positive(),
-  like: z.array(z.number().int().positive()),
-});
-
-// A part of a hand-off too big for one card: its title, what it builds,
-// and how long the builder will likely need for it.
-export const handOffPartSchema = z.strictObject({
-  title: text,
-  spec: z.string().min(1),
-  estimate: estimateSchema,
-});
-
 // What an exploration heard: its own copy of each signal's words, so the
 // exploration reads the same on a teammate's computer, where the signal
 // files are not (they stay on the computer that read the live app).
@@ -171,9 +161,6 @@ export const PROTOTYPE_BRANCH = /^proto\/X-\d+-[a-z]+\d*$/;
 // other). Each is a sketch until agreed; a place a person dragged it to is
 // kept, the others are laid out on the page. What a person put there, the
 // kobold may move, never change or remove.
-const optionKey = z
-  .string()
-  .regex(/^[A-Z]$/, "an option is one capital letter");
 // A prototype is named after its option; a second choice's option of the
 // same letter gets a number (A2).
 const prototypeKey = z
@@ -226,6 +213,7 @@ export const thingSchema = z.discriminatedUnion("kind", [
     chosen: optionKey.nullable(),
     // The option the kobold recommends, when it does.
     recommended: optionKey.optional(),
+    ...choicePlanFields,
   }),
   z.strictObject({
     ...common,
@@ -445,7 +433,6 @@ export const syncStateSchema = z.strictObject({
 
 export type KobbleSignal = z.infer<typeof kobbleSignalSchema>;
 export type Exploration = z.infer<typeof explorationSchema>;
-export type Estimate = z.infer<typeof estimateSchema>;
 export type Heard = z.infer<typeof heardSchema>;
 export type KobblePersona = z.infer<typeof kobblePersonaSchema>;
 export type SyncState = z.infer<typeof syncStateSchema>;

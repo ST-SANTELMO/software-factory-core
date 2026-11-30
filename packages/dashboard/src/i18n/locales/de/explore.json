@@ -181,7 +181,19 @@
       "takenInHint": "Doodle hat das aufgenommen. Es kann es verschieben, aber nie umschreiben oder löschen: nur du kannst das.",
       "remove": "Vom Board entfernen (nur du kannst das)"
     },
-    "onlyFilesAndLinks": "Auf das Board können nur Dateien und Webadressen."
+    "onlyFilesAndLinks": "Auf das Board können nur Dateien und Webadressen.",
+    "tellDoodle": "Doodle sagen",
+    "scope": {
+      "now": "Jetzt",
+      "later": "Später",
+      "not": "Nicht"
+    },
+    "moveUp": "{{name}} nach oben",
+    "moveDown": "{{name}} nach unten",
+    "pickAmount": "Wert wählen",
+    "amount": "{{value}} {{unit}}",
+    "decides": "Entscheidet: {{area}}",
+    "checked": "gelesen am {{day}}"
   },
   "doing": {
     "start": "Sich bereit machen",
@@ -196,7 +208,7 @@
     "find-screens": "Die Bildschirme suchen",
     "search": "Suchen, wo das passiert",
     "look-around": "Sich im Produkt umsehen",
-    "look-up": "Etwas nachschlagen",
+    "look-up": "Online nachsehen",
     "helper": "Einen Helfer fragen",
     "unknown": "Sich im Produkt umsehen",
     "draw": "Auf dem Board zeichnen",
@@ -248,5 +260,35 @@
     "prototype_made": "Tinker hat den Prototyp fertig",
     "prototype_failed": "Tinker konnte den Prototyp nicht bauen"
   },
-  "splitIt": "In {{count}} Karten teilen"
+  "splitIt": "In {{count}} Karten teilen",
+  "card": {
+    "title": "Plankarte",
+    "fold": "Plankarte einklappen",
+    "areas": {
+      "product": "Produkt",
+      "uiux": "UI/UX",
+      "tech": "Technik",
+      "testing": "Testen"
+    },
+    "state": {
+      "agreed": "Vereinbart",
+      "proposed": "Bisher vorgeschlagen",
+      "missing": "Noch nicht besprochen"
+    },
+    "stateSr": ", {{state}}",
+    "testingNote": "Schreibt Doodle",
+    "testingEmpty": "Doodle ergänzt, wie der Builder es prüft.",
+    "missing": "Noch nichts: Doodle fragt danach.",
+    "proposed": "Vorschlag:",
+    "agreedLine": "Vereinbart",
+    "tick": "Ankreuzen, um zuzustimmen",
+    "question": "Diese Zeile hinterfragen",
+    "questioned": "Du hast sie hinterfragt: Doodle greift sie als Nächstes auf.",
+    "agree_one": "{{count}} Zeile zustimmen",
+    "agree_other": "{{count}} Zeilen zustimmen",
+    "noEstimate": "Noch keine Schätzung: Doodle gibt eine, sobald die Karte Form annimmt.",
+    "estimate": "Etwa {{span}} Bauzeit.",
+    "parts_one": "Über deinem Limit: {{count}} Teil.",
+    "parts_other": "Über deinem Limit: in {{count}} Teile aufgeteilt."
+  }
 }

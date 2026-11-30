@@ -182,7 +182,19 @@
       "takenInHint": "Doodle l'ha preso in carico. Può spostarlo, ma non lo riscrive né lo cancella mai: solo tu puoi.",
       "remove": "Toglilo dalla lavagna (solo tu puoi)"
     },
-    "onlyFilesAndLinks": "Sulla lavagna possono andare solo file e indirizzi web."
+    "onlyFilesAndLinks": "Sulla lavagna possono andare solo file e indirizzi web.",
+    "tellDoodle": "Dillo a Doodle",
+    "scope": {
+      "now": "Ora",
+      "later": "Dopo",
+      "not": "No"
+    },
+    "moveUp": "Sposta {{name}} su",
+    "moveDown": "Sposta {{name}} giù",
+    "pickAmount": "Scegli un valore",
+    "amount": "{{value}} {{unit}}",
+    "decides": "Decide: {{area}}",
+    "checked": "letto il {{day}}"
   },
   "doing": {
     "start": "Prepararsi",
@@ -197,7 +209,7 @@
     "find-screens": "Cercare le schermate",
     "search": "Cercare dove succede questo",
     "look-around": "Guardarsi intorno nel prodotto",
-    "look-up": "Cercare un'informazione",
+    "look-up": "Cercare online",
     "helper": "Chiedere aiuto a un assistente",
     "unknown": "Guardarsi intorno nel prodotto",
     "draw": "Disegnare sulla lavagna",
@@ -249,5 +261,37 @@
     "prototype_made": "Tinker ha finito il prototipo",
     "prototype_failed": "Tinker non è riuscito a fare il prototipo"
   },
-  "splitIt": "Dividi in {{count}} schede"
+  "splitIt": "Dividi in {{count}} schede",
+  "card": {
+    "title": "Scheda del piano",
+    "fold": "Chiudi la scheda del piano",
+    "areas": {
+      "product": "Prodotto",
+      "uiux": "UI/UX",
+      "tech": "Tecnica",
+      "testing": "Test"
+    },
+    "state": {
+      "agreed": "Concordato",
+      "proposed": "Per ora proposto",
+      "missing": "Non ancora discusso"
+    },
+    "stateSr": ", {{state}}",
+    "testingNote": "Lo scrive Doodle",
+    "testingEmpty": "Doodle aggiunge come il builder lo verifica.",
+    "missing": "Ancora niente: Doodle lo chiederà.",
+    "proposed": "Proposto:",
+    "agreedLine": "Concordato",
+    "tick": "Spunta per approvarlo",
+    "question": "Metti in dubbio questa riga",
+    "questioned": "L’hai messa in dubbio: Doodle la riprende subito.",
+    "agree_one": "Approva {{count}} riga",
+    "agree_other": "Approva {{count}} righe",
+    "noEstimate": "Ancora nessuna stima: Doodle la dà quando la scheda prende forma.",
+    "estimate": "Circa {{span}} di costruzione.",
+    "parts_one": "Oltre il tuo limite: {{count}} parte.",
+    "parts_other": "Oltre il tuo limite: divisa in {{count}} parti.",
+    "agree_many": "Approva {{count}} righe",
+    "parts_many": "Oltre il tuo limite: divisa in {{count}} parti."
+  }
 }

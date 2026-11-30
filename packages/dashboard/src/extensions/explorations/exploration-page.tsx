@@ -1,6 +1,7 @@
 // One exploration: a bar at the top (back, its title, Drop, Hand off the
-// agreed prototype), the canvas the kobold and the team work on (left), and
-// the conversation with the kobold (right). Opening one that waits starts
+// agreed prototype), the canvas the kobold and the team work on (left) with
+// the plan card at its corner, and the conversation with the kobold
+// (right). Opening one that waits starts
 // it, and its prototype runs on the board by itself. Handed off or dropped,
 // it closes; kept for later (longer to build than the team's limit), it
 // shows the estimate with Keep exploring and Build now.
@@ -18,6 +19,7 @@ import { useRead } from "@/api/query";
 import { explorationPageSchema } from "@/api/schemas/explorations";
 
 import { Board } from "./board/canvas";
+import { CardPanel } from "./card-panel";
 import { BoardProblem } from "./board/board-problem";
 import { useLivePrototype } from "./board/live-prototype";
 import { handOffMissing } from "./hand-off-needs";
@@ -74,6 +76,7 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
                 );
               }}
             />
+            <CardPanel page={data} />
           </div>
         </BoardProblem>
         <TalkPanel

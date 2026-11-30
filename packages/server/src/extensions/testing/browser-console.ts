@@ -6,6 +6,8 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { isRequestLine } from "../../kobble/request-watch.ts";
+
 // "[   19478ms] [ERROR] Failed to load resource: … @ http://…": the text
 // after [ERROR], without the time.
 const ERROR_MARK = "[ERROR]";
@@ -32,7 +34,8 @@ export class BrowserConsole {
       for (const line of readFileSync(join(this.folder, name), "utf8").split(
         "\n",
       )) {
-        const at = line.indexOf(ERROR_MARK);
+        // A failed request has its own place (the moment's reproduction).
+        const at = isRequestLine(line) ? -1 : line.indexOf(ERROR_MARK);
         const text = at === -1 ? "" : line.slice(at + ERROR_MARK.length).trim();
         if (!text || this.said.has(text) || this.said.size >= MOST) continue;
         this.said.add(text);

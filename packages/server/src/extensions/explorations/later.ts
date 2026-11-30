@@ -4,10 +4,11 @@
 // Build now (it is handed off again, from that spec) or Keep exploring
 // (it is explored again, and the spec written anew at the next hand-off).
 
-import type {
-  Estimate,
-  Exploration,
-  KobbleStore,
+import {
+  type Estimate,
+  type Exploration,
+  type KobbleStore,
+  reproText,
 } from "@software-factory/core";
 
 import type { PastBuild } from "../../plugs/work.ts";
@@ -76,15 +77,19 @@ export function keepForLater(
   return { later: true, estimate };
 }
 
-// The card's text: the spec, its estimate in words, and the hidden mark.
+// The card's text: the spec, its estimate in words, how to reproduce each
+// bug it heard from a test, and the hidden mark.
 export function cardText(
   written: Written,
-  exploration: string,
+  exploration: Exploration,
   prototype: string | undefined,
 ): string {
   const told = written.estimate ? `\n\n${estimateLine(written.estimate)}` : "";
-  const mark = `<!-- factory:kobble exploration=${exploration} prototype=${prototype ?? "none"} -->`;
-  return `${written.spec}${told}\n\n${mark}`;
+  const repros = exploration.heard.flatMap((one) =>
+    one.repro ? [`\n\n${reproText(one.repro)}`] : [],
+  );
+  const mark = `<!-- factory:kobble exploration=${exploration.id} prototype=${prototype ?? "none"} -->`;
+  return `${written.spec}${told}${repros.join("")}\n\n${mark}`;
 }
 
 // What Doodle hears after handing off on the team's yes.

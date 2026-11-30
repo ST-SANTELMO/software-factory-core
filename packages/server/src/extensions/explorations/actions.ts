@@ -175,7 +175,7 @@ export async function handOff(
   );
   if (later) return later;
   more.onCard?.();
-  const text = cardText(written, exploration.id, agreed?.key);
+  const text = cardText(written, exploration, agreed?.key);
   // Handed off agreed: straight to To do, the go-ahead to build it. An
   // exploration of a Backlog issue fills in that issue instead.
   const card = await handedOffCard(store, connected, exploration, text);

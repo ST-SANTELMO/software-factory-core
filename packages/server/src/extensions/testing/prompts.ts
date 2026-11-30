@@ -3,11 +3,12 @@
 // and the analyst's signals (Part 2). The method is the persona-test skill.
 
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 
 import type {
   KobblePersona,
   PersonaTest,
+  Repro,
   TestDay,
   TestStep,
 } from "@software-factory/core";
@@ -33,7 +34,7 @@ const draftSchema = z.object({
   days: z.array(daySchema).min(1),
 });
 
-export const diarySchema = z.object({
+const diarySchema = z.object({
   // The persona could not go on, as the person would (no way in, nothing
   // works): the days after this one are not lived.
   stuck: z.boolean().optional(),
@@ -59,6 +60,29 @@ const findingsSchema = z.object({
     }),
   ),
 });
+
+// A day's diary as the test's steps: each picture by its file's name (also
+// when the diary gives its whole path), only when the browser saved it.
+export function diaryOf(
+  said: string,
+  day: number,
+  saved: (shot: string) => boolean,
+): { steps: TestStep[]; stuck: boolean } {
+  const diary = answerOf(said, diarySchema, "diary");
+  const steps = diary.steps.map((step) => {
+    const shot = step.shot ? basename(step.shot) : null;
+    return {
+      day,
+      time: step.time ?? null,
+      did: step.did,
+      expected: step.expected,
+      asExpected: step.asExpected,
+      ...(step.note ? { note: step.note } : {}),
+      shot: shot && saved(shot) ? shot : null,
+    };
+  });
+  return { steps, stuck: diary.stuck === true };
+}
 
 // The line the persona agent writes before each moment: "Step 3: …".
 const STEP_LINE = /^Step (\d+):(.*)$/gm;
@@ -112,11 +136,13 @@ export function dayPrompt(today: {
   ].join("\n\n");
 }
 
-// Part 2: the diary of all the days, its moments numbered from 1.
+// Part 2: the diary of all the days, its moments numbered from 1, and the
+// requests that failed meanwhile ("Moment 5: POST … → 400: …").
 export function analystPrompt(
   test: PersonaTest,
   persona: KobblePersona,
   steps: TestStep[],
+  failed: string[] = [],
 ): string {
   const errors = (test.errors ?? []).map(
     (error) => `Day ${String(error.day)}: ${error.text}`,
@@ -129,6 +155,9 @@ export function analystPrompt(
     errors.length > 0
       ? `What the browser reported as errors meanwhile:\n${lines(errors)}`
       : "The browser reported no errors.",
+    ...(failed.length > 0
+      ? [`What the app answered when a request failed:\n${lines(failed)}`]
+      : []),
   ].join("\n\n");
 }
 
@@ -148,7 +177,8 @@ export function draftOf(said: string, apps: App[]): TestDraft {
   };
 }
 
-// The analyst's signals, each at its moment when the diary has it.
+// The analyst's signals, each at its moment when the diary has it; a bug
+// with how to reproduce it, when there is a recording.
 export function findingsOf(
   said: string,
   of: {
@@ -156,11 +186,16 @@ export function findingsOf(
     persona: KobblePersona;
     steps: TestStep[];
     at: string;
+    repro?: (moment: number) => Repro | null;
   },
 ): NewSignal[] {
   const { signals } = answerOf(said, findingsSchema, "signals");
   return signals.map((signal) => {
     const step = signal.step ? of.steps[signal.step - 1] : undefined;
+    const repro =
+      signal.type === "bug" && step && signal.step
+        ? of.repro?.(signal.step)
+        : null;
     return {
       type: signal.type,
       source: "test" as const,
@@ -173,6 +208,7 @@ export function findingsOf(
       ...(step && signal.step
         ? { step: { test: of.test.id, number: signal.step, did: step.did } }
         : {}),
+      ...(repro ? { repro } : {}),
       to: null,
     };
   });
@@ -181,6 +217,12 @@ export function findingsOf(
 // The persona-test skill, as the agents read it.
 export function personaTestSkill(): string {
   return readFileSync(join(skillsFolder, "persona-test", "SKILL.md"), "utf8");
+}
+
+// The number of the last "Step N: …" line written so far, or null.
+export function stepNumber(text: string): number | null {
+  const last = [...text.matchAll(STEP_LINE)].at(-1);
+  return last ? Number(last[1]) : null;
 }
 
 // The last "Step N: …" line written so far, as "Step N: …", or null.

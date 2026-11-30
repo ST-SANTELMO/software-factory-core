@@ -6,6 +6,7 @@ import {
   type Exploration,
   type KobbleSignal,
   type KobbleStore,
+  reproText,
   titleOf,
 } from "@software-factory/core";
 
@@ -46,6 +47,7 @@ export async function fixSignal(
       "",
       `From ${[signal.source === "app" ? "the app" : signal.source, signal.persona, signal.at.slice(0, 10)].filter(Boolean).join(", ")}.`,
       "",
+      ...(signal.repro ? [reproText(signal.repro), ""] : []),
       `<!-- factory:kobble signal=${signal.id} -->`,
     ].join("\n");
     const card = await cards().create(

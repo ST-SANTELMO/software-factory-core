@@ -32,7 +32,9 @@ live app. Bugs and ideas come out of the same days.
 3. **The findings.** An analyst turns the whole diary into signals (bug,
    idea or question, source `test`, in the person's words), each at the
    moment where it happened, through Signals' plug and its "already" check.
-   The browser's errors back a bug up where the diary shows it.
+   The browser's errors back a bug up where the diary shows it, and so do
+   the requests that failed, each at its moment. A **bug** comes with
+   **how to reproduce it** (below).
 
 The Testing page (`#testing`) lists the tests, newest first, with their
 persona, days, a bar per moment (went fine, not as expected with nothing
@@ -51,6 +53,41 @@ A prototype's **Test**, in an exploration, starts a test of one day on the
 prototype's branch through Testing's plug: see [prototypes](prototypes.md).
 Sprocket can start a test too (`start_test`).
 
+## A bug's reproduction
+
+Mimic reaches the browser through a **recorder** (`recorder.ts`) that passes
+every message on unchanged and keeps, for each browser tool used, the
+Playwright code that ran (with the exact values typed), the page after it,
+and what the console got meanwhile. A script run in every page before the
+app's own (`packages/server/src/kobble/request-watch.ts`, the browser's
+`--init-script`) reports each `fetch` and `XMLHttpRequest` that answered 400
+or more to the console, with the reply's first 2,000 characters. The
+recorder files each action under the moment Mimic is at (its last
+`Step N: …` line).
+
+A bug from a test is kept with its reproduction (`repro` on the signal), as
+data so it can be used again: shown, copied, replayed in a real browser, or
+checked once the fix is in. The format, version 1
+(`packages/core/src/kobble/repro.ts`, `reproSchema`):
+
+| Field                  | What it holds                                                                    |
+| ---------------------- | -------------------------------------------------------------------------------- |
+| `version`              | `1`                                                                              |
+| `test`, `at`           | The test, and the bug's moment (the last of `moments`)                           |
+| `app`                  | `address` it ran at, `on` (`main` or a prototype's branch), `locale`, `timeZone` |
+| `moments[]`            | Every moment of the test up to the bug's, from 1 over all the days               |
+| `moments[].did` …      | From the diary: `day`, `did`, `expected`, `asExpected`, `note`, `shot`           |
+| `moments[].actions[]`  | `tool`, `code` (the Playwright code it ran), `page` after, `failed` (why not)    |
+| `moments[].requests[]` | `method`, `url`, `status`, `body` (the reply's first 2,000 characters)           |
+| `moments[].errors[]`   | The console's errors, a failed load said once (as its request)                   |
+
+`reproText` turns it into a card's **How to reproduce** section: the bug's
+day moment by moment with its code, failed requests and errors, the days
+before folded away. Fix puts it on the card and gives it to Bolt's plan
+([signals](signals.md)); a hand-off card carries one for each bug the
+exploration heard ([explorations](explorations.md)). The signal's page
+shows the bug's moment and copies the whole reproduction as JSON.
+
 ## Rules that must hold
 
 - A test never touches the live app.
@@ -63,16 +100,17 @@ Sprocket can start a test too (`start_test`).
 
 ## Where it lives
 
-| Part          | Where                                                                                                    |
-| ------------- | -------------------------------------------------------------------------------------------------------- |
-| The extension | `packages/server/src/extensions/testing/`: `runs.ts`, `prompts.ts`, `new-test.ts`, `index.ts` (its plug) |
-| The skill     | `packages/skills/skills/persona-test/SKILL.md`                                                           |
-| The page      | `packages/dashboard/src/extensions/testing/`                                                             |
-| The files     | `factory/kobble/tests/T-<n>.json`, `factory/kobble/test-shots/T-<n>/`                                    |
+| Part          | Where                                                                                                                                                     |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension | `packages/server/src/extensions/testing/`: `runs.ts`, `prompts.ts`, `new-test.ts`, `recorder.ts` and `repro.ts` (the reproduction), `index.ts` (its plug) |
+| The skill     | `packages/skills/skills/persona-test/SKILL.md`                                                                                                            |
+| The page      | `packages/dashboard/src/extensions/testing/`                                                                                                              |
+| The files     | `factory/kobble/tests/T-<n>.json`, `factory/kobble/test-shots/T-<n>/`                                                                                     |
 
 ## Checked and not checked
 
 Checked by tests: the story and days, a test through its routes, the queue,
 the days in order with their screenshots, old tests, the browser's options
-(`testing.test.ts`, `test-runs.test.ts`). Not checked by a test: what Mimic
+(`testing.test.ts`, `test-runs.test.ts`), the recorder, a bug kept with its
+reproduction and its card (`test-repro.test.ts`). Not checked by a test: what Mimic
 finds in a real app.

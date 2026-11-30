@@ -364,12 +364,19 @@ test("the moment a persona is at is the last Step line written so far", () => {
 test("the browser keeps a test's pictures in its folder, in the persona's language and time zone", () => {
   assert.deepEqual(browserOptions({}), []);
   const shots = mkdtempSync(join(tmpdir(), "shots-"));
-  assert.deepEqual(browserOptions({ shots }), ["--output-dir", shots]);
+  const watch = join(shots, "watch-requests.js");
+  assert.deepEqual(browserOptions({ shots }), [
+    "--output-dir",
+    shots,
+    "--init-script",
+    watch,
+  ]);
+  assert.ok(readFileSync(watch, "utf8").includes("[kobble:request]"));
   const config = join(shots, "browser.json");
   assert.equal(existsSync(config), false);
   assert.deepEqual(
     browserOptions({ shots, locale: "it-IT", timeZone: "Europe/Rome" }),
-    ["--output-dir", shots, "--config", config],
+    ["--output-dir", shots, "--init-script", watch, "--config", config],
   );
   assert.deepEqual(JSON.parse(readFileSync(config, "utf8")), {
     browser: {

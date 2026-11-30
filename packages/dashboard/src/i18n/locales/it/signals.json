@@ -61,5 +61,10 @@
     "cancel": "Annulla",
     "tryAgain": "Riprova",
     "cardTitle": "La scheda: {{title}}"
+  },
+  "repro": {
+    "title": "Come riprodurlo ({{n}} momenti registrati)",
+    "copy": "Copia come JSON",
+    "copied": "Copiato"
   }
 }

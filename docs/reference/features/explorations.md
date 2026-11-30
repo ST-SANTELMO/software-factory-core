@@ -175,7 +175,9 @@ choices and notes go instead.
    Keep exploring opens it again (to make it smaller), and drops the kept
    spec. Doodle, handing off on the team's yes, says so and asks which.
 4. The card goes to **To do** on the team's board, through the `tasks` slot:
-   the go-ahead to build. `handoff.md` keeps a copy. The issue is made and
+   the go-ahead to build. It ends with **How to reproduce** for each bug
+   from a test the exploration heard (its copy keeps the reproduction:
+   [testing](testing.md)). `handoff.md` keeps a copy. The issue is made and
    remembered on the exploration (its `issue`) at once, then added to the
    board. A board that adds new issues by itself answers that the content
    exists: that is accepted, and the card is looked for on the board, every

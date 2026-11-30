@@ -347,8 +347,8 @@ export class KobbleStore {
 
 // A signal as an exploration keeps it.
 export function heardOf(signal: KobbleSignal): Heard {
-  const { id, type, source, persona, at, text } = signal;
-  return { id, type, source, persona, at, text };
+  const { id, type, source, persona, at, text, repro } = signal;
+  return { id, type, source, persona, at, text, ...(repro ? { repro } : {}) };
 }
 
 // conversation.md: the conversation's id in a comment, then each message

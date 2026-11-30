@@ -37,6 +37,7 @@ import { isSent, type Listed, signalPath, SignalList } from "./signal-list";
 import { AllQuiet } from "./empty";
 import { BeforeLaunch } from "./before-launch";
 import { CARD, FaceOf, Head, Toast, TypeChip } from "@/components/page-bits";
+import { ReproOf } from "./repro";
 import { StepOf } from "./step";
 import { SyncNow } from "./sync-now";
 import { useSignals } from "@/api/use-signals";
@@ -280,6 +281,7 @@ function SignalDetail({
       <div className="mt-5 mb-[22px] text-base leading-normal tracking-[-0.01em]">
         <Markdown text={signal.text} />
         <StepOf signal={signal} link />
+        <ReproOf signal={signal} />
       </div>
       {signal.source === "feedback" && <FeedbackExtras signal={signal} />}
       <Already signal={signal} />

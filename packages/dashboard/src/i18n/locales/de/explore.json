@@ -244,5 +244,6 @@
     "add_exploration": "Hat eine Idee als neue Erkundung geparkt",
     "prototype_made": "Tinker hat den Prototyp fertig",
     "prototype_failed": "Tinker konnte den Prototyp nicht bauen"
-  }
+  },
+  "splitIt": "In {{count}} Karten teilen"
 }

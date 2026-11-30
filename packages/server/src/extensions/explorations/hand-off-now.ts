@@ -18,8 +18,8 @@ export function handOffRunner(
   handOffs: HandOffs,
   prototypes: ExplorationPrototypes,
   options: ExplorationsOptions,
-): (id: string) => Promise<HandedOff> {
-  return (id) =>
+): (id: string, asked?: { split?: boolean }) => Promise<HandedOff> {
+  return (id, asked = {}) =>
     handOffs.run(id, async ({ stage, step }) => {
       const write = specWriter({
         claude: options.claude,
@@ -37,6 +37,7 @@ export function handOffRunner(
         unmade: unmadeOf(options.project),
         ...(options.pastBuilds ? { past: options.pastBuilds } : {}),
         limit: askOverMinutes(options.root),
+        split: asked.split === true,
       });
       if (!handed.later) {
         stage("prototypes");

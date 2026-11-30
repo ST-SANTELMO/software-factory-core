@@ -173,7 +173,16 @@ choices and notes go instead.
    exploring**. Build now hands it off again: the card is made from the
    kept spec, written again only when the board's agreement changed since.
    Keep exploring opens it again (to make it smaller), and drops the kept
-   spec. Doodle, handing off on the team's yes, says so and asks which.
+   spec. Over the limit, the spec writer also splits it into two to five
+   **parts** after its estimate (a `SPLIT` line, guide `handoff-spec.md`):
+   each a thin piece that works on its own, in the order to build, with its
+   own estimate under the limit. Kept with the spec, they add **Split into
+   N cards**: each part becomes a card ("<title> · 2: <part>") with the
+   whole plan folded in below it, made in the backlog, made to wait for
+   the one before (blocked by), then put in To do, so the builder builds
+   them one after another, each its own pull request (`split.ts`,
+   `parts.ts`). Doodle, handing off on the team's yes, says so and asks
+   which (`hand_off` with `split`).
 4. The card goes to **To do** on the team's board, through the `tasks` slot:
    the go-ahead to build. It ends with **How to reproduce** for each bug
    from a test the exploration heard (its copy keeps the reproduction:

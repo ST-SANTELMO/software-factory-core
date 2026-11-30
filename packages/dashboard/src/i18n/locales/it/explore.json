@@ -245,5 +245,6 @@
     "add_exploration": "Ha messo da parte un'idea come nuova esplorazione",
     "prototype_made": "Tinker ha finito il prototipo",
     "prototype_failed": "Tinker non è riuscito a fare il prototipo"
-  }
+  },
+  "splitIt": "Dividi in {{count}} schede"
 }

@@ -50,8 +50,9 @@ export type ExplorationRow = Pick<
     doing: DoingKind | null;
     since: string | null;
   } | null;
-  // Kept for later: the builder's estimate, and since when it waits.
-  kept: { estimate: Estimate; since: string } | null;
+  // Kept for later: the builder's estimate, since when it waits, and how
+  // many cards it can be split into (0: none).
+  kept: { estimate: Estimate; since: string; parts: number } | null;
 };
 
 export type ExplorationsView = {
@@ -163,6 +164,7 @@ export function explorationsView(
         ? {
             estimate: exploration.later.estimate,
             since: exploration.later.since,
+            parts: exploration.later.parts?.length ?? 0,
           }
         : null,
     };

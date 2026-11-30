@@ -1,11 +1,12 @@
 // An exploration kept for later, in Explorations › Later: agreed and its
 // spec written, but the builder would need longer than the team's limit
 // (Settings › AI models, Builder). Build now sends it to the builder as a card in To
-// do, from the spec it already has; Keep exploring opens it again, to make
-// it smaller.
+// do, from the spec it already has; Split it sends it as the smaller cards
+// the spec writer split it into, each waiting for the one before; Keep
+// exploring opens it again, to make it smaller.
 
 import type { TFunction } from "i18next";
-import { Clock, Hammer, Lightbulb } from "lucide-react";
+import { Clock, Hammer, Lightbulb, Split } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
@@ -33,16 +34,22 @@ export function spanWords(estimate: Estimate, t: TFunction): string {
   return t("explore.span.hours", { low, high });
 }
 
+type Press = "build" | "split" | "explore";
+
 export function LaterRow({ row }: Readonly<{ row: ExplorationRow }>) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
-  const [busy, setBusy] = useState<"build" | "explore" | null>(null);
+  const [busy, setBusy] = useState<Press | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const press = (what: "build" | "explore") => {
+  const parts = row.kept?.parts ?? 0;
+  const press = (what: Press) => {
     setBusy(what);
     setProblem(null);
-    const path = what === "build" ? "hand-off" : "explore-again";
-    post(`/api/kobble/explorations/${path}`, { id: row.id }).then(
+    const path = what === "explore" ? "explore-again" : "hand-off";
+    post(`/api/kobble/explorations/${path}`, {
+      id: row.id,
+      ...(what === "split" ? { split: true } : {}),
+    }).then(
       () => {
         setBusy(null);
         if (what === "explore") void navigate(explorationPath(row.id));
@@ -97,6 +104,20 @@ export function LaterRow({ row }: Readonly<{ row: ExplorationRow }>) {
         <Lightbulb aria-hidden />
         {t("explore.exploreAgain")}
       </Button>
+      {parts > 1 && (
+        <Button
+          variant="ring"
+          size="pill-sm"
+          busy={busy === "split"}
+          disabled={busy !== null}
+          onClick={() => {
+            press("split");
+          }}
+        >
+          <Split aria-hidden />
+          {t("explore.splitIt", { count: parts })}
+        </Button>
+      )}
       <Button
         size="pill-sm"
         busy={busy === "build"}

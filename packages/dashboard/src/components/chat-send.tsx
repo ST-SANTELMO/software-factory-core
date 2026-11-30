@@ -19,7 +19,8 @@ export function ChatSend({
   busy: boolean;
   // Something is typed to send.
   typed: boolean;
-  onStop: () => void;
+  // A promise back: Stop spins until the kobold was told.
+  onStop: () => Promise<unknown>;
   size: "pill-sm" | "icon-sm";
   className?: string;
   // Its name, when the place has another Send (Sprocket's window).

@@ -25,7 +25,7 @@ export function StagesCard({ state }: Readonly<{ state: FactoryState }>) {
   const named = (place: Place) => stageName(t, place);
   const keep = (next: string[]) => {
     setProblem(false);
-    post("/api/stages", { order: next }).catch(() => {
+    return post("/api/stages", { order: next }).catch(() => {
       setProblem(true);
     });
   };
@@ -69,7 +69,7 @@ export function StagesCard({ state }: Readonly<{ state: FactoryState }>) {
               last={at === order.length - 1}
               state={state}
               onMove={(by) => {
-                keep(moveStage(ids, place.id, by));
+                void keep(moveStage(ids, place.id, by));
               }}
             />
           ))}
@@ -93,7 +93,7 @@ function Clash({
 }: Readonly<{
   question: string;
   answers: { label: string; ids: string[] }[];
-  onAnswer: (ids: string[]) => void;
+  onAnswer: (ids: string[]) => Promise<unknown>;
 }>) {
   return (
     <div
@@ -108,9 +108,7 @@ function Clash({
             key={answer.label}
             variant="ring"
             size="pill"
-            onClick={() => {
-              onAnswer(answer.ids);
-            }}
+            onClick={() => onAnswer(answer.ids)}
           >
             {answer.label}
           </Button>

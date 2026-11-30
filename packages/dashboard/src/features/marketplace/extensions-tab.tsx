@@ -36,7 +36,7 @@ export function ExtensionsTab({
   fresh: string[];
   leaving: string | null;
   onOpen: (key: string) => void;
-  onInstall: (addOn: AddOnView) => void;
+  onInstall: (addOn: AddOnView) => Promise<unknown>;
 }>) {
   const t = useTranslation().t;
   const [query, setQuery] = useState("");
@@ -149,7 +149,7 @@ function Shelf({
   fresh: string[];
   leaving: string | null;
   onOpen: (key: string) => void;
-  onInstall: (addOn: AddOnView) => void;
+  onInstall: (addOn: AddOnView) => Promise<unknown>;
 }>) {
   const t = useTranslation().t;
   if (list.length === 0) return null;
@@ -176,11 +176,7 @@ function Shelf({
             }}
             action={
               addOn.on ? null : (
-                <InstallButton
-                  onInstall={() => {
-                    onInstall(addOn);
-                  }}
-                />
+                <InstallButton onInstall={() => onInstall(addOn)} />
               )
             }
           />
@@ -192,7 +188,7 @@ function Shelf({
 
 export function InstallButton({
   onInstall,
-}: Readonly<{ onInstall: () => void }>) {
+}: Readonly<{ onInstall: () => Promise<unknown> }>) {
   const t = useTranslation().t;
   return (
     <Button size="pill" onClick={onInstall}>

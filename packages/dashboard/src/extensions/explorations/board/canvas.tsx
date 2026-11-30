@@ -123,7 +123,7 @@ function Canvas({ page, attached, onPick }: BoardProps) {
         <ReadingBoard
           talk={page.talk}
           onTryAgain={() => {
-            act("again", {});
+            void act("again", {});
           }}
         />
       )}
@@ -133,7 +133,7 @@ function Canvas({ page, attached, onPick }: BoardProps) {
         nodeTypes={NODE_TYPES}
         onNodesChange={onNodesChange}
         onNodeDragStop={(_event, node) => {
-          act("board", {
+          void act("board", {
             do: {
               act: "move",
               id: node.id,

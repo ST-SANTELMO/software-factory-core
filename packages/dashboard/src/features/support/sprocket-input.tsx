@@ -64,9 +64,9 @@ function Said({
       }))}
       writing={support.writing}
       status={support.activity ?? t("support.thinking")}
-      onSay={(text) => {
-        void post("/api/kobble/support", { text, page }).catch(() => undefined);
-      }}
+      onSay={(text) =>
+        post("/api/kobble/support", { text, page }).catch(() => undefined)
+      }
     />
   );
 }
@@ -131,9 +131,9 @@ export function Input({
       <ChatSend
         busy={support?.writing != null}
         typed={text.trim() !== ""}
-        onStop={() => {
-          void post("/api/kobble/support/stop", {}).catch(() => undefined);
-        }}
+        onStop={() =>
+          post("/api/kobble/support/stop", {}).catch(() => undefined)
+        }
         size="icon-sm"
         label={t("feedback.window.sendMessage")}
       />

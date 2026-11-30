@@ -64,8 +64,13 @@ and its icon in colour; the others are plain grey text with a grey icon.
   action everywhere: Play to start, Square to stop, RotateCw to restart,
   Send to send or hand off, Trash2 to delete, X to cancel, Plug to connect,
   Download to install or update, Check to save. A link button (`asChild`)
-  puts its icon inside the link. While a button works, its spinner shows
-  beside the icon.
+  puts its icon inside the link. **A button that starts something that
+  takes a while shows it is working**: its spinner shows beside the icon
+  and it takes no second press until the work is done. `Button` does this
+  by itself when `onClick` returns the promise (a post, a save), so return
+  it instead of `void`-ing it; `busy` covers work the page knows about from
+  the server. Its failure is still the caller's to show. Instant presses
+  (opening a dialog, going to a page, copying) get no spinner.
 - **A pull request's button** on a Factory card has the colour of its state:
   green when it is ready for review (`--success`, `--solved-foreground`),
   grey as a draft or closed (closed is struck through), purple once merged

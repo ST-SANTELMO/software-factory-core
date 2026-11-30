@@ -24,8 +24,8 @@ export function PersonaCard({
   onChange,
 }: Readonly<{
   proposal: Proposal;
-  // Only while it waits for an answer.
-  onAdd?: () => void;
+  // Only while it waits for an answer; Add spins until it is sent.
+  onAdd?: () => Promise<unknown>;
   onChange?: () => void;
 }>) {
   const t = useTranslation().t;
@@ -76,7 +76,7 @@ function Decision({
 }: Readonly<{
   name: string;
   added: string | null;
-  onAdd: (() => void) | undefined;
+  onAdd: (() => Promise<unknown>) | undefined;
   onChange: (() => void) | undefined;
 }>) {
   const t = useTranslation().t;

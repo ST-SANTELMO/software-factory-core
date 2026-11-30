@@ -23,7 +23,7 @@ export function Answer({
   call: VoiceCall;
   // Whether it is answering, and why it could not.
   coach: Pick<CoachView, "working" | "problem">;
-  onSay: (text: string) => void;
+  onSay: (text: string) => Promise<unknown>;
   placeholder?: string;
   className?: string;
   // The first box on a page: a few lines to write in, the buttons below.
@@ -67,7 +67,7 @@ function Reply({
   placeholder: string;
   className: string | undefined;
   big: boolean;
-  onSay: (text: string) => void;
+  onSay: (text: string) => Promise<unknown>;
   onTalk: () => void;
 }>) {
   const t = useTranslation().t;
@@ -75,7 +75,7 @@ function Reply({
   const id = useId();
   const send = () => {
     if (!text.trim() || working) return;
-    onSay(text.trim());
+    void onSay(text.trim());
     setText("");
   };
   return (

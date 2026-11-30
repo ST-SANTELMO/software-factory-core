@@ -68,7 +68,7 @@ function Screen({
   run: VersionRun | undefined;
   at: number;
   title: string;
-  start: (() => void) | null;
+  start: (() => Promise<unknown>) | null;
   making?: boolean;
 }>) {
   const t = useTranslation().t;
@@ -147,7 +147,7 @@ function Shown({
   shown: VersionRun | undefined;
   title: string;
   at: number;
-  start: (() => void) | null;
+  start: (() => Promise<unknown>) | null;
 }>) {
   const live = run?.state === "running" && run.url !== null;
   if (run?.making && !live) return <Making run={run} />;
@@ -185,9 +185,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
   const open = ["waiting", "exploring"].includes(page.exploration.status);
   const shownRun = shownOf(run, thing.opens, { variant, state });
   const about = variants.find((one) => one.key === variant);
-  const tryStart = () => {
-    act("open", { key: thing.key });
-  };
+  const tryStart = () => act("open", { key: thing.key });
   const notes = startNotes(thing, run);
   return (
     <Frame
@@ -203,7 +201,9 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
           agreed={agreed}
           onPick={(key) => {
             pick(key);
-            act("board", { do: { act: "show", id: thing.id, variant: key } });
+            void act("board", {
+              do: { act: "show", id: thing.id, variant: key },
+            });
           }}
         />
       )}

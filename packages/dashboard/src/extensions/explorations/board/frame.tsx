@@ -22,7 +22,7 @@ export function useBoardDo(exploration: string) {
   const say = use(BoardProblem);
   return (path: string, body: Record<string, unknown>) => {
     say(null);
-    post(`/api/kobble/explorations/${path}`, {
+    return post(`/api/kobble/explorations/${path}`, {
       id: exploration,
       ...body,
     }).catch((error: unknown) => {
@@ -45,7 +45,7 @@ function AgreeTick({ data }: Readonly<{ data: ThingData }>) {
           : t("explore.board.sketchHint")
       }
       onClick={() => {
-        act("board", {
+        void act("board", {
           do: { act: "agree", id: thing.id, agreed: !thing.agreed },
         });
       }}
@@ -88,7 +88,7 @@ function RemoveButton({ data }: Readonly<{ data: ThingData }>) {
       aria-label={t("explore.board.remove")}
       className="nodrag grid size-5 place-items-center rounded-full text-faint hover:text-foreground"
       onClick={() => {
-        act("board", { do: { act: "remove", id: thing.id } });
+        void act("board", { do: { act: "remove", id: thing.id } });
       }}
     >
       <X aria-hidden className="size-3.5" />

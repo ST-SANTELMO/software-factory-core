@@ -26,7 +26,7 @@ export function UpdatesCard() {
   const summary = updatesSummary(data, { m, locale });
   const press = (path: string, body: object = {}) => {
     setProblem(null);
-    post(path, body).catch((error: unknown) => {
+    return post(path, body).catch((error: unknown) => {
       setProblem(messageOf(error));
     });
   };
@@ -37,12 +37,7 @@ export function UpdatesCard() {
           {summary.title}
         </span>
         {summary.canUpdate && (
-          <Button
-            size="pill"
-            onClick={() => {
-              press("/api/updates/update");
-            }}
-          >
+          <Button size="pill" onClick={() => press("/api/updates/update")}>
             <Download aria-hidden />
             {m("updates.update")}
           </Button>
@@ -50,10 +45,9 @@ export function UpdatesCard() {
         <Button
           size="pill"
           variant="ring"
-          disabled={data.looking || data.updating}
-          onClick={() => {
-            press("/api/updates/look");
-          }}
+          busy={data.looking}
+          disabled={data.updating}
+          onClick={() => press("/api/updates/look")}
         >
           <RefreshCw aria-hidden className="size-4" /> {m("updates.lookAgain")}
         </Button>
@@ -61,7 +55,7 @@ export function UpdatesCard() {
           <Switch
             checked={data.byItself}
             onCheckedChange={(on) => {
-              press("/api/updates/by-itself", { on });
+              void press("/api/updates/by-itself", { on });
             }}
           />
           {m("updates.byItself")}
@@ -106,7 +100,7 @@ export function DesktopStart() {
       <Button
         size="pill"
         variant="ring"
-        onClick={() => {
+        onClick={() =>
           post<{ file: string }>("/api/desktop-start").then(
             ({ file }) => {
               say(m("updates.desktop.put", { file }));
@@ -114,8 +108,8 @@ export function DesktopStart() {
             (error: unknown) => {
               say(messageOf(error));
             },
-          );
-        }}
+          )
+        }
       >
         <Monitor aria-hidden />
         {m("updates.desktop.button")}

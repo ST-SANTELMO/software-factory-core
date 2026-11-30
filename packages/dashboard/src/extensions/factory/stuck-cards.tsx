@@ -156,7 +156,7 @@ function StuckCard({
       />
       {problem && <p className="text-xs text-destructive">{problem}</p>}
       <div className="flex flex-wrap gap-1.5">
-        <Button size="pill-sm" disabled={!sent || sending} onClick={send}>
+        <Button size="pill-sm" busy={sending} disabled={!sent} onClick={send}>
           {carryOn ? (
             <Play aria-hidden className="size-3.5" />
           ) : (

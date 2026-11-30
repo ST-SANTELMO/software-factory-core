@@ -26,6 +26,7 @@ import {
   type Written,
 } from "./later.ts";
 import type { SpecWriter } from "./spec-writer.ts";
+import { handOffSplit } from "./split.ts";
 import { Refused } from "../../refused.ts";
 
 export function explorationOf(store: KobbleStore, id: string): Exploration {
@@ -175,6 +176,8 @@ export async function handOff(
   );
   if (later) return later;
   more.onCard?.();
+  if (more.split && exploration.status === "later")
+    return handOffSplit(store, connected, exploration, agreed?.key);
   const text = cardText(written, exploration, agreed?.key);
   // Handed off agreed: straight to To do, the go-ahead to build it. An
   // exploration of a Backlog issue fills in that issue instead.
@@ -206,6 +209,8 @@ type HandOffMore = {
   now?: Date;
   // Told when the card is to be made (not when it is kept for later).
   onCard?: () => void;
+  // Kept for later with parts: handed off as their cards (split.ts).
+  split?: boolean;
 };
 
 // The spec kept for later, when the board's agreement is still the same;
@@ -224,7 +229,12 @@ async function specOf(
   const summary = handoffText(exploration, board, agreed, tests);
   const written = await writeEstimated(
     write,
-    { exploration, summary, ...(agreed ? { branch: agreed.branch } : {}) },
+    {
+      exploration,
+      summary,
+      limit: more.limit ?? 0,
+      ...(agreed ? { branch: agreed.branch } : {}),
+    },
     more.past,
   );
   const now = madeToHandOff(store.board(exploration.id), more.unmade);

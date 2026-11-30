@@ -6,7 +6,10 @@ import {
   shownOf,
   typedAddress,
 } from "../src/extensions/explorations/board/mine/address.ts";
-import { cameAs } from "../src/extensions/explorations/board/mine/came.ts";
+import {
+  cameAs,
+  isPicture,
+} from "../src/extensions/explorations/board/mine/came.ts";
 import {
   ownOf,
   sketchBox,
@@ -123,7 +126,7 @@ test("a paste or drop becomes a picture card or a link card, as fits what was co
     getData: (type) => data[type] ?? "",
   });
   const picture = file("image/png");
-  assert.deepEqual(cameAs(brought([picture])), { picture });
+  assert.deepEqual(cameAs(brought([picture])), { files: [picture] });
   assert.deepEqual(cameAs(brought([], { "text/plain": "https://a.org/x" })), {
     link: "https://a.org/x",
   });
@@ -140,13 +143,25 @@ test("a paste or drop becomes a picture card or a link card, as fits what was co
   // wins.
   assert.deepEqual(
     cameAs(brought([picture], { "text/plain": "https://a.org/" })),
-    { picture },
+    { files: [picture] },
   );
-  // Neither: nothing. Words, a file that is not a picture, a file's name.
+  // Any file comes, several at once too.
+  const pdf = file("application/pdf");
+  assert.deepEqual(cameAs(brought([pdf, picture])), { files: [pdf, picture] });
+  // Neither: nothing. Words, a file's name.
   assert.equal(cameAs(brought([], { "text/plain": "some words" })), null);
-  assert.equal(cameAs(brought([file("application/pdf")])), null);
   assert.equal(cameAs(brought([], { "text/plain": "report.pdf" })), null);
   assert.equal(cameAs(null), null);
+});
+
+test("a picture the kobold can look at goes on a picture card; any other file on a file card", () => {
+  assert.equal(isPicture({ type: "image/png", size: 1000 }), true);
+  assert.equal(isPicture({ type: "image/webp", size: 3_000_000 }), true);
+  // Too large for the kobold to look at, or a kind it cannot: a file card.
+  assert.equal(isPicture({ type: "image/jpeg", size: 4_000_000 }), false);
+  assert.equal(isPicture({ type: "image/svg+xml", size: 1000 }), false);
+  assert.equal(isPicture({ type: "image/heic", size: 1000 }), false);
+  assert.equal(isPicture({ type: "application/pdf", size: 1000 }), false);
 });
 
 test("what is typed in the link box may leave out https://; what is pasted may not", () => {

@@ -387,9 +387,9 @@ test("a board in the first shape is read as things and arrows; arrows must join 
     checkKobbleIn(factory).problems.join("\n"),
     /X-2\/board.json: the arrow l joins a thing that is not there/,
   );
-  assert.equal(store.pictureFile("X-2", "../x.png"), null);
-  store.savePicture("X-2", "a.png", new Uint8Array([1]));
-  assert.ok(store.pictureFile("X-2", "a.png"));
+  assert.equal(store.ownFile("X-2", "pictures", "../x.png"), null);
+  store.saveOwn("X-2", "pictures", "a.png", new Uint8Array([1]));
+  assert.ok(store.ownFile("X-2", "pictures", "a.png"));
 });
 
 test("an exploration keeps its own copy of what it heard; signal files stay out of git", () => {

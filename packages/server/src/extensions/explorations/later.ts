@@ -15,13 +15,25 @@ import type { PastBuild } from "../../plugs/work.ts";
 import { Refused } from "../../refused.ts";
 import { estimateLine, overLimit, spanOf, splitEstimate } from "./estimate.ts";
 import type { SpecInput, SpecWriter } from "./spec-writer.ts";
+import { type HandOffPart, partsOf } from "./parts.ts";
 
-// Handed off as a card, or kept for later (over the limit).
+// Handed off as a card (or, split, as several: the first is `issue`), or
+// kept for later (over the limit), with the parts it could be split into.
 export type HandedOff =
-  | { later: false; issue: number; url: string; estimate: Estimate | null }
-  | { later: true; estimate: Estimate };
+  | {
+      later: false;
+      issue: number;
+      url: string;
+      estimate: Estimate | null;
+      parts?: { number: number; url: string }[];
+    }
+  | { later: true; estimate: Estimate; parts: number };
 
-export type Written = { spec: string; estimate: Estimate | null };
+export type Written = {
+  spec: string;
+  estimate: Estimate | null;
+  parts?: HandOffPart[];
+};
 
 export function withoutLater(exploration: Exploration): Exploration {
   const rest = { ...exploration };
@@ -49,7 +61,9 @@ export async function writeEstimated(
 ): Promise<Written> {
   const builds = past ? await past().catch(() => [] as PastBuild[]) : [];
   const text = await write?.({ ...input, past: builds });
-  return text ? splitEstimate(text) : { spec: input.summary, estimate: null };
+  if (!text) return { spec: input.summary, estimate: null };
+  const { text: whole, parts } = partsOf(text);
+  return { ...splitEstimate(whole), ...(parts.length > 0 ? { parts } : {}) };
 }
 
 // Kept for later when over the limit, unless it was already (handed off
@@ -61,7 +75,7 @@ export function keepForLater(
   agreed: string,
   more: { limit?: number; now?: Date },
 ): HandedOff | null {
-  const { spec, estimate } = written;
+  const { spec, estimate, parts = [] } = written;
   if (exploration.status === "later" || estimate === null) return null;
   if (!overLimit(estimate, more.limit ?? 0)) return null;
   store.put("explorations", {
@@ -72,9 +86,10 @@ export function keepForLater(
       estimate,
       agreed,
       since: (more.now ?? new Date()).toISOString(),
+      ...(parts.length > 0 ? { parts } : {}),
     },
   });
-  return { later: true, estimate };
+  return { later: true, estimate, parts: parts.length };
 }
 
 // The card's text: the spec, its estimate in words, how to reproduce each
@@ -94,8 +109,17 @@ export function cardText(
 
 // What Doodle hears after handing off on the team's yes.
 export function handOffAnswer(handed: HandedOff, limit: number): string {
-  if (handed.later)
-    return `Kept for later: the builder would likely need ${spanOf(handed.estimate)}, longer than the ${String(limit)} minutes the team set in Settings › AI models, Builder. No card is made yet. Tell the team, and ask: build it now anyway (hand it off again), or keep exploring to make it smaller (the Keep exploring button on the page)? It waits in Explorations › Later until they decide.`;
+  if (handed.later) {
+    const split =
+      handed.parts > 0
+        ? ` It can also be split into ${String(handed.parts)} smaller cards, each waiting for the one before (hand off again with split; the Split it button).`
+        : "";
+    return `Kept for later: the builder would likely need ${spanOf(handed.estimate)}, longer than the ${String(limit)} minutes the team set in Settings › AI models, Builder. No card is made yet.${split} Tell the team, and ask: ${handed.parts > 0 ? "split it, " : ""}build it now anyway as one card (hand it off again), or keep exploring to make it smaller (the Keep exploring button on the page)? It waits in Explorations › Later until they decide.`;
+  }
+  if (handed.parts) {
+    const cards = handed.parts.map((one) => "#" + String(one.number));
+    return `Handed off split into ${String(cards.length)} cards, in To do, each waiting for the one before: ${cards.join(", ")}. The builder builds them one after another. The exploration is closed.`;
+  }
   const time = handed.estimate
     ? ` The builder will likely need ${spanOf(handed.estimate)}.`
     : "";

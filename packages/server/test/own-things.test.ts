@@ -239,7 +239,7 @@ test("a link is the simple card at once, then gets its page's preview", async ()
     assert.equal(card.title, "A shop made simple");
     assert.equal(card.site, "Shopkeeper");
     assert.ok(card.preview && card.icon);
-    assert.ok(factory.store.pictureFile("X-1", card.preview));
+    assert.ok(factory.store.ownFile("X-1", "pictures", card.preview));
     assert.equal(changed, 1);
     // Doodle hears of it once the preview is in.
     assert.deepEqual(did.at(0)?.things, [simple.id]);

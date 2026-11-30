@@ -67,7 +67,11 @@ a place of its own, never by editing the core's
     `software-factory check-docs` when a page changed;
   - **before a push:** `software-factory verify --pushed`, which runs the
     `verify` command of each product changed by the pushed commits no
-    remote has yet (a new branch counts only its own).
+    remote has yet (a new branch counts only its own);
+  - **after a pull or merge** that changed the top `package.json` or
+    `package-lock.json` (such as an upgrade to a new core): `npm install`,
+    so what runs is what the project asks for. A running factory needs a
+    restart to use a new core.
 
   It ends by taking in (`extends`) the team's own hooks,
   `factory/hooks.yml`: the team's file, made from a short template when it

@@ -325,11 +325,10 @@ export class PrototypeMode {
   }
 }
 
-// A project command in the copy (its own process group elsewhere, so it can
-// be stopped with all it started; on Windows a detached command gets a
-// console window of its own and its output never reaches the factory, so it
-// is not detached there and is stopped by its process tree), told which
-// version and where.
+// A project command in the copy (its own process group, so it can be
+// stopped with all it started), told which version and where. Not detached
+// on Windows: there a detached command gets a console window of its own,
+// its output never reaches Kobble and the preview stays on "Starting".
 function spawnIn(copy: PrototypeCopy, command: string): ChildProcess {
   return spawn(command, {
     cwd: existsSync(copy.folder) ? copy.folder : dirname(copy.folder),

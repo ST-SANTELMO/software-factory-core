@@ -6,9 +6,11 @@
 // - `lefthook.yml`, the git hooks, whole: before a commit, the format check
 //   of each product with a staged file and the knowledge base's checks when
 //   a page changed; before a push, the verify command of each product the
-//   pushed commits change. It ends by taking in the team's own hooks,
-//   `factory/hooks.yml`, which the core makes from a short template when it
-//   is missing and never changes after.
+//   pushed commits change; after a pull or merge that changed the top
+//   package.json or its lockfile (such as a new core), `npm install`. It
+//   ends by taking in the team's own hooks, `factory/hooks.yml`, which the
+//   core makes from a short template when it is missing and never changes
+//   after.
 // - In `package.json` (made when missing): the core pinned (pin-core.ts),
 //   lefthook at the core's version, and the scripts in CORE_SCRIPTS. Every
 //   other key and script is the team's.
@@ -70,6 +72,15 @@ pre-push:
     - name: verify
       run: npx --no-install software-factory verify --pushed
       use_stdin: true
+
+post-merge:
+  jobs:
+    # A pull or merge that changed the project's packages (such as a new
+    # core) installs them, so what runs is what the project asks for.
+    - name: install
+      files: git diff --name-only HEAD@{1} HEAD
+      glob: "{package.json,package-lock.json}"
+      run: npm install
 
 # The team's own hooks.
 extends:

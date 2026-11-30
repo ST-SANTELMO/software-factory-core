@@ -215,6 +215,7 @@ test("over the limit it is kept for later, then built from its spec on Build now
     assert.deepEqual(handed, {
       later: true,
       estimate: { low: 90, high: 150, like: [] },
+      parts: 0,
     });
     assert.equal(made.length, 0);
     assert.equal(cardsMade, 0);

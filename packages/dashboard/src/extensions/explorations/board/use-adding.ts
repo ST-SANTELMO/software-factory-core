@@ -11,7 +11,7 @@ import { useBoardDo } from "./frame";
 import { useMine } from "./mine/mine-state";
 import type { Drawing } from "./mine/own";
 import type { Tool } from "./mine/tool-layer";
-import type { ThingNode } from "./nodes";
+import { droppedCard, type ThingNode } from "./nodes";
 
 export type Client = { x: number; y: number };
 
@@ -90,7 +90,7 @@ function useKeys(
         (n) =>
           n.selected &&
           n.data.thing.by === "person" &&
-          n.data.thing.kind === "picture",
+          droppedCard(n.data.thing),
       );
       if (card) void act("board", { do: { act: "remove", id: card.id } });
     };

@@ -106,6 +106,14 @@ export const estimateSchema = z.strictObject({
   like: z.array(z.number().int().positive()),
 });
 
+// A part of a hand-off too big for one card: its title, what it builds,
+// and how long the builder will likely need for it.
+export const handOffPartSchema = z.strictObject({
+  title: text,
+  spec: z.string().min(1),
+  estimate: estimateSchema,
+});
+
 // What an exploration heard: its own copy of each signal's words, so the
 // exploration reads the same on a teammate's computer, where the signal
 // files are not (they stay on the computer that read the live app).
@@ -135,13 +143,16 @@ export const explorationSchema = z.strictObject({
   // handing off fills in that issue instead of making a new one.
   issue: z.number().int().positive().nullable().optional(),
   // Kept for later (status "later"): the spec written at hand-off, its
-  // estimate, what was agreed on the board then, and since when it waits.
+  // estimate, what was agreed on the board then, and since when it waits;
+  // and the smaller parts the spec writer split it into, each a card that
+  // waits for the one before (Split it).
   later: z
     .strictObject({
       spec: z.string().min(1),
       estimate: estimateSchema,
       agreed: z.string(),
       since: time,
+      parts: z.array(handOffPartSchema).optional(),
     })
     .optional(),
 });
@@ -154,7 +165,8 @@ export const PROTOTYPE_BRANCH = /^proto\/X-\d+-[a-z]+\d*$/;
 // (from the exploration itself) and what we heard (its signals), notes, a
 // choice (a question and its options, one of which may be chosen), a
 // prototype of an option, a diagram (Mermaid, in plain words) and what a
-// person puts on it themselves: a picture, a link (with its preview), a
+// person puts on it themselves: a picture, any other file, a link (with its
+// preview), a
 // sketch (a drawing card) and the marks drawn on a card (a sketch or any
 // other). Each is a sketch until agreed; a place a person dragged it to is
 // kept, the others are laid out on the page. What a person put there, the
@@ -169,6 +181,9 @@ const prototypeKey = z
   .regex(/^[A-Z]\d*$/, "a prototype is its option's letter, maybe a number");
 // A picture's file, in the exploration's pictures/ folder.
 const pictureFile = z.string().regex(/^[\w-]+\.(png|jpe?g|gif|webp)$/);
+// Any other file a person put on the board, in the exploration's files/
+// folder: its name keeps the file's own ending (pdf, md, xlsx …).
+export const BOARD_FILE_NAME = /^[\w-]+(\.[a-z0-9]{1,10})?$/;
 const thingId = z
   .string()
   .regex(/^[a-z][a-z0-9-]*$/, "small letters, digits and dashes");
@@ -262,6 +277,16 @@ export const thingSchema = z.discriminatedUnion("kind", [
     kind: z.literal("picture"),
     title: text,
     image: pictureFile,
+  }),
+  // Any other file a person put there (a PDF, a text, a spreadsheet, a
+  // recording …): its own name, its type and size, and its file.
+  z.strictObject({
+    ...common,
+    kind: z.literal("file"),
+    title: text,
+    file: z.string().regex(BOARD_FILE_NAME),
+    type: z.string().max(200),
+    size: z.number().int().nonnegative(),
   }),
   // A web address a person put there, with what its page shares: the
   // title, the site's name and the preview picture and small icon (none

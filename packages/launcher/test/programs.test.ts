@@ -3,43 +3,35 @@ import { existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
 
-import { resolveCommand } from "../src/index.ts";
+import { resolveCommand } from "../src/programs.ts";
 
-// npm and npx run through this computer's Node, so Windows, which has only
-// npm.cmd and npx.cmd, starts them like every other system.
+// npm's own scripts next to this computer's Node.
+const npmBin = join(dirname(process.execPath), "node_modules", "npm", "bin");
 
-const cliOf = (name: string) =>
-  join(
-    dirname(process.execPath),
-    "node_modules",
-    "npm",
-    "bin",
-    `${name}-cli.js`,
-  );
-
-test("node runs as this computer's Node", () => {
+test("node runs through this computer's Node", () => {
   assert.deepEqual(resolveCommand(["node", "start.js"]), {
     file: process.execPath,
     args: ["start.js"],
   });
 });
 
-for (const name of ["npm", "npx"]) {
-  test(`${name} runs its JavaScript through Node when Node has it`, (t) => {
-    if (!existsSync(cliOf(name))) {
-      t.skip(`this Node has no ${name}-cli.js next to it`);
+for (const tool of ["npm", "npx"]) {
+  test(`${tool} runs its own script through Node, so Windows finds it too`, (t) => {
+    const cli = join(npmBin, `${tool}-cli.js`);
+    if (!existsSync(cli)) {
+      t.skip(`no ${tool}-cli.js next to this Node`);
       return;
     }
-    assert.deepEqual(resolveCommand([name, "--yes", "something"]), {
+    assert.deepEqual(resolveCommand([tool, "expo", "start"]), {
       file: process.execPath,
-      args: [cliOf(name), "--yes", "something"],
+      args: [cli, "expo", "start"],
     });
   });
 }
 
-test("any other program runs as it is named", () => {
-  assert.deepEqual(resolveCommand(["gh", "pr", "list"]), {
-    file: "gh",
-    args: ["pr", "list"],
+test("another program runs as it is", () => {
+  assert.deepEqual(resolveCommand(["git", "status"]), {
+    file: "git",
+    args: ["status"],
   });
 });

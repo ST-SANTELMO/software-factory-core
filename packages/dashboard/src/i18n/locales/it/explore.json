@@ -74,6 +74,7 @@
     "prototype": "Prototipo",
     "diagram": "Diagramma",
     "picture": "Immagine",
+    "file": "File",
     "link": "Link",
     "sketch": "Disegno",
     "mark": "Segno"
@@ -135,8 +136,10 @@
     "testing": "Test in corso…",
     "problemHere": "Il kobold scrive qui il problema.",
     "running": "{{title}}, in funzione",
-    "pictureUnreadable": "Non riesco a leggere l'immagine.",
+    "fileUnreadable": "Non riesco a leggere il file.",
     "pasted": "Immagine incollata",
+    "pastedFile": "File incollato",
+    "openFile": "Apri",
     "recommended": "Consigliata",
     "recommendsThis": "Il kobold consiglia questa",
     "variant": "Variante",
@@ -164,8 +167,8 @@
       "noteHere": "Clicca sulla lavagna per scrivere una nota",
       "noteLabel": "La tua nota",
       "notePlaceholder": "Una riga, poi Invio",
-      "picture": "Immagine",
-      "pictureHint": "Immagine: scegline una dal tuo computer (anche incollare e trascinare funzionano)",
+      "file": "File",
+      "fileHint": "File: un'immagine, un PDF, un testo, un foglio di calcolo, una registrazione o altro dal tuo computer (si può anche incollare o trascinare)",
       "link": "Link",
       "linkHint": "Link: aggiungi un indirizzo web (anche incollarlo funziona)",
       "linkLabel": "Indirizzo web",
@@ -179,7 +182,7 @@
       "takenInHint": "Doodle l'ha preso in carico. Può spostarlo, ma non lo riscrive né lo cancella mai: solo tu puoi.",
       "remove": "Toglilo dalla lavagna (solo tu puoi)"
     },
-    "onlyPicturesAndLinks": "Sulla lavagna possono andare solo immagini e indirizzi web."
+    "onlyFilesAndLinks": "Sulla lavagna possono andare solo file e indirizzi web."
   },
   "doing": {
     "start": "Prepararsi",
@@ -245,5 +248,6 @@
     "add_exploration": "Ha messo da parte un'idea come nuova esplorazione",
     "prototype_made": "Tinker ha finito il prototipo",
     "prototype_failed": "Tinker non è riuscito a fare il prototipo"
-  }
+  },
+  "splitIt": "Dividi in {{count}} schede"
 }

@@ -9,8 +9,8 @@ import { stripVTControlCharacters } from "node:util";
 const LOG_LINES = 40;
 
 // "node", "npm" and "npx" run through this computer's Node directly, which
-// avoids the npm.cmd / npx.cmd trap on Windows (a plain spawn of "npx" fails
-// there with ENOENT) and works the same on every system.
+// avoids the npm.cmd and npx.cmd trap on Windows (a plain spawn of "npm" or
+// "npx" fails there with ENOENT) and works the same on every system.
 export function resolveCommand(command: string[]): {
   file: string;
   args: string[];
@@ -110,8 +110,8 @@ const TASKKILL = join(
   "taskkill.exe",
 );
 
-// Stops a program with everything it started: its process group elsewhere
-// (so it must have been started detached), its process tree on Windows.
+// Stops a program with everything it started: its process group, or on
+// Windows, which has no process groups, its whole tree.
 export function stopTree(pid: number | undefined): void {
   if (!pid) return;
   if (process.platform === "win32") {

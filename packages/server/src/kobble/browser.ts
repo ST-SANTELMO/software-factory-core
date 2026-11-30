@@ -12,6 +12,7 @@ import { join } from "node:path";
 
 import { type Launcher, resolveCommand } from "@software-factory/launcher";
 
+import { NPX } from "../programs.ts";
 import { REQUEST_WATCH } from "./request-watch.ts";
 
 // A reason a test cannot go on, said in plain words.
@@ -89,8 +90,9 @@ export async function playwrightBrowser(
   wish: BrowserWish = {},
 ): Promise<Browser> {
   const port = await freePort();
+  // Through Node's own npx script, which Windows finds too.
   const { file, args } = resolveCommand([
-    "npx",
+    NPX,
     "--yes",
     PLAYWRIGHT_MCP,
     "--headless",

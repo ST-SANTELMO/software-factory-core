@@ -223,7 +223,7 @@ export class ExplorationTalks {
           prototype,
         );
       },
-      handOff: () => this.makers().handOff(id),
+      handOff: (split) => this.makers().handOff(id, split),
       deeper: (prototype, keep, ways) =>
         this.makers().deeper(id, prototype, keep, ways),
       another: (prototype, way) => {

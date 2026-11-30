@@ -20,6 +20,7 @@ import { Refused } from "../../refused.ts";
 import { FileAnswer } from "../../http.ts";
 import { PICTURE_TYPES } from "../../coach/pictures.ts";
 import type { Look } from "./link-preview.ts";
+import { fileAnswer } from "./board-files.ts";
 import { boardRoutes } from "./board-routes.ts";
 import {
   dropExploration,
@@ -138,8 +139,11 @@ function makersFor(
       return made;
     },
     // Handed off by the kobold, on the team's yes: as the button does.
-    handOff: async (id) =>
-      handOffAnswer(await handOffNow(id), askOverMinutes(options.root)),
+    handOff: async (id, split) =>
+      handOffAnswer(
+        await handOffNow(id, { split: split === true }),
+        askOverMinutes(options.root),
+      ),
     release: (id, thing) => {
       const made = store()
         .board(id)
@@ -211,13 +215,20 @@ function readRoutes(
   const { talks, prototypes, handOffs } = on;
   return {
     "GET /api/kobble/explorations/picture": (_body, url) => {
-      const file = store().pictureFile(
+      const file = store().ownFile(
         explorationOf(store(), asked(url, "id", "exploration")).id,
+        "pictures",
         asked(url, "name", "picture"),
       );
       if (!file) throw new Refused("There is no such picture.");
       return new FileAnswer(file, PICTURE_TYPES[extname(file)] ?? "image/png");
     },
+    "GET /api/kobble/explorations/file": (_body, url) =>
+      fileAnswer(
+        store(),
+        explorationOf(store(), asked(url, "id", "exploration")).id,
+        asked(url, "name", "file"),
+      ),
     "GET /api/kobble/explorations": () =>
       explorationsView(
         store(),
@@ -283,9 +294,12 @@ function buttonRoutes(
       run: await prototypes.open(id(body), key(body), persona(body)),
     })),
     // Handed off, the exploration is done: its prototypes stop. Handed off
-    // again when kept for later: Build now.
+    // again when kept for later: Build now, or Split it (split: true).
     "POST /api/kobble/explorations/hand-off": button(
-      async (body) => await on.handOffNow(id(body)),
+      async (body) =>
+        await on.handOffNow(id(body), {
+          split: (body as { split?: unknown } | null)?.split === true,
+        }),
     ),
     // Kept for later, explored again instead (to make it smaller).
     "POST /api/kobble/explorations/explore-again": button((body) => {
@@ -310,4 +324,7 @@ function persona(body: unknown): string | undefined {
   return typeof value === "string" && value ? value : undefined;
 }
 
-type HandOffNow = (id: string) => Promise<HandedOff>;
+type HandOffNow = (
+  id: string,
+  asked?: { split?: boolean },
+) => Promise<HandedOff>;

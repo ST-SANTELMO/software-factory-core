@@ -11,6 +11,7 @@ import { join } from "node:path";
 import { run } from "@software-factory/core";
 import { resolveCommand } from "@software-factory/launcher";
 
+import { NPX } from "../programs.ts";
 import type { UsageLog } from "./usage-log.ts";
 
 const SIZES = [
@@ -30,10 +31,11 @@ export type Photograph = (
 const PLAYWRIGHT = "playwright@1.57.0";
 
 export const playwrightPhotograph: Photograph = async (url, file, size) => {
+  // Through Node's own npx script: on Windows npx is npx.cmd, which Node
+  // starts only through a shell.
   const take = (browser: string[]) => {
-    // npx through Node: Node refuses to start npx.cmd without a shell.
-    const npx = resolveCommand([
-      "npx",
+    const command = resolveCommand([
+      NPX,
       "--yes",
       PLAYWRIGHT,
       "screenshot",
@@ -43,7 +45,7 @@ export const playwrightPhotograph: Photograph = async (url, file, size) => {
       url,
       file,
     ]);
-    return run(npx.file, npx.args);
+    return run(command.file, command.args);
   };
   try {
     await take(["--channel=chrome"]);

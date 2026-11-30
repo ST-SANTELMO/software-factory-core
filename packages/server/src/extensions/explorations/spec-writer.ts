@@ -82,9 +82,7 @@ export function specWriter(options: {
       pastBuildsText(past),
       "",
       "## The team's limit for one card",
-      limit > 0
-        ? `${String(limit)} minutes: over it, add the parts after the estimate (SPLIT), as the guide says.`
-        : "None: never split it.",
+      limitText(limit),
     ].join("\n");
     const result = await options.claude.run({
       cwd: options.project,
@@ -115,4 +113,11 @@ function changesOf(project: string, branch: string): string {
   } catch {
     return "(The branch could not be read here.)";
   }
+}
+
+// The team's limit, as the spec writer reads it: over it, the parts.
+function limitText(limit: number): string {
+  return limit > 0
+    ? `${String(limit)} minutes: over it, add the parts after the estimate (SPLIT), as the guide says.`
+    : "None: never split it.";
 }

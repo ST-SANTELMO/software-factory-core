@@ -36,23 +36,50 @@ export function spanWords(estimate: Estimate, t: TFunction): string {
 
 type Press = "build" | "split" | "explore";
 
-export function LaterRow({ row }: Readonly<{ row: ExplorationRow }>) {
-  const { t, i18n } = useTranslation();
+// Split into N cards: shown when the spec writer split it into parts.
+export function SplitButton({
+  parts,
+  busy,
+  disabled,
+  onPress,
+}: Readonly<{
+  parts: number;
+  busy: boolean;
+  disabled: boolean;
+  onPress: () => void;
+}>) {
+  const { t } = useTranslation();
+  if (parts < 2) return null;
+  return (
+    <Button
+      variant="ring"
+      size="pill-sm"
+      busy={busy}
+      disabled={disabled}
+      onClick={onPress}
+    >
+      <Split aria-hidden />
+      {t("explore.splitIt", { count: parts })}
+    </Button>
+  );
+}
+
+// Build now, Split it or Keep exploring, pressed on the row.
+function useLaterPress(id: string) {
   const navigate = useNavigate();
   const [busy, setBusy] = useState<Press | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const parts = row.kept?.parts ?? 0;
   const press = (what: Press) => {
     setBusy(what);
     setProblem(null);
     const path = what === "explore" ? "explore-again" : "hand-off";
     post(`/api/kobble/explorations/${path}`, {
-      id: row.id,
+      id,
       ...(what === "split" ? { split: true } : {}),
     }).then(
       () => {
         setBusy(null);
-        if (what === "explore") void navigate(explorationPath(row.id));
+        if (what === "explore") void navigate(explorationPath(id));
       },
       (error: unknown) => {
         setBusy(null);
@@ -60,6 +87,13 @@ export function LaterRow({ row }: Readonly<{ row: ExplorationRow }>) {
       },
     );
   };
+  return { busy, problem, press };
+}
+
+export function LaterRow({ row }: Readonly<{ row: ExplorationRow }>) {
+  const { t, i18n } = useTranslation();
+  const navigate = useNavigate();
+  const { busy, problem, press } = useLaterPress(row.id);
   const since = row.kept
     ? new Date(row.kept.since).toLocaleDateString(i18n.language, {
         day: "numeric",
@@ -104,20 +138,14 @@ export function LaterRow({ row }: Readonly<{ row: ExplorationRow }>) {
         <Lightbulb aria-hidden />
         {t("explore.exploreAgain")}
       </Button>
-      {parts > 1 && (
-        <Button
-          variant="ring"
-          size="pill-sm"
-          busy={busy === "split"}
-          disabled={busy !== null}
-          onClick={() => {
-            press("split");
-          }}
-        >
-          <Split aria-hidden />
-          {t("explore.splitIt", { count: parts })}
-        </Button>
-      )}
+      <SplitButton
+        parts={row.kept?.parts ?? 0}
+        busy={busy === "split"}
+        disabled={busy !== null}
+        onPress={() => {
+          press("split");
+        }}
+      />
       <Button
         size="pill-sm"
         busy={busy === "build"}

@@ -3,12 +3,17 @@
 // "SPLIT" (guide handoff-spec.md), each "### Part <n>: <title>", what it
 // builds, and its own estimate line; and the text of a part's card.
 
-import type { HandOffPart } from "@software-factory/core";
+import type { Exploration } from "@software-factory/core";
 
 import { splitEstimate } from "./estimate.ts";
 
+// A part: its title, what it builds, and its estimate.
+export type HandOffPart = NonNullable<
+  NonNullable<Exploration["later"]>["parts"]
+>[number];
+
 const SPLIT = /^SPLIT\s*$/m;
-const PART = /^###\s*Part\s+\d+\s*[:.-]\s*(.+)$/im;
+const PART = /^### Part \d+: (.+)$/m;
 
 // The text before SPLIT, and the parts after it; none when there are fewer
 // than two that each carry an estimate (then it is not split).
@@ -18,7 +23,7 @@ export function partsOf(text: string): { text: string; parts: HandOffPart[] } {
   const before = text.slice(0, at.index).trim();
   const parts = text
     .slice(at.index + at[0].length)
-    .split(/^(?=###\s*Part\s+\d+)/im)
+    .split(/^(?=### Part \d)/m)
     .flatMap((piece) => {
       const title = PART.exec(piece)?.[1]?.trim();
       if (!title) return [];

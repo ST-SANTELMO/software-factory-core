@@ -5,11 +5,7 @@
 // one after another, each with its own pull request, from the same agreed
 // prototype.
 
-import type {
-  Exploration,
-  KobbleStore,
-  HandOffPart,
-} from "@software-factory/core";
+import type { Exploration, KobbleStore } from "@software-factory/core";
 
 import type { Cards } from "../../cards/cards.ts";
 import { Refused } from "../../refused.ts";
@@ -19,7 +15,7 @@ import {
   withoutLater,
   type Written,
 } from "./later.ts";
-import { partText } from "./parts.ts";
+import { type HandOffPart, partText } from "./parts.ts";
 
 // Handed off split: the parts' cards, made in the backlog, each waiting
 // for the one before, then put in To do (so the builder never sees one in

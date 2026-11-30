@@ -6,14 +6,7 @@
 // shows the estimate with Keep exploring and Build now.
 
 import { Link, useNavigate } from "react-router";
-import {
-  Archive,
-  ChevronLeft,
-  Hammer,
-  Lightbulb,
-  Send,
-  Split,
-} from "lucide-react";
+import { Archive, ChevronLeft, Hammer, Lightbulb, Send } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -29,7 +22,7 @@ import { BoardProblem } from "./board/board-problem";
 import { useLivePrototype } from "./board/live-prototype";
 import { handOffMissing } from "./hand-off-needs";
 import { HandingOff } from "./handing-off";
-import { spanWords } from "./later-row";
+import { SplitButton, spanWords } from "./later-row";
 import { TalkPanel } from "./talk-panel";
 
 export function ExplorationPage({ id }: Readonly<{ id: string }>) {
@@ -288,20 +281,14 @@ function KeptForLater({
         <Lightbulb aria-hidden />
         {t("explore.exploreAgain")}
       </Button>
-      {(kept?.parts?.length ?? 0) > 1 && (
-        <Button
-          variant="ring"
-          size="pill-sm"
-          busy={pending === "split"}
-          disabled={pending !== null || page.handingOff !== null}
-          onClick={() => {
-            press("hand-off", { split: true });
-          }}
-        >
-          <Split aria-hidden />
-          {t("explore.splitIt", { count: kept?.parts?.length ?? 0 })}
-        </Button>
-      )}
+      <SplitButton
+        parts={kept?.parts?.length ?? 0}
+        busy={pending === "split"}
+        disabled={pending !== null || page.handingOff !== null}
+        onPress={() => {
+          press("hand-off", { split: true });
+        }}
+      />
       <Button
         size="pill-sm"
         busy={busy}

@@ -432,7 +432,6 @@ export const syncStateSchema = z.strictObject({
 export type KobbleSignal = z.infer<typeof kobbleSignalSchema>;
 export type Exploration = z.infer<typeof explorationSchema>;
 export type Estimate = z.infer<typeof estimateSchema>;
-export type HandOffPart = z.infer<typeof handOffPartSchema>;
 export type Heard = z.infer<typeof heardSchema>;
 export type KobblePersona = z.infer<typeof kobblePersonaSchema>;
 export type SyncState = z.infer<typeof syncStateSchema>;

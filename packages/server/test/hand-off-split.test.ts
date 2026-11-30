@@ -110,8 +110,9 @@ test("kept for later with parts, Split it makes their cards, each waiting for th
     });
     assert.match(handOffAnswer(kept, 60), /split into 2 smaller cards/);
     const later = factory.store.get("explorations", "X-1")?.later;
-    assert.equal(later?.parts?.length, 2);
-    assert.doesNotMatch(later?.spec ?? "", /SPLIT/);
+    assert.ok(later);
+    assert.equal(later.parts?.length, 2);
+    assert.doesNotMatch(later.spec, /SPLIT/);
 
     const split = await handOff(factory.store, "X-1", recording(done), write, {
       limit: 60,
@@ -124,9 +125,9 @@ test("kept for later with parts, Split it makes their cards, each waiting for th
       "#71 to todo",
       "#72 to todo",
     ]);
-    assert.equal(split.later, false);
+    assert.ok(!split.later);
     assert.deepEqual(
-      !split.later && split.parts?.map((one) => one.number),
+      split.parts?.map((one) => one.number),
       [71, 72],
     );
     assert.match(done.titles[1] ?? "", /· 2: Paying from the kept basket$/);

@@ -225,7 +225,6 @@ export {
   type Board,
   type BoardLink,
   type Estimate,
-  type HandOffPart,
   type Exploration,
   type Heard,
   type KobblePersona,

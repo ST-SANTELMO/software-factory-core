@@ -8,7 +8,6 @@ import {
   type Estimate,
   type Exploration,
   type KobbleStore,
-  type HandOffPart,
   reproText,
 } from "@software-factory/core";
 
@@ -16,7 +15,7 @@ import type { PastBuild } from "../../plugs/work.ts";
 import { Refused } from "../../refused.ts";
 import { estimateLine, overLimit, spanOf, splitEstimate } from "./estimate.ts";
 import type { SpecInput, SpecWriter } from "./spec-writer.ts";
-import { partsOf } from "./parts.ts";
+import { type HandOffPart, partsOf } from "./parts.ts";
 
 // Handed off as a card (or, split, as several: the first is `issue`), or
 // kept for later (over the limit), with the parts it could be split into.
@@ -117,8 +116,10 @@ export function handOffAnswer(handed: HandedOff, limit: number): string {
         : "";
     return `Kept for later: the builder would likely need ${spanOf(handed.estimate)}, longer than the ${String(limit)} minutes the team set in Settings › AI models, Builder. No card is made yet.${split} Tell the team, and ask: ${handed.parts > 0 ? "split it, " : ""}build it now anyway as one card (hand it off again), or keep exploring to make it smaller (the Keep exploring button on the page)? It waits in Explorations › Later until they decide.`;
   }
-  if (handed.parts)
-    return `Handed off split into ${String(handed.parts.length)} cards, in To do, each waiting for the one before: ${handed.parts.map((one) => `#${String(one.number)}`).join(", ")}. The builder builds them one after another. The exploration is closed.`;
+  if (handed.parts) {
+    const cards = handed.parts.map((one) => "#" + String(one.number));
+    return `Handed off split into ${String(cards.length)} cards, in To do, each waiting for the one before: ${cards.join(", ")}. The builder builds them one after another. The exploration is closed.`;
+  }
   const time = handed.estimate
     ? ` The builder will likely need ${spanOf(handed.estimate)}.`
     : "";

@@ -262,7 +262,7 @@
   },
   "splitIt": "Split into {{count}} cards",
   "card": {
-    "title": "Plan card",
+    "title": "The plan so far",
     "areas": {
       "product": "Product",
       "uiux": "UI/UX",
@@ -278,17 +278,19 @@
     "testingNote": "Doodle writes this",
     "testingEmpty": "Doodle adds how the builder checks it.",
     "missing": "Nothing yet: Doodle asks about it.",
-    "proposed": "Proposed:",
-    "agreedLine": "Agreed",
-    "tick": "Tick to agree to it",
-    "question": "Question this line",
-    "questioned": "You questioned it: Doodle takes it up next.",
-    "agree_one": "Agree to {{count}} line",
-    "agree_other": "Agree to {{count}} lines",
+    "proposed": "Doodle’s idea",
+    "questioned": "Asked",
     "noEstimate": "No estimate yet: Doodle gives one as the card takes shape.",
     "estimate": "About {{span}} of building.",
-    "parts_one": "Over your limit: {{count}} part.",
-    "parts_other": "Over your limit: split into {{count}} parts.",
-    "chat": "Chat"
+    "open": "Plan",
+    "about": "What the builder will get. Doodle writes it while you talk; click a line to change it.",
+    "looksRight": "Looks right",
+    "close": "Close",
+    "fine": "Fine",
+    "change": "Change",
+    "ask": "Ask Doodle",
+    "send": "Tell Doodle",
+    "cancel": "Cancel",
+    "changeLabel": "How should it change?"
   }
 }

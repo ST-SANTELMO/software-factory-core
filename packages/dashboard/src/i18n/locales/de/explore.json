@@ -262,7 +262,7 @@
   },
   "splitIt": "In {{count}} Karten teilen",
   "card": {
-    "title": "Plankarte",
+    "title": "Der Plan bisher",
     "areas": {
       "product": "Produkt",
       "uiux": "UI/UX",
@@ -278,17 +278,19 @@
     "testingNote": "Schreibt Doodle",
     "testingEmpty": "Doodle ergänzt, wie der Builder es prüft.",
     "missing": "Noch nichts: Doodle fragt danach.",
-    "proposed": "Vorschlag:",
-    "agreedLine": "Vereinbart",
-    "tick": "Ankreuzen, um zuzustimmen",
-    "question": "Diese Zeile hinterfragen",
-    "questioned": "Du hast sie hinterfragt: Doodle greift sie als Nächstes auf.",
-    "agree_one": "{{count}} Zeile zustimmen",
-    "agree_other": "{{count}} Zeilen zustimmen",
+    "proposed": "Doodles Idee",
+    "questioned": "Gefragt",
     "noEstimate": "Noch keine Schätzung: Doodle gibt eine, sobald die Karte Form annimmt.",
     "estimate": "Etwa {{span}} Bauzeit.",
-    "parts_one": "Über deinem Limit: {{count}} Teil.",
-    "parts_other": "Über deinem Limit: in {{count}} Teile aufgeteilt.",
-    "chat": "Chat"
+    "open": "Plan",
+    "about": "Was der Builder bekommt. Doodle schreibt ihn, während ihr redet; klicke auf eine Zeile, um sie zu ändern.",
+    "looksRight": "Passt so",
+    "close": "Schließen",
+    "fine": "Passt",
+    "change": "Ändern",
+    "ask": "Doodle fragen",
+    "send": "Doodle sagen",
+    "cancel": "Abbrechen",
+    "changeLabel": "Wie soll es sich ändern?"
   }
 }

@@ -3,7 +3,7 @@
 // bubble, the newest in view), its
 // reply while it writes, what it is doing, why it could not answer, and a
 // box to talk to it. It changes the board while it talks. The panel it
-// sits in, with the plan card as its second tab: side-panel.tsx.
+// sits in: side-panel.tsx.
 
 import { Mic } from "lucide-react";
 import { useEffect, useRef, useState } from "react";

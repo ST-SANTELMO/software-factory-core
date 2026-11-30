@@ -88,8 +88,8 @@ Not possible yet: arrows drawn between two cards, and words inside a sketch.
 
 ## The plan card
 
-Beside the board, in the chat panel's second tab (the chat shows first),
-the team sees the **plan card**: what the builder will get at hand-off, written by Doodle while the
+A small **Plan** button in the top bar (a dot per part for how far it is)
+opens the **plan card** in a popup: what the builder will get at hand-off, written by Doodle while the
 team talks ([decision 0017](../../decisions/0017-plan-card-written-while-talking.md)).
 It has four parts: **Product** (what it is for, for whom, what changes),
 **UI/UX** (screens, flow, words, states), **Tech** (data, services, where
@@ -105,11 +105,11 @@ marks on each exploration.
   (and, over the team's limit, two to five parts). Its instructions show
   the card every turn with what is still open: its one question goes to
   the biggest gap once the topic at hand is settled.
-- On the card the team ticks proposed lines and agrees to them at once, or
-  questions any line ("?"); Doodle hears it with their next words and
-  takes a questioned line up first (`POST /api/kobble/explorations/card`).
-- The tab shows three small dots, one per part, so the gaps show while
-  the chat is open.
+- In the popup a click on a line opens what can be done with it: **Fine**
+  (a line Doodle proposed), **Change** (a few words, said to Doodle at
+  once) and **Ask Doodle** (Doodle takes it up with the next words);
+  **Looks right** accepts all of Doodle's ideas
+  (`POST /api/kobble/explorations/card`). No checkboxes.
 
 It is kept beside the board as `card.json` (`planCardSchema`, core
 `kobble/plan.ts`), and shared through git like the board.

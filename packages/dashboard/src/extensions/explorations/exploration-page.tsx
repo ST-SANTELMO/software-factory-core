@@ -1,6 +1,7 @@
 // One exploration: a bar at the top (back, its title, Drop, Hand off the
 // agreed prototype), the canvas the kobold and the team work on (left), and
-// the conversation with the kobold beside its plan card (right, two tabs). Opening one that waits starts
+// the conversation with the kobold (right). The plan so far opens from a
+// small Plan button in the top bar. Opening one that waits starts
 // it, and its prototype runs on the board by itself. Handed off or dropped,
 // it closes; kept for later (longer to build than the team's limit), it
 // shows the estimate with Keep exploring and Build now.
@@ -23,6 +24,7 @@ import { useLivePrototype } from "./board/live-prototype";
 import { handOffMissing } from "./hand-off-needs";
 import { HandingOff } from "./handing-off";
 import { SplitButton, spanWords } from "./later-row";
+import { PlanButton } from "./plan-dialog";
 import { TalkPanel } from "./side-panel";
 
 export function ExplorationPage({ id }: Readonly<{ id: string }>) {
@@ -221,6 +223,7 @@ function TopBar({
       )}
       {open ? (
         <>
+          <PlanButton page={page} />
           <Button
             variant="ring"
             size="pill-sm"

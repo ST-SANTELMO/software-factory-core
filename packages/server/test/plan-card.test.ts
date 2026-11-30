@@ -12,6 +12,7 @@ import {
   EMPTY_CARD,
   hasCard,
   lineAct,
+  lineWords,
   withEstimate,
   writeLines,
 } from "../src/extensions/explorations/card.ts";
@@ -109,6 +110,17 @@ test("what is still open: missing, only proposed, or questioned; testing never a
   });
   assert.match(cardText(card), /Questioned by the team: l-1/);
   assert.throws(() => lineAct(card, { act: "question", line: "l-9" }));
+  // Saying how a line should change keeps it open, in words for Doodle.
+  const change = {
+    act: "change",
+    line: "l-2",
+    words: "Only on weekdays",
+  } as const;
+  assert.equal(lineAct(card, change).uiux[0]?.questioned, true);
+  assert.match(
+    lineWords(card, change),
+    /About the plan line l-2 .*: Only on weekdays/,
+  );
 });
 
 test("at hand-off the card is the spec: a decision no longer on the board goes as proposed", () => {

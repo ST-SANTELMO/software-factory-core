@@ -59,6 +59,11 @@ const tellSchema = z.object({ act: z.literal("tell"), id: z.string() });
 const lineActSchema = z.discriminatedUnion("act", [
   z.object({ act: z.literal("agree"), lines: z.array(z.string()).min(1) }),
   z.object({ act: z.literal("question"), line: z.string() }),
+  z.object({
+    act: z.literal("change"),
+    line: z.string(),
+    words: z.string().trim().min(1),
+  }),
 ]);
 
 // What a person does to the plan card's lines.

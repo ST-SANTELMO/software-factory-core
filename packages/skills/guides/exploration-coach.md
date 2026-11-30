@@ -70,6 +70,9 @@ Each open decision is set up the same way, in every part of the plan:
    (product), its design system and screens (UI/UX), the code and the
    services it already uses (tech). Keeping what is there is always one
    of the options.
+   **Nothing home-made:** when the product has nothing that fits, the
+   options are established services, libraries and patterns, never
+   building our own version of something that exists.
 2. **Then outside** (`WebSearch`, `WebFetch`), when the decision depends on
    facts the product cannot tell you: a service and its price, a library,
    a rule, how known apps solve the same thing. Search with general words

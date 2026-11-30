@@ -263,7 +263,7 @@
   },
   "splitIt": "Dividi in {{count}} schede",
   "card": {
-    "title": "Scheda del piano",
+    "title": "Il piano finora",
     "areas": {
       "product": "Prodotto",
       "uiux": "UI/UX",
@@ -279,19 +279,19 @@
     "testingNote": "Lo scrive Doodle",
     "testingEmpty": "Doodle aggiunge come il builder lo verifica.",
     "missing": "Ancora niente: Doodle lo chiederà.",
-    "proposed": "Proposto:",
-    "agreedLine": "Concordato",
-    "tick": "Spunta per approvarlo",
-    "question": "Metti in dubbio questa riga",
-    "questioned": "L’hai messa in dubbio: Doodle la riprende subito.",
-    "agree_one": "Approva {{count}} riga",
-    "agree_other": "Approva {{count}} righe",
+    "proposed": "Idea di Doodle",
+    "questioned": "Chiesto",
     "noEstimate": "Ancora nessuna stima: Doodle la dà quando la scheda prende forma.",
     "estimate": "Circa {{span}} di costruzione.",
-    "parts_one": "Oltre il tuo limite: {{count}} parte.",
-    "parts_other": "Oltre il tuo limite: divisa in {{count}} parti.",
-    "agree_many": "Approva {{count}} righe",
-    "parts_many": "Oltre il tuo limite: divisa in {{count}} parti.",
-    "chat": "Chat"
+    "open": "Piano",
+    "about": "Ciò che riceverà il builder. Doodle lo scrive mentre parlate; clicca una riga per cambiarla.",
+    "looksRight": "Va bene così",
+    "close": "Chiudi",
+    "fine": "Va bene",
+    "change": "Cambia",
+    "ask": "Chiedi a Doodle",
+    "send": "Dillo a Doodle",
+    "cancel": "Annulla",
+    "changeLabel": "Come dovrebbe cambiare?"
   }
 }

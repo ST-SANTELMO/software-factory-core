@@ -150,9 +150,12 @@ export function withEstimate(
   return next;
 }
 
-// What a person does to a line on the page: agree to it, or question it.
+// What a person does to a line on the page: agree to it, question it, or
+// say how it should change (then said in the conversation at once).
 export type LineAct =
-  { act: "agree"; lines: string[] } | { act: "question"; line: string };
+  | { act: "agree"; lines: string[] }
+  | { act: "question"; line: string }
+  | { act: "change"; line: string; words: string };
 
 export function lineAct(card: PlanCard, act: LineAct): PlanCard {
   const ids = act.act === "agree" ? act.lines : [act.line];
@@ -162,7 +165,7 @@ export function lineAct(card: PlanCard, act: LineAct): PlanCard {
     next[area] = card[area].map((one) => {
       if (!ids.includes(one.id)) return one;
       found += 1;
-      if (act.act === "question") return { ...one, questioned: true };
+      if (act.act !== "agree") return { ...one, questioned: true };
       const agreed: PlanLine = { id: one.id, text: one.text, agreed: true };
       return { ...agreed, from: "talk" };
     });
@@ -176,6 +179,8 @@ export function lineWords(card: PlanCard, act: LineAct): string {
     PLAN_AREAS.flatMap((area) => card[area]).find((one) => one.id === id)
       ?.text ?? id;
   const named = (id: string) => id + " (“" + text(id) + "”)";
+  if (act.act === "change")
+    return `About the plan line ${named(act.line)}: ${act.words}`;
   if (act.act === "question") return "questioned card line " + named(act.line);
   return "agreed to card lines " + act.lines.map(named).join(", ");
 }

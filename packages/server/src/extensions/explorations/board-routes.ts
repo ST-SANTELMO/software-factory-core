@@ -29,11 +29,15 @@ export function boardRoutes(
     "POST /api/kobble/explorations/board": button((body) => {
       personActs(store(), talks, id(body), body);
     }),
-    // A person agrees to lines of the plan card, or questions one: the
-    // kobold hears it with their next words.
+    // A person agrees to lines of the plan card or questions one (the
+    // kobold hears it with their next words), or says how one should
+    // change (said in the conversation at once).
     "POST /api/kobble/explorations/card": button((body) => {
       const on = id(body);
-      talks.personDid(on, cardActDone(store(), on, lineActOf(body)));
+      const act = lineActOf(body);
+      const words = cardActDone(store(), on, act);
+      if (act.act === "change") void talks.say(on, words);
+      else talks.personDid(on, words);
     }),
     "POST /api/kobble/explorations/picture": button((body) => ({
       thing: addPicture(store(), talks, id(body), body),

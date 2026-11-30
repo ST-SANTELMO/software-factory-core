@@ -46,7 +46,7 @@
   "handOffMissing": {
     "prototype": "Einigt euch zuerst auf den Prototyp, mit seiner Variante: die Fabrik baut daraus. Oder bittet Doodle, ihn vom Board zu nehmen, wenn ihr ihn nicht bauen wollt.",
     "variant": "Der Prototyp ist beschlossen, aber nicht welche Variante gebaut wird: wählt eine.",
-    "something": "Noch nichts ist beschlossen: einigt euch zuerst auf eine Wahl oder eine Notiz auf dem Board."
+    "something": "Noch nichts entschieden: wähle eine Option auf dem Board oder lege etwas im Plan fest."
   },
   "handingOff": "Übergebe…",
   "handOffNotOnBoard": "Das Issue #{{number}} wurde angelegt, steht nach dem Warten aber nicht auf dem Board: GitHub hat es nicht hinzugefügt. Fügt es von Hand zum Board hinzu, oder übergebt noch einmal: Es geht mit diesem Issue weiter.",
@@ -279,7 +279,7 @@
     "testingEmpty": "Doodle ergänzt, wie der Builder es prüft.",
     "missing": "Noch nichts: Doodle fragt danach.",
     "proposed": "Doodles Idee",
-    "questioned": "Gefragt",
+    "questioned": "Wartet auf Doodle",
     "noEstimate": "Noch keine Schätzung: Doodle gibt eine, sobald die Karte Form annimmt.",
     "estimate": "Etwa {{span}} Bauzeit.",
     "open": "Plan",

@@ -15,7 +15,8 @@ import type { useBoardDo } from "./board/frame";
 export type Line = NonNullable<ExplorationPage["card"]>["product"][number];
 type Act = ReturnType<typeof useBoardDo>;
 
-const TAG = "ml-1.5 rounded-md bg-surface px-1.5 py-px text-[11px] font-medium";
+const TAG =
+  "ml-1.5 inline-block whitespace-nowrap rounded-md bg-surface px-1.5 py-px text-[11px] font-medium";
 
 export function PlanLine({
   line,

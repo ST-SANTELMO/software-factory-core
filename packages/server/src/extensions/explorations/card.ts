@@ -180,7 +180,7 @@ export function lineWords(card: PlanCard, act: LineAct): string {
       ?.text ?? id;
   const named = (id: string) => id + " (“" + text(id) + "”)";
   if (act.act === "change")
-    return `About the plan line ${named(act.line)}: ${act.words}`;
+    return `About “${text(act.line)}” in the plan: ${act.words}`;
   if (act.act === "question") return "questioned card line " + named(act.line);
   return "agreed to card lines " + act.lines.map(named).join(", ");
 }
@@ -229,6 +229,14 @@ export function cardText(card: PlanCard | null): string {
         ]
       : []),
   ].join("\n");
+}
+
+// Whether the team decided anything on the card.
+export function hasDecided(card: PlanCard | null): boolean {
+  return (
+    card !== null &&
+    ASKED_AREAS.some((area) => card[area].some((one) => one.agreed))
+  );
 }
 
 // Whether the kobold has written anything on the card.

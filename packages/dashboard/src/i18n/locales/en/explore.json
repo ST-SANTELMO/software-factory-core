@@ -46,7 +46,7 @@
   "handOffMissing": {
     "prototype": "Agree on the prototype first, with its variant: the factory builds from it. Or ask Doodle to take it off the board if you do not want it built.",
     "variant": "The prototype is agreed, but not which variant to build: choose one.",
-    "something": "Nothing is agreed yet: agree on a choice or a note on the board first."
+    "something": "Nothing is decided yet: pick an option on the board, or settle something in the plan."
   },
   "handingOff": "Handing off…",
   "handOffNotOnBoard": "Issue #{{number}} was made, but it is not on the board after waiting for GitHub to add it. Add it to the board by hand, or hand off again: it carries on with that issue.",
@@ -279,7 +279,7 @@
     "testingEmpty": "Doodle adds how the builder checks it.",
     "missing": "Nothing yet: Doodle asks about it.",
     "proposed": "Doodle’s idea",
-    "questioned": "Asked",
+    "questioned": "Waiting for Doodle",
     "noEstimate": "No estimate yet: Doodle gives one as the card takes shape.",
     "estimate": "About {{span}} of building.",
     "open": "Plan",

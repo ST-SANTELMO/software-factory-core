@@ -4,7 +4,10 @@ import { test } from "node:test";
 import type { Board, KobbleStore } from "@software-factory/core";
 
 import type { Cards } from "../src/cards/cards.ts";
-import { handOff } from "../src/extensions/explorations/actions.ts";
+import {
+  handOff,
+  prototypeToHandOff,
+} from "../src/extensions/explorations/actions.ts";
 import {
   areasOf,
   cardSpec,
@@ -119,7 +122,7 @@ test("what is still open: missing, only proposed, or questioned; testing never a
   assert.equal(lineAct(card, change).uiux[0]?.questioned, true);
   assert.match(
     lineWords(card, change),
-    /About the plan line l-2 .*: Only on weekdays/,
+    /About “Unsubscribe link in each email” in the plan: Only on weekdays/,
   );
 });
 
@@ -209,4 +212,14 @@ test("the hand-off reads the card the kobold wrote", async () => {
   } finally {
     factory.close();
   }
+});
+
+test("without a prototype, a picked option or a decision in the plan is enough to hand off", () => {
+  const plain = {
+    things: [{ ...board.things[0], agreed: false, chosen: null }],
+    links: [],
+  } as unknown as Board;
+  assert.throws(() => prototypeToHandOff(plain), /Nothing is decided yet/);
+  assert.equal(prototypeToHandOff(plain, [], true), undefined);
+  assert.equal(prototypeToHandOff(board), undefined);
 });

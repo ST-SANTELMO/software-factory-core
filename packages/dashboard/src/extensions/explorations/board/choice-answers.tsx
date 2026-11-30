@@ -48,6 +48,14 @@ export function ChoiceAnswer({
   act,
 }: Readonly<{ thing: Choice; act: Act }>) {
   const t = useTranslation().t;
+  // The answer last told: Tell Doodle shows again once it changes.
+  const given = JSON.stringify([
+    thing.picked,
+    thing.scope,
+    thing.order,
+    thing.amount?.value,
+  ]);
+  const [told, setTold] = useState<string | null>(null);
   const answer = (given: Record<string, unknown>) =>
     act("board", { do: { act: "answer", id: thing.id, ...given } });
   return (
@@ -56,12 +64,15 @@ export function ChoiceAnswer({
       {thing.mode === "scope" && <Scoped thing={thing} answer={answer} />}
       {thing.mode === "order" && <Ordered thing={thing} answer={answer} />}
       {thing.mode === "amount" && <Amount thing={thing} answer={answer} />}
-      {answeredYet(thing) && (
+      {answeredYet(thing) && told !== given && (
         <Button
           variant="ring"
           size="pill-sm"
           className="justify-self-start"
-          onClick={() => act("board", { do: { act: "tell", id: thing.id } })}
+          onClick={async () => {
+            await act("board", { do: { act: "tell", id: thing.id } });
+            setTold(given);
+          }}
         >
           <MessageSquare aria-hidden />
           {t("explore.board.tellDoodle")}
@@ -80,6 +91,9 @@ function OptionWords({
   return (
     <span className="grid min-w-0 flex-1 text-left">
       <span className="font-medium">
+        <span className="mr-1.5 text-[11px] font-semibold text-wash-foreground">
+          {option.key}
+        </span>
         {option.name}
         {thing.recommended === option.key && (
           <span className="ml-1.5 text-[11px] font-medium text-wash-foreground">

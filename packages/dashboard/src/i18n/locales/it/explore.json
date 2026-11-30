@@ -46,7 +46,7 @@
   "handOffMissing": {
     "prototype": "Prima accordatevi sul prototipo, con la sua variante: la fabbrica costruisce da quello. Oppure chiedete a Doodle di toglierlo dalla lavagna se non volete costruirlo.",
     "variant": "Il prototipo è concordato, ma non quale variante costruire: sceglietene una.",
-    "something": "Non c'è ancora nulla di concordato: accordatevi prima su una scelta o una nota della bacheca."
+    "something": "Non è ancora deciso niente: scegli un’opzione sulla lavagna o fissa qualcosa nel piano."
   },
   "handingOff": "Consegno…",
   "handOffNotOnBoard": "L'issue #{{number}} è stata creata, ma dopo l'attesa non è sulla bacheca: GitHub non l'ha aggiunta. Aggiungetela a mano alla bacheca, oppure consegnate di nuovo: si prosegue con quell'issue.",
@@ -280,7 +280,7 @@
     "testingEmpty": "Doodle aggiunge come il builder lo verifica.",
     "missing": "Ancora niente: Doodle lo chiederà.",
     "proposed": "Idea di Doodle",
-    "questioned": "Chiesto",
+    "questioned": "Aspetta Doodle",
     "noEstimate": "Ancora nessuna stima: Doodle la dà quando la scheda prende forma.",
     "estimate": "Circa {{span}} di costruzione.",
     "open": "Piano",

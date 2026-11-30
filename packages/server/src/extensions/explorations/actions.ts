@@ -16,6 +16,7 @@ import type { Cards } from "../../cards/cards.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { PastBuild } from "../../plugs/work.ts";
+import { hasDecided } from "./card.ts";
 import { chosenVariant, handoffText, type Made } from "./handoff-text.ts";
 import {
   cardText,
@@ -164,7 +165,11 @@ export async function handOff(
   more: HandOffMore = {},
 ): Promise<HandedOff> {
   const exploration = open(store, id);
-  const agreed = madeToHandOff(store.board(id), more.unmade);
+  const agreed = madeToHandOff(
+    store.board(id),
+    more.unmade,
+    hasDecided(store.card(id)),
+  );
   const connected = cards();
   const written = await specOf(store, exploration, agreed, write, more);
   const later = keepForLater(
@@ -237,7 +242,11 @@ async function specOf(
     },
     more.past,
   );
-  const now = madeToHandOff(store.board(exploration.id), more.unmade);
+  const now = madeToHandOff(
+    store.board(exploration.id),
+    more.unmade,
+    hasDecided(store.card(exploration.id)),
+  );
   if (agreedOf(now) !== agreedOf(agreed))
     throw new Refused(
       "What is agreed on the board changed while the spec was written: hand it off again.",
@@ -252,21 +261,34 @@ async function specOf(
 export function prototypeToHandOff(
   board: Board,
   unmade: string[] = [],
+  // Something decided on the plan card counts as agreed too.
+  planned = false,
 ): Made | undefined {
   const made = board.things.filter(
     (one): one is Made => one.kind === "prototype" && !unmade.includes(one.key),
   );
   const agreed = made.find((one) => one.agreed);
   if (made.length > 0 && !agreed) throw agreeFirst(made);
-  if (agreed && (agreed.variants?.length ?? 0) > 1 && !chosenVariant(agreed))
+  if (agreed) return withVariant(agreed);
+  if (!planned && !board.things.some(decided))
+    throw new Refused(
+      "Nothing is decided yet: pick an option on the board, or settle something in the plan.",
+    );
+  return undefined;
+}
+
+// The agreed prototype, refused while its variant is still to be chosen.
+function withVariant(agreed: Made): Made {
+  if ((agreed.variants?.length ?? 0) > 1 && !chosenVariant(agreed))
     throw new Refused(
       `Say which variant of prototype ${agreed.key} is to be built first.`,
     );
-  if (!agreed && !board.things.some((one) => one.agreed))
-    throw new Refused(
-      "Agree to what is to be built first: a prototype, or the choices and notes on the board.",
-    );
   return agreed;
+}
+
+// Agreed on the board, or a choice the team picked.
+function decided(thing: Board["things"][number]): boolean {
+  return thing.agreed || (thing.kind === "choice" && thing.chosen !== null);
 }
 
 // No prototype agreed on: which to agree, or to have Doodle take them off.
@@ -281,8 +303,9 @@ function agreeFirst(made: Made[]): Refused {
 function madeToHandOff(
   board: Board,
   unmade: ((board: Board) => string[]) | undefined,
+  planned = false,
 ): Made | undefined {
-  return prototypeToHandOff(board, unmade ? unmade(board) : []);
+  return prototypeToHandOff(board, unmade ? unmade(board) : [], planned);
 }
 
 function agreedOf(made: Made | undefined): string {

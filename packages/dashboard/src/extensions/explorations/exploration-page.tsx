@@ -158,7 +158,10 @@ function HandOffButton({
   // What the board still lacks, said next to the button: a switched-off
   // button shows no tooltip, so the words are on the page. Prototypes never
   // made are left out, as the server leaves them out.
-  const missing = handOffMissing(board.things, page.unmade);
+  const planned = (["product", "uiux", "tech"] as const).some((area) =>
+    page.card?.[area].some((one) => one.agreed),
+  );
+  const missing = handOffMissing(board.things, page.unmade, planned);
   const busy =
     pending === "hand-off" || (page.handingOff !== null && pending !== "split");
   const handOffWords = key

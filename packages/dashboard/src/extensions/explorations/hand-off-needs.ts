@@ -11,6 +11,8 @@ export type Missing = "prototype" | "variant" | "something";
 export function handOffMissing(
   things: readonly Thing[],
   unmade: readonly string[] = [],
+  // Something the team decided on the plan card.
+  planned = false,
 ): Missing | null {
   const made = things.filter(
     (one): one is Extract<Thing, { kind: "prototype" }> =>
@@ -24,6 +26,10 @@ export function handOffMissing(
     const several = (agreed.variants?.length ?? 0) > 1;
     return several && !agreed.variant ? "variant" : null;
   }
-  // An idea that changes no screen: its agreed choices, notes or diagrams.
-  return things.some((one) => one.agreed) ? null : "something";
+  // An idea that changes no screen: its agreed or picked choices, notes or
+  // diagrams, or what the plan card says was decided.
+  const decided = things.some(
+    (one) => one.agreed || (one.kind === "choice" && one.chosen !== null),
+  );
+  return decided || planned ? null : "something";
 }

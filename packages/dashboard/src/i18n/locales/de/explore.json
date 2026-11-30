@@ -46,7 +46,7 @@
   "handOffMissing": {
     "prototype": "Einigt euch zuerst auf den Prototyp, mit seiner Variante: die Fabrik baut daraus. Oder bittet Doodle, ihn vom Board zu nehmen, wenn ihr ihn nicht bauen wollt.",
     "variant": "Der Prototyp ist beschlossen, aber nicht welche Variante gebaut wird: wählt eine.",
-    "something": "Noch nichts ist beschlossen: einigt euch zuerst auf eine Wahl oder eine Notiz auf dem Board."
+    "something": "Noch nichts entschieden: wähle eine Option auf dem Board oder lege etwas im Plan fest."
   },
   "handingOff": "Übergebe…",
   "handOffNotOnBoard": "Das Issue #{{number}} wurde angelegt, steht nach dem Warten aber nicht auf dem Board: GitHub hat es nicht hinzugefügt. Fügt es von Hand zum Board hinzu, oder übergebt noch einmal: Es geht mit diesem Issue weiter.",
@@ -181,7 +181,19 @@
       "takenInHint": "Doodle hat das aufgenommen. Es kann es verschieben, aber nie umschreiben oder löschen: nur du kannst das.",
       "remove": "Vom Board entfernen (nur du kannst das)"
     },
-    "onlyFilesAndLinks": "Auf das Board können nur Dateien und Webadressen."
+    "onlyFilesAndLinks": "Auf das Board können nur Dateien und Webadressen.",
+    "tellDoodle": "Doodle sagen",
+    "scope": {
+      "now": "Jetzt",
+      "later": "Später",
+      "not": "Nicht"
+    },
+    "moveUp": "{{name}} nach oben",
+    "moveDown": "{{name}} nach unten",
+    "pickAmount": "Wert wählen",
+    "amount": "{{value}} {{unit}}",
+    "decides": "Entscheidet: {{area}}",
+    "checked": "gelesen am {{day}}"
   },
   "doing": {
     "start": "Sich bereit machen",
@@ -196,7 +208,7 @@
     "find-screens": "Die Bildschirme suchen",
     "search": "Suchen, wo das passiert",
     "look-around": "Sich im Produkt umsehen",
-    "look-up": "Etwas nachschlagen",
+    "look-up": "Online nachsehen",
     "helper": "Einen Helfer fragen",
     "unknown": "Sich im Produkt umsehen",
     "draw": "Auf dem Board zeichnen",
@@ -248,5 +260,37 @@
     "prototype_made": "Tinker hat den Prototyp fertig",
     "prototype_failed": "Tinker konnte den Prototyp nicht bauen"
   },
-  "splitIt": "In {{count}} Karten teilen"
+  "splitIt": "In {{count}} Karten teilen",
+  "card": {
+    "title": "Der Plan bisher",
+    "areas": {
+      "product": "Produkt",
+      "uiux": "UI/UX",
+      "tech": "Technik",
+      "testing": "Testen"
+    },
+    "state": {
+      "agreed": "Vereinbart",
+      "proposed": "Bisher vorgeschlagen",
+      "missing": "Noch nicht besprochen"
+    },
+    "stateSr": ", {{state}}",
+    "testingNote": "Schreibt Doodle",
+    "testingEmpty": "Doodle ergänzt, wie der Builder es prüft.",
+    "missing": "Noch nichts: Doodle fragt danach.",
+    "proposed": "Doodles Idee",
+    "questioned": "Wartet auf Doodle",
+    "noEstimate": "Noch keine Schätzung: Doodle gibt eine, sobald die Karte Form annimmt.",
+    "estimate": "Etwa {{span}} Bauzeit.",
+    "open": "Plan",
+    "about": "Was der Builder bekommt. Doodle schreibt ihn, während ihr redet; klicke auf eine Zeile, um sie zu ändern.",
+    "looksRight": "Passt so",
+    "close": "Schließen",
+    "fine": "Passt",
+    "change": "Ändern",
+    "ask": "Doodle fragen",
+    "send": "Doodle sagen",
+    "cancel": "Abbrechen",
+    "changeLabel": "Wie soll es sich ändern?"
+  }
 }

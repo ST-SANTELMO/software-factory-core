@@ -5,6 +5,7 @@
 //   signals/S-0001.json
 //   explorations/X-1/exploration.json
 //   explorations/X-1/board.json         its canvas
+//   explorations/X-1/card.json          its plan card, written while talking
 //   explorations/X-1/conversation.md    the talk with the kobold
 //   explorations/X-1/handoff.md         written when it is handed off
 //   explorations/X-1/world.json         the made-up world its prototypes share
@@ -45,6 +46,11 @@ import {
   IGNORED_TEST_SHOTS,
   ignoreSignals,
 } from "./ignored.ts";
+import {
+  readExplorationFile,
+  saveExplorationFile,
+} from "./exploration-files.ts";
+import { type PlanCard, planCardSchema } from "./plan.ts";
 import { readPosition, savePosition } from "./read-position.ts";
 import {
   BOARD_FILE_NAME,
@@ -92,6 +98,7 @@ const NAMED: Record<KobbleKind, string> = {
 };
 
 const BOARD_FILE = "board.json";
+const CARD_FILE = "card.json";
 // The folders of what a person put on a board, and the names kept there.
 type OwnFolder = "pictures" | "files";
 const OWN_NAMES: Record<OwnFolder, RegExp> = {
@@ -187,54 +194,39 @@ export class KobbleStore {
 
   // An exploration's canvas; an empty one before anything is on it.
   board(id: string): Board {
-    const file = join(this.root, "explorations", id, BOARD_FILE);
-    if (!existsSync(file)) return EMPTY_BOARD;
-    const name = `explorations/${id}/${BOARD_FILE}`;
-    const data = readJson(file, name);
     // A board in the first shape is read as it is now (board-shape.ts).
-    const parsed = boardSchema.safeParse(
-      fromEarlier(data) ?? fromVersions(data) ?? data,
+    const now = (data: unknown) =>
+      fromEarlier(data) ?? fromVersions(data) ?? data;
+    return (
+      readExplorationFile(this.root, id, BOARD_FILE, boardSchema, now) ??
+      EMPTY_BOARD
     );
-    if (!parsed.success)
-      throw new KobbleRefused(
-        `${name} does not fit: ${z.prettifyError(parsed.error)}`,
-      );
-    return parsed.data;
   }
 
   saveBoard(id: string, board: Board): Board {
     this.explorationOrRefuse(id);
-    const parsed = boardSchema.safeParse(board);
-    if (!parsed.success)
-      throw new KobbleRefused(
-        `The board does not fit: ${z.prettifyError(parsed.error)}`,
-      );
-    writeAtomically(
-      join(this.root, "explorations", id, BOARD_FILE),
-      parsed.data,
-    );
-    return parsed.data;
+    return saveExplorationFile(this.root, id, BOARD_FILE, boardSchema, board);
+  }
+
+  // An exploration's plan card; none before the kobold wrote a line.
+  card(id: string): PlanCard | null {
+    return readExplorationFile(this.root, id, CARD_FILE, planCardSchema);
+  }
+
+  saveCard(id: string, card: PlanCard): PlanCard {
+    this.explorationOrRefuse(id);
+    return saveExplorationFile(this.root, id, CARD_FILE, planCardSchema, card);
   }
 
   // The made-up world an exploration's prototypes share; none before it
   // started.
   world(id: string): World | null {
-    const file = join(this.root, "explorations", id, WORLD_FILE);
-    if (!existsSync(file)) return null;
-    const name = `explorations/${id}/${WORLD_FILE}`;
-    const parsed = worldSchema.safeParse(readJson(file, name));
-    if (!parsed.success)
-      throw new KobbleRefused(
-        `${name} does not fit: ${z.prettifyError(parsed.error)}`,
-      );
-    return parsed.data;
+    return readExplorationFile(this.root, id, WORLD_FILE, worldSchema);
   }
 
   saveWorld(id: string, world: World): World {
     this.explorationOrRefuse(id);
-    const saved = worldSchema.parse(world);
-    writeAtomically(join(this.root, "explorations", id, WORLD_FILE), saved);
-    return saved;
+    return saveExplorationFile(this.root, id, WORLD_FILE, worldSchema, world);
   }
 
   conversation(id: string): Conversation {

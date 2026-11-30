@@ -1,5 +1,8 @@
 # Writing the spec at hand-off
 
+(The explorer writes the plan card while the team talks; this guide writes
+the card only for an exploration that has none, from before.)
+
 An exploration was agreed: the team talked it through with the explorer,
 tried prototypes and agreed on one. Now it goes to the factory as a card.
 You write that card: a short card with what was planned, at the level of

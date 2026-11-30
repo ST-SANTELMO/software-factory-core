@@ -1,5 +1,6 @@
 // What a person does on an exploration's board: move a thing, mark it agreed
-// or a sketch, choose an option, change a picture's title, remove what they
+// or a sketch, choose an option, answer a choice in its own way (and tell
+// the kobold the answer), change a picture's title, remove what they
 // put there, and add a picture (pasted or dragged in). The kobold hears of
 // it with their next words, except a picked option, which is said in the
 // conversation at once. The things they attach to what they say. Notes,
@@ -12,6 +13,8 @@ import { Refused } from "../../refused.ts";
 import { type Act, personWords } from "./board-acts.ts";
 import { savePictureData } from "./board-pictures.ts";
 import { newId, thingOf, withThing } from "./board-things.ts";
+import type { LineAct } from "./card.ts";
+import { answerWords } from "./choice-modes.ts";
 import type { ExplorationTalks } from "./talks.ts";
 
 const actSchema = z.discriminatedUnion("act", [
@@ -39,7 +42,37 @@ const actSchema = z.discriminatedUnion("act", [
     id: z.string(),
     title: z.string().min(1),
   }),
+  // A choice answered in its own way (choice-modes.ts).
+  z.object({
+    act: z.literal("answer"),
+    id: z.string(),
+    picked: z.array(z.string()).optional(),
+    scope: z.record(z.string(), z.string()).optional(),
+    order: z.array(z.string()).optional(),
+    value: z.number().nullable().optional(),
+  }),
 ]);
+
+// "Tell Doodle": the answer given on a choice, said in the conversation.
+const tellSchema = z.object({ act: z.literal("tell"), id: z.string() });
+
+const lineActSchema = z.discriminatedUnion("act", [
+  z.object({ act: z.literal("agree"), lines: z.array(z.string()).min(1) }),
+  z.object({ act: z.literal("question"), line: z.string() }),
+  z.object({
+    act: z.literal("change"),
+    line: z.string(),
+    words: z.string().trim().min(1),
+  }),
+]);
+
+// What a person does to the plan card's lines.
+export function lineActOf(body: unknown): LineAct {
+  const parsed = lineActSchema.safeParse((body as { do?: unknown } | null)?.do);
+  if (!parsed.success)
+    throw new Refused("That is not something the card does.");
+  return parsed.data;
+}
 
 export function personActs(
   store: KobbleStore,
@@ -47,7 +80,13 @@ export function personActs(
   id: string,
   body: unknown,
 ): void {
-  const parsed = actSchema.safeParse((body as { do?: unknown } | null)?.do);
+  const asked = (body as { do?: unknown } | null)?.do;
+  const tell = tellSchema.safeParse(asked);
+  if (tell.success) {
+    void talks.say(id, toldWords(store, id, tell.data.id));
+    return;
+  }
+  const parsed = actSchema.safeParse(asked);
   if (!parsed.success)
     throw new Refused("That is not something the board does.");
   const act: Act = parsed.data;
@@ -76,6 +115,15 @@ function pickedWords(act: Act, board: ReturnType<KobbleStore["board"]>) {
   if (choice?.kind !== "choice") return null;
   const option = choice.options.find((one) => one.key === act.option);
   return option ? `I pick ${option.key}: ${option.name}.` : null;
+}
+
+// "My answer on “How long before pickup?”: 2 hours."
+function toldWords(store: KobbleStore, id: string, thing: string): string {
+  const choice = thingOf(store.board(id), thing);
+  if (choice.kind !== "choice") throw new Refused(`${thing} is not a choice.`);
+  const answer = answerWords(choice);
+  if (!answer) throw new Refused("Answer it on the board first.");
+  return `My answer on “${choice.title}”: ${answer}.`;
 }
 
 export function attachedIn(body: unknown): string[] {

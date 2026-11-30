@@ -47,6 +47,8 @@ const ANSWERS: Record<string, string> = {
   browser_click:
     "### Ran Playwright code\n```js\nawait page.getByRole('button', { name: 'Save' }).click();\n```\n### Page\n- Page URL: http://localhost:4300/\n### Events\n- New console entries: out/console-1.log#L1-L3",
   browser_snapshot: "### Page\n- Page URL: http://localhost:4300/",
+  browser_take_screenshot:
+    "### Ran Playwright code\n```js\nawait page.screenshot({ path: 'd1-1.png' });\n```",
 };
 
 async function fakeBrowser(): Promise<{ url: string; server: Server }> {
@@ -76,7 +78,11 @@ async function fakeBrowser(): Promise<{ url: string; server: Server }> {
 }
 
 let calls = 0;
-async function use(url: string, name: string): Promise<string> {
+async function use(
+  url: string,
+  name: string,
+  args: Record<string, string> = {},
+): Promise<string> {
   calls += 1;
   const answer = await fetch(url, {
     method: "POST",
@@ -88,7 +94,7 @@ async function use(url: string, name: string): Promise<string> {
       jsonrpc: "2.0",
       id: calls,
       method: "tools/call",
-      params: { name, arguments: {} },
+      params: { name, arguments: args },
     }),
   });
   return answer.text();
@@ -112,7 +118,10 @@ test("the recorder passes each message on and keeps each action at its moment", 
   const recorder = await new BrowserRecorder(browser.url, folder).start();
   try {
     await use(recorder.url, "browser_navigate");
-    recorder.moment = 2;
+    // The picture after the first step: what comes next is the second.
+    await use(recorder.url, "browser_take_screenshot", {
+      filename: join(folder, "d1-1.png"),
+    });
     await use(recorder.url, "browser_type");
     await use(recorder.url, "browser_snapshot");
     const said = await use(recorder.url, "browser_click");
@@ -172,8 +181,10 @@ function giuliaClaude(store: KobbleStore, prompts: string[]): Claude {
       const url = options.mcp?.url ?? "";
       const day = prompts.filter((one) => one.startsWith("Part 1")).length;
       options.onText?.("Step 1: Opening the app");
-      if (day === 1) await use(url, "browser_navigate");
-      else {
+      if (day === 1) {
+        await use(url, "browser_navigate");
+        await use(url, "browser_take_screenshot", { filename: "d1-1.png" });
+      } else {
         writeFileSync(
           join(store.testShots("T-0004"), "console-1.log"),
           CONSOLE_LOG,

@@ -282,7 +282,8 @@ export class TestRuns {
     let doing: string | null = null;
     const { shots, number, day, before } = today;
     // Each moment's actions are kept at it, numbered over all the days.
-    recorder.moment = before.length + 1;
+    recorder.first = before.length + 1;
+    recorder.moment = recorder.first;
     const said = await this.ask(
       dayPrompt({ test, persona, app, shots, number, day, before }),
       {

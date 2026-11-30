@@ -44,9 +44,18 @@ const OWN_HEADERS = new Set([
   "keep-alive",
 ]);
 
+// The picture the persona saves after each step: "d2-3.png", day 2's third.
+const SHOT = /d\d+-(\d+)\.png$/;
+// Tools that only take the picture: not part of what the persona did.
+const PICTURE = "browser_take_screenshot";
+
 export class BrowserRecorder {
-  // The moment the persona is at now, from 1 over all the test's days.
+  // The moment the persona is at now, from 1 over all the test's days. The
+  // runner sets it when a day starts and when the persona writes "Step N:";
+  // each step's picture moves it on to the next.
   moment = 1;
+  // The day's first moment, from 1 over all the days.
+  first = 1;
   private readonly kept = new Map<number, Recorded>();
   private readonly target: URL;
   private readonly folder: string;
@@ -84,21 +93,25 @@ export class BrowserRecorder {
     return this.kept.get(moment) ?? { actions: [], requests: [], errors: [] };
   }
 
-  // A tool the persona used at a moment, and its answer.
-  record(moment: number, tool: string, answer: ToolAnswer): void {
+  // A tool the persona used at a moment, and its answer; the picture after
+  // a step ends that step's moment.
+  record(moment: number, call: ToolCall, answer: ToolAnswer): void {
     const kept = this.at(moment);
-    const code = CODE.exec(answer.text)?.[1]?.trim() ?? null;
-    if (code || answer.isError)
-      kept.actions.push({
-        tool,
-        code,
-        page: PAGE.exec(answer.text)?.[1]?.trim() ?? null,
-        failed: answer.isError ? answer.text.trim().slice(0, 400) : null,
-      });
+    if (call.name === PICTURE) this.pictured(call.shot);
+    else {
+      const action = actionOf(call.name, answer);
+      if (action) kept.actions.push(action);
+    }
     const { requests, errors } = this.consoleOf(answer.text);
     kept.requests.push(...requests);
     kept.errors.push(...errors.filter((one) => !kept.errors.includes(one)));
     this.kept.set(moment, kept);
+  }
+
+  // The picture after a step: the next step's moment begins.
+  private pictured(file: string | undefined): void {
+    const step = SHOT.exec(file ?? "")?.[1];
+    if (step) this.moment = this.first + Number(step);
   }
 
   // The console lines the answer points at, read from the test's folder.
@@ -148,7 +161,7 @@ export class BrowserRecorder {
       const said = await passOn(answer, response, call !== null);
       response.end();
       const tool = call && answerOf(said, call.id);
-      if (call && tool) this.record(moment, call.name, tool);
+      if (call && tool) this.record(moment, call, tool);
     } catch {
       if (!response.headersSent) response.writeHead(502);
       response.end();
@@ -171,6 +184,19 @@ async function passOn(
     response.write(piece);
   }
   return Buffer.concat(said).toString();
+}
+
+// What the persona did with a tool: the code it ran, or why it failed;
+// none for a tool that only looks.
+function actionOf(tool: string, answer: ToolAnswer): ReproAction | null {
+  const code = CODE.exec(answer.text)?.[1]?.trim() ?? null;
+  if (!code && !answer.isError) return null;
+  return {
+    tool,
+    code,
+    page: PAGE.exec(answer.text)?.[1]?.trim() ?? null,
+    failed: answer.isError ? answer.text.trim().slice(0, 400) : null,
+  };
 }
 
 async function bodyOf(request: IncomingMessage): Promise<Buffer> {
@@ -197,18 +223,28 @@ function responseHeaders(answer: Response): Record<string, string> {
 
 // The tool a message calls ({"method":"tools/call","params":{"name":…}}),
 // or null for any other message.
-export function toolCallOf(
-  body: Buffer,
-): { id: string | number; name: string } | null {
+export type ToolCall = {
+  id: string | number;
+  name: string;
+  // The picture's file, for a screenshot.
+  shot?: string;
+};
+
+export function toolCallOf(body: Buffer): ToolCall | null {
   try {
     const message = JSON.parse(body.toString()) as {
       id?: string | number;
       method?: string;
-      params?: { name?: string };
+      params?: { name?: string; arguments?: { filename?: unknown } };
     };
     if (message.method !== "tools/call" || message.id === undefined)
       return null;
-    return { id: message.id, name: message.params?.name ?? "tool" };
+    const shot = message.params?.arguments?.filename;
+    return {
+      id: message.id,
+      name: message.params?.name ?? "tool",
+      ...(typeof shot === "string" ? { shot } : {}),
+    };
   } catch {
     return null;
   }

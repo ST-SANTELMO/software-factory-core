@@ -264,7 +264,6 @@
   "splitIt": "Dividi in {{count}} schede",
   "card": {
     "title": "Scheda del piano",
-    "fold": "Chiudi la scheda del piano",
     "areas": {
       "product": "Prodotto",
       "uiux": "UI/UX",
@@ -292,6 +291,7 @@
     "parts_one": "Oltre il tuo limite: {{count}} parte.",
     "parts_other": "Oltre il tuo limite: divisa in {{count}} parti.",
     "agree_many": "Approva {{count}} righe",
-    "parts_many": "Oltre il tuo limite: divisa in {{count}} parti."
+    "parts_many": "Oltre il tuo limite: divisa in {{count}} parti.",
+    "chat": "Chat"
   }
 }

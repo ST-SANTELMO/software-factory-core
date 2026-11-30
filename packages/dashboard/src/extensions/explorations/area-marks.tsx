@@ -18,16 +18,34 @@ export const AREA_TINT: Record<AreaState, string> = {
 };
 
 const ICON = { agreed: Check, proposed: Dot, missing: Minus };
+const DOT: Record<AreaState, string> = {
+  agreed: "bg-[#2f9e72]",
+  proposed: "bg-[#e0a43a]",
+  missing: "bg-[#c5c9d3]",
+};
 
+// Compact: one small coloured dot per part, for a tab.
 export function AreaMarks({
   areas,
-}: Readonly<{ areas: Record<(typeof ASKED)[number], AreaState> }>) {
+  compact = false,
+}: Readonly<{
+  areas: Record<(typeof ASKED)[number], AreaState>;
+  compact?: boolean;
+}>) {
   const t = useTranslation().t;
   return (
     <span className="inline-flex flex-wrap items-center gap-1">
       {ASKED.map((area) => {
         const state = areas[area];
         const Icon = ICON[state];
+        if (compact)
+          return (
+            <span
+              key={area}
+              title={t(`explore.card.areas.${area}`)}
+              className={cn("size-2 rounded-full", DOT[state])}
+            />
+          );
         return (
           <span
             key={area}

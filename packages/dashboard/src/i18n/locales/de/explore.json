@@ -263,7 +263,6 @@
   "splitIt": "In {{count}} Karten teilen",
   "card": {
     "title": "Plankarte",
-    "fold": "Plankarte einklappen",
     "areas": {
       "product": "Produkt",
       "uiux": "UI/UX",
@@ -289,6 +288,7 @@
     "noEstimate": "Noch keine Schätzung: Doodle gibt eine, sobald die Karte Form annimmt.",
     "estimate": "Etwa {{span}} Bauzeit.",
     "parts_one": "Über deinem Limit: {{count}} Teil.",
-    "parts_other": "Über deinem Limit: in {{count}} Teile aufgeteilt."
+    "parts_other": "Über deinem Limit: in {{count}} Teile aufgeteilt.",
+    "chat": "Chat"
   }
 }

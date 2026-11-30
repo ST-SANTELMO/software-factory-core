@@ -1,13 +1,12 @@
-// The plan card beside the board: what the builder will get, written by
+// The plan card in the chat panel's second tab: what the builder will get, written by
 // Doodle while the team talks, in four parts (product, UI/UX, tech,
 // testing). An agreed line has a tick; a proposed one says so, with why,
 // and can be ticked and agreed to (several at once); any line can be
 // questioned ("?"), and Doodle takes it up with the next words. Under it,
-// the estimate. It folds away into a small pill at the board's corner;
-// whether it is open is remembered on this computer.
+// the estimate.
 
 import type { TFunction } from "i18next";
-import { Check, ClipboardList, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -15,7 +14,7 @@ import type { ExplorationPage } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
-import { AREA_TINT, AreaMarks, type AreaState } from "./area-marks";
+import { AREA_TINT, type AreaState } from "./area-marks";
 import { useBoardDo } from "./board/frame";
 import { CardLine, type Line } from "./card-line";
 import { spanWords } from "./later-row";
@@ -23,24 +22,6 @@ import { spanWords } from "./later-row";
 type Card = NonNullable<ExplorationPage["card"]>;
 const AREAS = ["product", "uiux", "tech", "testing"] as const;
 type Area = (typeof AREAS)[number];
-
-const KEPT = "kobble.card-open";
-
-function keptOpen(): boolean {
-  try {
-    return localStorage.getItem(KEPT) !== "no";
-  } catch {
-    return true;
-  }
-}
-
-function keepOpen(open: boolean): void {
-  try {
-    localStorage.setItem(KEPT, open ? "yes" : "no");
-  } catch {
-    // Not kept: it opens again next time.
-  }
-}
 
 // How far a part is, as the server works it out (card.ts).
 function stateOf(card: Card | null, area: Area): AreaState {
@@ -52,58 +33,20 @@ function stateOf(card: Card | null, area: Area): AreaState {
     : "agreed";
 }
 
-export function CardPanel({ page }: Readonly<{ page: ExplorationPage }>) {
-  const t = useTranslation().t;
-  const [open, setOpen] = useState(keptOpen);
-  const { card } = page;
-  const areas = {
+// The three marks of how far product, UI/UX and tech are.
+export function areasOfCard(card: Card | null) {
+  return {
     product: stateOf(card, "product"),
     uiux: stateOf(card, "uiux"),
     tech: stateOf(card, "tech"),
   };
-  const toggle = (now: boolean) => {
-    keepOpen(now);
-    setOpen(now);
-  };
-  if (!open)
-    return (
-      <button
-        type="button"
-        onClick={() => {
-          toggle(true);
-        }}
-        className="absolute top-4 right-4 z-10 inline-flex items-center gap-2 rounded-full bg-card px-3 py-1.5 text-xs font-medium shadow-card"
-      >
-        <ClipboardList aria-hidden className="size-3.5" />
-        {t("explore.card.title")}
-        <AreaMarks areas={areas} />
-      </button>
-    );
+}
+
+// The card, as the chat panel's second tab shows it.
+export function CardTab({ page }: Readonly<{ page: ExplorationPage }>) {
   return (
-    <section
-      aria-label={t("explore.card.title")}
-      className="absolute top-4 right-4 bottom-4 z-10 flex w-[21rem] max-w-[calc(100%-2rem)] flex-col rounded-xl bg-card shadow-card"
-    >
-      <header className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <ClipboardList aria-hidden className="size-4" />
-        <h2 className="flex-1 text-sm font-semibold">
-          {t("explore.card.title")}
-        </h2>
-        <Button
-          variant="ghost"
-          size="icon-xs"
-          aria-label={t("explore.card.fold")}
-          onClick={() => {
-            toggle(false);
-          }}
-        >
-          <X aria-hidden />
-        </Button>
-      </header>
-      <div className="px-4 pt-3">
-        <AreaMarks areas={areas} />
-      </div>
-      <CardBody page={page} card={card} />
+    <section className="flex min-h-0 flex-1 flex-col">
+      <CardBody page={page} card={page.card} />
     </section>
   );
 }

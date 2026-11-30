@@ -88,8 +88,8 @@ Not possible yet: arrows drawn between two cards, and words inside a sketch.
 
 ## The plan card
 
-Beside the board, at its top right corner, the team sees the **plan
-card**: what the builder will get at hand-off, written by Doodle while the
+Beside the board, in the chat panel's second tab (the chat shows first),
+the team sees the **plan card**: what the builder will get at hand-off, written by Doodle while the
 team talks ([decision 0017](../../decisions/0017-plan-card-written-while-talking.md)).
 It has four parts: **Product** (what it is for, for whom, what changes),
 **UI/UX** (screens, flow, words, states), **Tech** (data, services, where
@@ -108,8 +108,8 @@ marks on each exploration.
 - On the card the team ticks proposed lines and agrees to them at once, or
   questions any line ("?"); Doodle hears it with their next words and
   takes a questioned line up first (`POST /api/kobble/explorations/card`).
-- The card folds into a pill at the corner; whether it is open is kept in
-  the browser.
+- The tab shows three small dots, one per part, so the gaps show while
+  the chat is open.
 
 It is kept beside the board as `card.json` (`planCardSchema`, core
 `kobble/plan.ts`), and shared through git like the board.

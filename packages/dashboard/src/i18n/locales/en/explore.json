@@ -263,7 +263,6 @@
   "splitIt": "Split into {{count}} cards",
   "card": {
     "title": "Plan card",
-    "fold": "Fold the plan card away",
     "areas": {
       "product": "Product",
       "uiux": "UI/UX",
@@ -289,6 +288,7 @@
     "noEstimate": "No estimate yet: Doodle gives one as the card takes shape.",
     "estimate": "About {{span}} of building.",
     "parts_one": "Over your limit: {{count}} part.",
-    "parts_other": "Over your limit: split into {{count}} parts."
+    "parts_other": "Over your limit: split into {{count}} parts.",
+    "chat": "Chat"
   }
 }

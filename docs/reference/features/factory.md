@@ -11,7 +11,9 @@ builder last read it, in four columns: To do, Building (the board's In
 progress), Review and Done. A card in **To do** is the go-ahead: there is no
 planning stage ([decision 0002](../../decisions/0002-no-planning-stage.md)).
 The board's Backlog is not agreed work: its open cards wait in
-Explorations, and the cards the builder got stuck on show in **Stuck**,
+Explorations, and an open card in no column goes there once two reads in a
+row find it so (a card just made is added to the board a moment before its
+column is set; `builder/unplaced.ts`). The cards the builder got stuck on show in **Stuck**,
 above the columns. The builder's switch is at the top.
 
 A card says where it came from (an exploration, with its agreed prototype,

@@ -19,7 +19,6 @@ import {
   makerTag,
   minutesLeft,
   sorterNow,
-  sorterTag,
   testerNow,
   testerTag,
 } from "../src/lib/meet-view.ts";
@@ -77,15 +76,6 @@ test("Mimic's tag follows its test: waiting, living a day, lived", () => {
     testerTag({ status: "failed", day: 1, days: 3 }, "Mia", en),
     null,
   );
-});
-
-test("Sieve's tag counts the signals it sorts, or watches", () => {
-  assert.equal(
-    sorterTag(3, en),
-    "Sorting 3 new signals · nothing to do, pick one below",
-  );
-  assert.match(sorterTag(1, en), /^Sorting 1 new signal ·/);
-  assert.match(sorterTag(0, en), /^Watching for what comes in/);
 });
 
 test("the live line of each kobold, and none when it rests", () => {
@@ -254,8 +244,6 @@ test("every line is written in all three languages", () => {
     (m: typeof en) =>
       testerTag({ status: "running", day: 1, days: 2 }, "Mia", m),
     (m: typeof en) => testerTag({ status: "done", day: 2, days: 2 }, "Mia", m),
-    (m: typeof en) => sorterTag(2, m),
-    (m: typeof en) => sorterTag(0, m),
     (m: typeof en) => makerNow({ version: "A", doing: "search" }, m),
     (m: typeof en) => makerNow({ version: "A", doing: null }, m),
     (m: typeof en) => testerNow(["Mia"], m),

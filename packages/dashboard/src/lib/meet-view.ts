@@ -69,12 +69,6 @@ export function testerTag(
   return m("meet.tag.testerDone", { persona, count: test.days });
 }
 
-export function sorterTag(count: number, m: Words = ENGLISH): string {
-  return count > 0
-    ? m("meet.tag.sorter", { count })
-    : m("meet.tag.sorterQuiet");
-}
-
 // --- The live lines (the sidebar's group and the panel). A kobold with no
 // line rests.
 

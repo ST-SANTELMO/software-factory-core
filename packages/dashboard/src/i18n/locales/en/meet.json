@@ -47,10 +47,7 @@
     "testerQueued": "Waiting its turn to be {{persona}} · nothing to do, what they run into shows below",
     "testerRunning": "Living day {{day}} of {{days}} as {{persona}} · nothing to do, what they run into shows below",
     "testerDone_one": "Lived {{count}} day as {{persona}} · nothing to do, what they ran into shows below",
-    "testerDone_other": "Lived {{count}} days as {{persona}} · nothing to do, what they ran into shows below",
-    "sorter_one": "Sorting {{count}} new signal · nothing to do, pick one below",
-    "sorter_other": "Sorting {{count}} new signals · nothing to do, pick one below",
-    "sorterQuiet": "Watching for what comes in · nothing to do until one arrives"
+    "testerDone_other": "Lived {{count}} days as {{persona}} · nothing to do, what they ran into shows below"
   },
   "now": {
     "maker": "Version {{version}}: {{activity}}",

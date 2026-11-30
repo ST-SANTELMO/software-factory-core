@@ -31,7 +31,8 @@ People meet the team without asking who is who
   and under it, in grey, what it does and what that means for you ("Making
   variant A to try · about 2 min · nothing to do until it's ready"). Tinker's
   is on a prototype card being made, Bolt's on a Factory card being built,
-  Mimic's on a test's page, Sieve's on the Signals page. Doodle's chat
+  Mimic's on a test's page. Sieve has none: the Signals page shows the
+  signals themselves, with nothing for Sieve to say there. Doodle's chat
   header and Sprocket's bar show a face with name and role always written.
   Bolt has none on the Factory board: a card being built shows only its
   Building mark and light, and the page's header says "Building 1 card".

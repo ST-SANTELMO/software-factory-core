@@ -39,7 +39,7 @@ export function PartCard({
   tag,
 }: Readonly<{
   part: PartView;
-  onPress: (path: string) => void;
+  onPress: (path: string) => Promise<unknown>;
   tag?: ReactNode;
 }>) {
   const t = useTranslation().t;
@@ -134,10 +134,9 @@ function PartProblem({
 function PartButtons({
   part,
   onPress,
-}: Readonly<{ part: PartView; onPress: (path: string) => void }>) {
-  const press = (action: string) => () => {
+}: Readonly<{ part: PartView; onPress: (path: string) => Promise<unknown> }>) {
+  const press = (action: string) => () =>
     onPress(`/api/parts/${encodeURIComponent(part.id)}/${action}`);
-  };
   const t = useTranslation().t;
   if (!part.canStart && !part.canStop) return null;
   const look = "h-7 rounded-lg px-2.5 text-xs font-normal";

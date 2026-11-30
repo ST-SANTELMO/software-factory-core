@@ -99,7 +99,7 @@ export function MarketPage({
             tracker={tracker}
             onInstall={(addOn) => {
               closeDetails();
-              market.install(addOn);
+              return market.install(addOn);
             }}
             onSwitch={switchBoard}
           />
@@ -142,17 +142,11 @@ function MainAction({
   board: AddOnView | undefined;
   boards: AddOnView[];
   tracker: string;
-  onInstall: (addOn: AddOnView) => void;
+  onInstall: (addOn: AddOnView) => Promise<unknown>;
   onSwitch: (from: AddOnView, to: AddOnView) => void;
 }>) {
   if (addOn && !addOn.on)
-    return (
-      <InstallButton
-        onInstall={() => {
-          onInstall(addOn);
-        }}
-      />
-    );
+    return <InstallButton onInstall={() => onInstall(addOn)} />;
   if (!board) return null;
   return (
     <BoardButton
@@ -227,7 +221,7 @@ function Panel({
   fresh: string[];
   leaving: string | null;
   onOpen: (key: string) => void;
-  onInstall: (addOn: AddOnView) => void;
+  onInstall: (addOn: AddOnView) => Promise<unknown>;
   onSwitch: (from: AddOnView, to: AddOnView) => void;
 }>) {
   const { addOns, products, kits } = state;

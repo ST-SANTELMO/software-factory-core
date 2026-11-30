@@ -35,7 +35,7 @@ export function LiveAppCard() {
             className="w-fit"
             onClick={() => {
               setProblem(null);
-              post("/api/kobble/disconnect").catch((error: unknown) => {
+              return post("/api/kobble/disconnect").catch((error: unknown) => {
                 setProblem(messageOf(error));
               });
             }}

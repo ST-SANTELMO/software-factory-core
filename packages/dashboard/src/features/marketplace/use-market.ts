@@ -20,7 +20,7 @@ function installQuestion(
   t: Words,
   locale: Locale,
   plan: AddOnView[],
-  go: () => void,
+  go: () => Promise<unknown>,
 ): Question {
   const names = plan.map((one) => nameOf(t, one));
   const needed = names.slice(0, -1);
@@ -49,11 +49,12 @@ export function useMarket(addOns: AddOnView[]) {
   const [leaving, setLeaving] = useState<string | null>(null);
   const send = (id: string, on: boolean) => {
     setProblem(null);
-    post("/api/add-ons", { id, on }).catch((error: unknown) => {
+    return post("/api/add-ons", { id, on }).catch((error: unknown) => {
       setProblem(messageOf(error));
     });
   };
   // Installing brings what the extension needs: asks first when it does.
+  // Install (or the question's yes) spins until the server took it.
   const install = (addOn: AddOnView) => {
     const plan = installPlan(addOns, addOn.id);
     const go = () => {
@@ -61,16 +62,17 @@ export function useMarket(addOns: AddOnView[]) {
       setTimeout(() => {
         setFresh([]);
       }, 900);
-      send(addOn.id, true);
+      return send(addOn.id, true);
     };
-    if (plan.length === 1) go();
-    else setQuestion(installQuestion(t, locale, plan, go));
+    if (plan.length === 1) return go();
+    setQuestion(installQuestion(t, locale, plan, go));
+    return Promise.resolve();
   };
   // The card fades out first; the rest close up as it goes.
   const remove = (addOn: AddOnView) => {
     setLeaving(addOn.id);
     setTimeout(() => {
-      send(addOn.id, false);
+      void send(addOn.id, false);
       setLeaving(null);
     }, 200);
   };

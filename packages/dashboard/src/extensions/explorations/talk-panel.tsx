@@ -86,13 +86,12 @@ function TalkBox({
         />
       </div>
     );
-  const stop = () => {
+  const stop = () =>
     post("/api/kobble/explorations/stop", { id: page.exploration.id }).catch(
       (error: unknown) => {
         onRefused(messageOf(error));
       },
     );
-  };
   const send = () => {
     onRefused(null);
     post("/api/kobble/explorations/say", {
@@ -142,7 +141,7 @@ function TypeBox({
   onText: (text: string) => void;
   busy: boolean;
   onSend: () => void;
-  onStop: () => void;
+  onStop: () => Promise<unknown>;
   onTalk: () => void;
 }>) {
   const t = useTranslation().t;

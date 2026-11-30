@@ -19,11 +19,12 @@ export function useSay(attached: Attached[], onSent: () => void) {
   const say = (text: string) => {
     setProblem(null);
     onSent();
-    post(route.say, { ...route.with, text: text + aboutLine(attached) }).catch(
-      (error: unknown) => {
-        setProblem(messageOf(error));
-      },
-    );
+    return post(route.say, {
+      ...route.with,
+      text: text + aboutLine(attached),
+    }).catch((error: unknown) => {
+      setProblem(messageOf(error));
+    });
   };
   return { say, problem };
 }

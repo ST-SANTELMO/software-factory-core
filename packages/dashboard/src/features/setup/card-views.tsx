@@ -302,7 +302,12 @@ function PersonaForm({
         />
       </label>
       <div className="flex gap-2">
-        <Button type="submit" size="pill-sm" disabled={!form.formState.isValid}>
+        <Button
+          type="submit"
+          size="pill-sm"
+          busy={form.formState.isSubmitting}
+          disabled={!form.formState.isValid}
+        >
           <Plus aria-hidden />
           {t("setup.cards.add")}
         </Button>

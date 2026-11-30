@@ -41,6 +41,10 @@ const buttonVariants = cva(
   },
 );
 
+// A button whose press does something that takes a while shows it: when
+// onClick returns a promise (a post, a save), the button spins and takes no
+// second press until it settles. `busy` does the same for work the page
+// knows about from elsewhere (a state from the server).
 function Button({
   className,
   variant = "default",
@@ -49,15 +53,20 @@ function Button({
   busy = false,
   children,
   disabled,
+  onClick,
   ...props
-}: React.ComponentProps<"button"> &
+}: Omit<React.ComponentProps<"button">, "onClick"> &
   VariantProps<typeof buttonVariants> & {
     asChild?: boolean;
     // While what it started runs: a spinner before its words, and no
     // second press.
     busy?: boolean;
+    // A promise it returns makes the button busy until it settles.
+    onClick?: (event: React.MouseEvent<HTMLButtonElement>) => unknown;
   }) {
   const Comp = asChild ? Slot.Root : "button";
+  const [pressed, press] = usePending(onClick);
+  busy = busy || pressed;
 
   return (
     <Comp
@@ -67,6 +76,7 @@ function Button({
       aria-busy={busy || undefined}
       disabled={disabled || busy}
       className={cn(buttonVariants({ variant, size, className }))}
+      onClick={press}
       {...props}
     >
       {/* A link button (asChild) passes its one child on as it is. */}
@@ -82,6 +92,34 @@ function Button({
       )}
     </Comp>
   );
+}
+
+// Runs the press; true while the promise it returned has not settled. Its
+// failure is the caller's to show (it is caught here only so it is not
+// unhandled).
+function usePending(
+  onClick:
+    ((event: React.MouseEvent<HTMLButtonElement>) => unknown) | undefined,
+): [boolean, (event: React.MouseEvent<HTMLButtonElement>) => void] {
+  const [pending, setPending] = React.useState(false);
+  const alive = React.useRef(true);
+  React.useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+    };
+  }, []);
+  const press = (event: React.MouseEvent<HTMLButtonElement>) => {
+    const ran = onClick?.(event);
+    if (!(ran instanceof Promise)) return;
+    setPending(true);
+    ran
+      .catch(() => {})
+      .finally(() => {
+        if (alive.current) setPending(false);
+      });
+  };
+  return [pending, press];
 }
 
 export { Button, buttonVariants };

@@ -33,7 +33,7 @@ export function StartNotes({
   retry,
 }: Readonly<{
   notes: ReturnType<typeof startNotes>;
-  retry: () => void;
+  retry: () => Promise<unknown>;
 }>) {
   return (
     <>
@@ -61,7 +61,7 @@ export function TinkerLine() {
 export function CouldNot({
   reason,
   retry,
-}: Readonly<{ reason: string; retry: () => void }>) {
+}: Readonly<{ reason: string; retry: () => Promise<unknown> }>) {
   const t = useTranslation().t;
   return (
     <div

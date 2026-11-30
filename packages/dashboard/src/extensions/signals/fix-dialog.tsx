@@ -175,12 +175,11 @@ function Choices({
   const [correcting, setCorrecting] = useState(false);
   const [correction, setCorrection] = useState("");
   const ready = fix.plan !== null && !fix.looking;
-  const redo = () => {
-    void fix.again(correction.trim()).then(() => {
+  const redo = () =>
+    fix.again(correction.trim()).then(() => {
       setCorrecting(false);
       setCorrection("");
     });
-  };
   return (
     <>
       {ready && correcting && (

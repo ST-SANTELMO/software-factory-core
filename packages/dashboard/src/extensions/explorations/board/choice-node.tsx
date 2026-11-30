@@ -42,7 +42,7 @@ export function ChoiceNode({ data }: NodeProps<ThingNode>) {
     }),
   );
   const choose = (key: string) => {
-    act("board", {
+    void act("board", {
       do: {
         act: "choose",
         id: thing.id,

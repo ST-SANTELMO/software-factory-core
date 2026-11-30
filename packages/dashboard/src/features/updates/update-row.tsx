@@ -140,9 +140,7 @@ function UpdateDetails({
         <ReleaseBox
           release={release}
           pressed={pressed}
-          onPrepare={() => {
-            press("/api/updates/prepare-release", true);
-          }}
+          onPrepare={() => press("/api/updates/prepare-release", true)}
         />
       )}
       <Problem text={problem ?? release.problem} />
@@ -150,10 +148,9 @@ function UpdateDetails({
         <Button
           variant="outline"
           className="h-8 px-3 text-[13px]"
-          disabled={data.looking || data.updating}
-          onClick={() => {
-            press("/api/updates/look");
-          }}
+          busy={data.looking}
+          disabled={data.updating}
+          onClick={() => press("/api/updates/look")}
         >
           <RefreshCw aria-hidden />
           {m("updates.lookAgain")}
@@ -162,9 +159,7 @@ function UpdateDetails({
           <Button
             className="h-8 px-3 text-[13px]"
             disabled={pressed}
-            onClick={() => {
-              press("/api/updates/update", true);
-            }}
+            onClick={() => press("/api/updates/update", true)}
           >
             <Download aria-hidden />
             {m("updates.updateNow")}
@@ -181,14 +176,14 @@ function Problem({ text }: Readonly<{ text: string | null }>) {
 
 // A press of a button: Look again stays open (its answer shows in the
 // dialog); Update and Prepare close it once the factory took them, and the
-// row follows.
+// row follows. The pressed button spins until then; the others wait.
 function usePress(onStarted: () => void) {
   const [problem, setProblem] = useState<string | null>(null);
   const [pressed, setPressed] = useState(false);
   const press = (path: string, close = false) => {
     setProblem(null);
     setPressed(true);
-    post(path)
+    return post(path)
       .then(() => {
         if (close) onStarted();
       })
@@ -222,7 +217,7 @@ function ReleaseBox({
 }: Readonly<{
   release: UpdatesView["release"];
   pressed: boolean;
-  onPrepare: () => void;
+  onPrepare: () => Promise<unknown>;
 }>) {
   const m = messagesIn(useLanguage().locale);
   const { card } = release;
@@ -243,11 +238,7 @@ function ReleaseBox({
             disabled={pressed}
             onClick={onPrepare}
           >
-            {pressed ? (
-              <RefreshCw aria-hidden className="animate-spin" />
-            ) : (
-              <PackagePlus aria-hidden />
-            )}
+            <PackagePlus aria-hidden />
             {action}
           </Button>
         )}

@@ -34,6 +34,7 @@ These defaults hold for every product, whatever its kind. Each kind's kit adds i
 - **Dependencies point inward.** Screens and routes call services; services use rules and declared stores; rules import nothing from HTTP, databases, the screen or the platform. Rules are then easy to test and reuse.
 - **Names say what a thing is.** Avoid names that need history to understand, such as what a thing replaced or where it was copied from.
 - **Settings live in `.env`.** Addresses and test connections come from an ignored `.env`, with a tracked `.env.example` that has no secrets.
+- **A button that waits shows it.** A button whose press waits for the server or other slow work shows a loading animation (a spinner on the button) and takes no second press until it is done; then the result or the problem shows. Build this into the shared button once, not into each screen.
 - **Real data only.** Screens show real records; missing data shows an empty, unavailable, loading or error state, never invented sample values.
 - **Guard important boundaries with a check.** A small architecture test that fails when a rule is broken keeps the structure clean after we stop watching.
 - **Small, behaviour-preserving refactors.** Change structure and behaviour in separate steps, with tests passing after each.

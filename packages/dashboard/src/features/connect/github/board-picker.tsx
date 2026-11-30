@@ -27,7 +27,7 @@ export function BoardPicker({
   onDone,
 }: Readonly<{
   connected?: Board[string];
-  onAllow: () => void;
+  onAllow: () => Promise<unknown>;
   onDone: (message: string) => void;
 }>) {
   const t = useTranslation().t;
@@ -85,7 +85,7 @@ export function BoardPicker({
       <Button
         className="h-10 justify-self-start px-4"
         disabled={!repository || !board || checking}
-        onClick={() => void connect()}
+        onClick={() => connect()}
       >
         <Plug aria-hidden />
         {checking ? t("connect.checking") : t("connect.connect")}

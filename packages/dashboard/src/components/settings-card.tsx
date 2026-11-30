@@ -145,7 +145,7 @@ function Saving({
         <Button
           size="sm"
           variant={changed ? "default" : "outline"}
-          onClick={() => void form.save()}
+          onClick={() => form.save()}
           disabled={!changed}
         >
           <Check aria-hidden />
@@ -164,7 +164,7 @@ function Saving({
               variant="outline"
               className="h-9 px-3 text-[13px]"
               onClick={() =>
-                void post(`/api/parts/${encodeURIComponent(part.id)}/restart`)
+                post(`/api/parts/${encodeURIComponent(part.id)}/restart`)
               }
             >
               <RotateCw aria-hidden />

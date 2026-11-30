@@ -38,7 +38,10 @@ export function ExplorationsPage() {
   const [refused, setRefused] = useState<string | null>(null);
   const adding = () => {
     setRefused(null);
-    post<{ exploration: { id: string } }>("/api/kobble/explorations/fresh", {})
+    return post<{ exploration: { id: string } }>(
+      "/api/kobble/explorations/fresh",
+      {},
+    )
       .then(({ exploration }) => {
         void navigate(explorationPath(exploration.id));
       })
@@ -141,7 +144,7 @@ function exampleOf(e: TFunction): ExplorationRow {
 
 // Before anything is explored: what an exploration is, and two ways to
 // start one.
-function NothingYet({ onOwn }: Readonly<{ onOwn: () => void }>) {
+function NothingYet({ onOwn }: Readonly<{ onOwn: () => Promise<unknown> }>) {
   const t = useTranslation().t;
   return (
     <div

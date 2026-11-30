@@ -26,8 +26,9 @@ export function Messages({
   writing: string | null;
   // What Sprocket does before its first words, in plain words.
   status: string;
-  // Says something to Sprocket for the person (a card's answer).
-  onSay?: (text: string) => void;
+  // Says something to Sprocket for the person (a card's answer); a promise
+  // back keeps the card's button spinning until it is sent.
+  onSay?: (text: string) => Promise<unknown>;
 }>) {
   const end = useRef<HTMLDivElement>(null);
   const count = messages.length;
@@ -79,7 +80,7 @@ function SprocketSaid({
   onChange,
 }: Readonly<{
   text: string;
-  onSay: ((text: string) => void) | undefined;
+  onSay: ((text: string) => Promise<unknown>) | undefined;
   onChange: () => void;
 }>) {
   const t = useTranslation().t;
@@ -92,9 +93,8 @@ function SprocketSaid({
             proposal={part.proposal}
             onAdd={
               onSay &&
-              (() => {
-                onSay(t("support.persona.yes", { name: part.proposal.name }));
-              })
+              (() =>
+                onSay(t("support.persona.yes", { name: part.proposal.name })))
             }
             onChange={onChange}
           />

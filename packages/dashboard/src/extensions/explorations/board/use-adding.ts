@@ -92,7 +92,7 @@ function useKeys(
           n.data.thing.by === "person" &&
           n.data.thing.kind === "picture",
       );
-      if (card) act("board", { do: { act: "remove", id: card.id } });
+      if (card) void act("board", { do: { act: "remove", id: card.id } });
     };
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {

@@ -117,7 +117,7 @@ export function AskForm({
       </label>
       {problem && <p className="text-[13px] text-destructive">{problem}</p>}
       <div className="flex flex-wrap gap-2">
-        <Button size="pill" disabled={!said || sending} onClick={send}>
+        <Button size="pill" busy={sending} disabled={!said} onClick={send}>
           <Send aria-hidden />
           {sending ? t("factory.waiting.sending") : t("factory.waiting.send")}
         </Button>
@@ -137,7 +137,7 @@ function TalkItThrough({
     <Button
       size="pill"
       variant="ring"
-      onClick={() => {
+      onClick={() =>
         talkItThrough(waiting).then(
           (to) => {
             if (to) void navigate(to);
@@ -145,8 +145,8 @@ function TalkItThrough({
           (error: unknown) => {
             onProblem(messageOf(error));
           },
-        );
-      }}
+        )
+      }
     >
       <MessagesSquare aria-hidden className="size-4" />
       {t("factory.waiting.talk")}

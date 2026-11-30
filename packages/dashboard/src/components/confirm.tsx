@@ -15,8 +15,18 @@ export type Question = {
   title: string;
   lines: string[];
   yes: string;
-  onYes: () => void;
+  // A promise back: the dialog stays, its button spinning, until it settles.
+  onYes: () => unknown;
 };
+
+// Yes: what it does, then the dialog closes (once its promise settles, if
+// it gave one).
+function answer(question: Question | null, onClose: () => void) {
+  const done = question?.onYes();
+  if (done instanceof Promise) return done.finally(onClose);
+  onClose();
+  return undefined;
+}
 
 export function Confirm({
   question,
@@ -41,13 +51,7 @@ export function Confirm({
           <Button variant="ring" size="pill" onClick={onClose}>
             {t("market.cancel")}
           </Button>
-          <Button
-            size="pill"
-            onClick={() => {
-              question?.onYes();
-              onClose();
-            }}
-          >
+          <Button size="pill" onClick={() => answer(question, onClose)}>
             {question?.yes}
           </Button>
         </div>

@@ -36,7 +36,7 @@ import { TypeTag } from "./type-tag";
 
 type PartData = {
   part: PartView;
-  onPress: (path: string) => void;
+  onPress: (path: string) => Promise<unknown>;
   // Dimmed while another part, not joined to it, is pointed at.
   faded: boolean;
   // Hidden until the layout has placed it, so it does not jump.
@@ -99,7 +99,10 @@ function PartBox({ id, data }: NodeProps<PartNode>) {
 const NODE_TYPES = { part: PartBox };
 
 export function SystemMap(
-  props: Readonly<{ parts: PartView[]; onPress: (path: string) => void }>,
+  props: Readonly<{
+    parts: PartView[];
+    onPress: (path: string) => Promise<unknown>;
+  }>,
 ) {
   return (
     <ReactFlowProvider>
@@ -111,7 +114,10 @@ export function SystemMap(
 function PartsMap({
   parts,
   onPress,
-}: Readonly<{ parts: PartView[]; onPress: (path: string) => void }>) {
+}: Readonly<{
+  parts: PartView[];
+  onPress: (path: string) => Promise<unknown>;
+}>) {
   const t = useTranslation().t;
   const [pointed, setPointed] = useState<string | null>(null);
   const [frame, down] = useNarrow();
@@ -224,7 +230,7 @@ function useLaidOut(
     frame,
   }: {
     pointed: string | null;
-    onPress: (path: string) => void;
+    onPress: (path: string) => Promise<unknown>;
     down: boolean;
     frame: React.RefObject<HTMLDivElement | null>;
   },

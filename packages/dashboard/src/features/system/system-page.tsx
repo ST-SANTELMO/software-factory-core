@@ -51,9 +51,7 @@ export function SystemPage({ state }: Readonly<{ state: FactoryState }>) {
               <Button
                 variant="outline"
                 className="h-9 px-3.5 text-[13px]"
-                onClick={() => {
-                  press("/api/start-all");
-                }}
+                onClick={() => press("/api/start-all")}
               >
                 <Play aria-hidden />
                 {s("system.startAll")}
@@ -61,9 +59,7 @@ export function SystemPage({ state }: Readonly<{ state: FactoryState }>) {
               <Button
                 variant="outline"
                 className="h-9 px-3.5 text-[13px]"
-                onClick={() => {
-                  press("/api/stop-all");
-                }}
+                onClick={() => press("/api/stop-all")}
               >
                 <Square aria-hidden />
                 {s("system.stopAll")}
@@ -118,7 +114,7 @@ export function FactoryPrograms({ state }: Readonly<{ state: FactoryState }>) {
 function usePress(setProblem: (problem: string | null) => void) {
   return (path: string) => {
     setProblem(null);
-    post(path).catch((error: unknown) => {
+    return post(path).catch((error: unknown) => {
       setProblem(messageOf(error));
     });
   };
@@ -155,7 +151,7 @@ function Area({
   // Buttons at its top right.
   actions?: React.ReactNode;
   parts: PartView[];
-  onPress: (path: string) => void;
+  onPress: (path: string) => Promise<unknown>;
   // Drawn as a map, with a line for each part another one needs.
   map?: boolean;
   // Shown while the area has no parts.
@@ -180,7 +176,7 @@ function AreaParts({
   map,
 }: Readonly<{
   parts: PartView[];
-  onPress: (path: string) => void;
+  onPress: (path: string) => Promise<unknown>;
   map: boolean;
 }>) {
   if (map) return <SystemMap parts={parts} onPress={onPress} />;

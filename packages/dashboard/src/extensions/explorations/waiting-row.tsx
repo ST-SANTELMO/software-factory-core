@@ -49,7 +49,7 @@ export function Waiting({ row }: Readonly<{ row: ExplorationRow }>) {
       <Button
         variant="ring"
         size="pill-sm"
-        onClick={() => {
+        onClick={() =>
           post("/api/kobble/explorations/start", { id: row.id }).then(
             () => {
               void navigate(explorationPath(row.id));
@@ -57,8 +57,8 @@ export function Waiting({ row }: Readonly<{ row: ExplorationRow }>) {
             (error: unknown) => {
               setProblem(messageOf(error));
             },
-          );
-        }}
+          )
+        }
       >
         <Play aria-hidden />
         {t("explore.start")}

@@ -34,9 +34,7 @@ export function GitHubSteps({
             <Button
               variant="outline"
               className={SMALL}
-              onClick={() => {
-                act("/api/add-ons/github/install");
-              }}
+              onClick={() => act("/api/add-ons/github/install")}
             >
               <Download aria-hidden />
               {t("connect.github.install")}
@@ -56,9 +54,9 @@ export function GitHubSteps({
           {status.login && (
             <BoardPicker
               connected={connected}
-              onAllow={() => {
-                act("/api/add-ons/github/sign-in", { more: "yes" });
-              }}
+              onAllow={() =>
+                act("/api/add-ons/github/sign-in", { more: "yes" })
+              }
               onDone={onDone}
             />
           )}
@@ -69,7 +67,7 @@ export function GitHubSteps({
   );
 }
 
-type Act = (path: string, body?: unknown) => void;
+type Act = (path: string, body?: unknown) => Promise<unknown>;
 
 // What the GitHub CLI says now, looked at again every few seconds while
 // the owner installs or signs in; and a step to take.
@@ -81,7 +79,7 @@ function useGitHub() {
   const [sendProblem, setProblem] = useState<string | null>(null);
   const act: Act = (path, body = {}) => {
     setProblem(null);
-    post(path, body)
+    return post(path, body)
       .then(() => read.refetch())
       .catch((error: unknown) => {
         setProblem(messageOf(error));
@@ -108,9 +106,7 @@ function SignIn({ status, act }: Readonly<{ status: GitHubStatus; act: Act }>) {
       {status.cli && !status.login && !signing?.code && (
         <Button
           className={SMALL}
-          onClick={() => {
-            act("/api/add-ons/github/sign-in");
-          }}
+          onClick={() => act("/api/add-ons/github/sign-in")}
         >
           <LogIn aria-hidden />
           {t("connect.github.signInWith")}

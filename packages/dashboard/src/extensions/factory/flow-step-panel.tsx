@@ -99,7 +99,7 @@ function Chips({ step, from }: Readonly<{ step: FlowStep; from: string }>) {
 }
 
 // The skill the step follows, and what it says when asked: its SKILL.md as
-// the factory ships it (or where its words are today).
+// the factory ships it.
 function SkillBox({ name }: Readonly<{ name: string }>) {
   const t = useTranslation().t;
   const [reading, setReading] = useState(false);
@@ -127,11 +127,6 @@ function SkillBox({ name }: Readonly<{ name: string }>) {
       </button>
       {reading && data && (
         <div className="grid gap-2 rounded-lg bg-card px-3 py-2.5 text-[12.5px]">
-          {data.from && (
-            <p className="text-[11.5px] text-muted-foreground">
-              {t("factory.flow.skillFrom", { from: data.from })}
-            </p>
-          )}
           <Markdown text={data.text} />
         </div>
       )}

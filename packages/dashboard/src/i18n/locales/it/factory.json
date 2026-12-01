@@ -162,7 +162,6 @@
     "goesTo_many": "{{when}} → {{to}} (fino a {{count}} volte, poi ti chiede)",
     "close": "Chiudi",
     "readSkill": "Leggi cosa dice",
-    "hideSkill": "Nascondi",
-    "skillFrom": "Oggi è scritto in {{from}}: presto avrà una skill sua."
+    "hideSkill": "Nascondi"
   }
 }

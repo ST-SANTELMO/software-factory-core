@@ -1,30 +1,24 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { flowView } from "../src/flow-view.ts";
+import { extension as factory } from "../src/extensions/factory/index.ts";
+import { extension as testing } from "../src/extensions/testing/index.ts";
 import { skillText } from "../src/extensions/factory/skill-text.ts";
 
-// What a skill of the build line says: its own SKILL.md, or where its words
-// are today (an older name, or a section of the board guide).
+// What a skill of the build line says: its own SKILL.md, without its
+// frontmatter; every skill the line names is one.
 
-test("a skill with its own folder is read without its frontmatter", () => {
-  const read = skillText("persona-test");
-  assert.equal(read.from, null);
-  assert.ok(!read.text.startsWith("---"));
-  assert.ok(read.text.length > 0);
-});
-
-test("a skill still known by another name is read from there", () => {
+test("a skill is read without its frontmatter", () => {
   const read = skillText("record-learnings");
-  assert.equal(read.from, "update-context");
-  assert.match(read.text, /knowledge base/);
+  assert.ok(!read.text.startsWith("---"));
+  assert.match(read.text, /design guide/);
 });
 
-test("a skill still in the board guide is its section there", () => {
-  const read = skillText("resolve-conflicts");
-  assert.equal(read.from, "factory/board.md · Bringing main in");
-  assert.ok(read.text.startsWith("## Bringing main in"));
-  assert.ok(!read.text.includes("## Review comments"));
-  assert.ok(skillText("fix-checks").text.startsWith("## The checks"));
+test("every skill on the line has its own SKILL.md", () => {
+  const view = flowView([factory, testing]);
+  for (const step of [...view.line, ...view.fixers])
+    if (step.skill) assert.ok(skillText(step.skill).text.length > 0, step.id);
 });
 
 test("a skill that is not one is refused", () => {

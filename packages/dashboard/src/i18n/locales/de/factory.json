@@ -160,7 +160,6 @@
     "goesTo_other": "{{when}} → {{to}} (bis zu {{count}} Mal, dann fragt er dich)",
     "close": "Schließen",
     "readSkill": "Lesen, was er sagt",
-    "hideSkill": "Ausblenden",
-    "skillFrom": "Heute steht das in {{from}}: bald bekommt es einen eigenen Skill."
+    "hideSkill": "Ausblenden"
   }
 }

@@ -160,7 +160,6 @@
     "goesTo_other": "{{when}} → {{to}} (up to {{count}} times, then asks you)",
     "close": "Close",
     "readSkill": "Read what it says",
-    "hideSkill": "Hide it",
-    "skillFrom": "Today this is written in {{from}}: it gets its own skill soon."
+    "hideSkill": "Hide it"
   }
 }

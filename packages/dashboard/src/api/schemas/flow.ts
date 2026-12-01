@@ -55,6 +55,5 @@ export type FlowIcon = FlowStep["icon"];
 // What a skill of the line says (GET /api/kobble/factory/skill?name=…).
 export const skillTextSchema = z.object({
   name: z.string(),
-  from: z.string().nullable(),
   text: z.string(),
 }) satisfies z.ZodType<ServedSkill>;

@@ -8,6 +8,7 @@
 
 import {
   ASKED_AREAS,
+  type Board,
   type Estimate,
   PLAN_AREAS,
   type PlanArea,
@@ -17,6 +18,7 @@ import {
 
 import { Refused } from "../../refused.ts";
 import type { HandOffPart } from "./parts.ts";
+import { decisionsSpec, picturesLine, picturesSpec } from "./card-pictures.ts";
 
 export const EMPTY_CARD: PlanCard = {
   product: [],
@@ -188,7 +190,10 @@ export function cardText(card: PlanCard | null): string {
   const areas = PLAN_AREAS.map((area) => {
     const state = areaState(card, area);
     const lines = now[area].map(lineText);
-    return [`- ${AREA_NAMES[area]} (${state}):`, ...lines].join("\n");
+    const pictures = area === "testing" ? [] : picturesLine(now, area);
+    return [`- ${AREA_NAMES[area]} (${state}):`, ...lines, ...pictures].join(
+      "\n",
+    );
   });
   const open = ASKED_AREAS.filter((area) => areaState(card, area) !== "agreed");
   const questioned = PLAN_AREAS.flatMap((area) => now[area]).filter(
@@ -244,13 +249,18 @@ function estimateWords(estimate: Estimate): string {
 
 // The card as the spec the hand-off reads (spec-writer.ts' shape): the
 // four parts, the estimate line and, over the limit, the parts.
-export function cardSpec(card: PlanCard): string {
+export function cardSpec(card: PlanCard, board?: Board): string {
   const areas = PLAN_AREAS.flatMap((area) => {
     const lines = card[area].map(specLine);
     if (lines.length === 0 && area === "testing") return [];
     const shown =
       lines.length > 0 ? lines : ["- _Proposed:_ the builder decides."];
-    return [`### ${AREA_NAMES[area]}`, ...shown, ""];
+    return [
+      `### ${AREA_NAMES[area]}`,
+      ...shown,
+      ...picturesSpec(card, area),
+      "",
+    ];
   });
   const estimate = card.estimate ? [estimateWords(card.estimate)] : [];
   const parts = (card.parts ?? []).flatMap((part, at) => [
@@ -261,6 +271,7 @@ export function cardSpec(card: PlanCard): string {
   ]);
   return [
     ...areas,
+    ...decisionsSpec(board),
     ...estimate,
     ...(parts.length > 0 ? ["", "SPLIT", ...parts] : []),
   ]

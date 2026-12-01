@@ -293,6 +293,11 @@
     "ask": "Chiedi a Doodle",
     "send": "Dillo a Doodle",
     "cancel": "Annulla",
-    "changeLabel": "Come dovrebbe cambiare?"
+    "changeLabel": "Come dovrebbe cambiare?",
+    "back": "Lavagna",
+    "copy": "Copia per GitHub",
+    "copied": "Copiato",
+    "decisions": "Decisioni",
+    "pictureProblem": "Questa immagine non si è potuta disegnare; ecco il suo testo."
   }
 }

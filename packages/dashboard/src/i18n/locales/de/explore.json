@@ -292,6 +292,11 @@
     "ask": "Doodle fragen",
     "send": "Doodle sagen",
     "cancel": "Abbrechen",
-    "changeLabel": "Wie soll es sich ändern?"
+    "changeLabel": "Wie soll es sich ändern?",
+    "back": "Board",
+    "copy": "Für GitHub kopieren",
+    "copied": "Kopiert",
+    "decisions": "Entscheidungen",
+    "pictureProblem": "Dieses Bild ließ sich nicht zeichnen; hier ist sein Text."
   }
 }

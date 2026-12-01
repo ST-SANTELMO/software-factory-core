@@ -287,20 +287,13 @@ function Amount({
   );
 }
 
-// The part of the plan the choice decides, and its sources.
+// The pages a choice's facts came from.
 export function ChoiceFoot({ thing }: Readonly<{ thing: Choice }>) {
   const t = useTranslation().t;
-  if (!thing.area && !thing.sources?.length) return null;
+  if (!thing.sources?.length) return null;
   return (
     <div className="nodrag grid gap-1 pt-1 text-[11.5px]">
-      {thing.area && (
-        <span className="text-faint">
-          {t("explore.board.decides", {
-            area: t(`explore.card.areas.${thing.area}`),
-          })}
-        </span>
-      )}
-      {thing.sources?.map((source) => (
+      {thing.sources.map((source) => (
         <a
           key={source.url}
           href={source.url}

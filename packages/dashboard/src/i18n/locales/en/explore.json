@@ -194,7 +194,6 @@
     "moveDown": "Move {{name}} down",
     "pickAmount": "Pick a value",
     "amount": "{{value}} {{unit}}",
-    "decides": "Decides: {{area}}",
     "checked": "read {{day}}"
   },
   "doing": {

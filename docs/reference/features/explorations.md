@@ -129,8 +129,8 @@ on the choice as its **sources**, each with the day it was read.
 
 ## Ways to answer a choice
 
-A choice says the part of the plan it decides (`area`) and how it is
-answered (`mode`): one option (as before), **several** (checkboxes),
+A choice keeps the part of the plan it decides (`area`, for Doodle; not
+shown on the card) and how it is answered (`mode`): one option (as before), **several** (checkboxes),
 **scope** (each option now, later or not), **order** (up and down) or
 **amount** (a slider with its unit and what a few values mean). Each
 answer is kept on the board as it is given (an `answer` act); **Tell

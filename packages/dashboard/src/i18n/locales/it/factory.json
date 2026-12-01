@@ -129,13 +129,9 @@
     "byHand": "Lavorata a mano",
     "other": "Aggiornamento"
   },
-  "tabs": {
-    "label": "Viste della fabbrica",
-    "board": "Bacheca",
-    "flow": "Flusso"
-  },
   "flow": {
-    "title": "La linea di costruzione",
+    "open": "Come costruisce",
+    "title": "Come il costruttore costruisce una scheda",
     "about": "Come il costruttore porta una scheda da «Da fare» a «Da rivedere», passo dopo passo, dalle estensioni installate. Il costruttore sta passando a questa linea: per ora costruisce ancora una scheda in un'unica lunga sessione.",
     "from": "da {{extension}}",
     "phases": {

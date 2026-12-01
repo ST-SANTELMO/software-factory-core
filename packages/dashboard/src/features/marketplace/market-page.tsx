@@ -5,18 +5,18 @@
 // switching the board work is tracked on asks first, then goes to where it
 // is connected.
 
-import { useNavigate } from "react-router";
+import { Link, useNavigate } from "react-router";
 import { Package, Plug, Puzzle } from "lucide-react";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { AddOnView, FactoryState } from "@/api/client";
 import { PageHead } from "@/components/layout/page-head";
-import { PageTabs } from "@/components/layout/page-tabs";
 import { ProblemBox } from "@/components/layout/problem-box";
 
 import { boardAction, thingOf } from "@/lib/market-view";
 import { useFlip } from "@/hooks/use-flip";
+import { cn } from "@/lib/utils";
 
 import { Confirm } from "@/components/confirm";
 import { BoardButton, ConnectionsTab } from "./connections-tab";
@@ -161,17 +161,48 @@ function MainAction({
 // between them (not when the person prefers reduced motion).
 function Tabs({ tab }: Readonly<{ tab: TabId }>) {
   const t = useTranslation().t;
+  const links = useRef<Partial<Record<TabId, HTMLAnchorElement | null>>>({});
+  const marker = useRef<HTMLSpanElement>(null);
+  useLayoutEffect(() => {
+    const at = links.current[tab];
+    if (at && marker.current) {
+      marker.current.style.left = `${String(at.offsetLeft)}px`;
+      marker.current.style.width = `${String(at.offsetWidth)}px`;
+      marker.current.style.display = "block";
+    }
+  }, [tab]);
   return (
-    <PageTabs
-      label={t("market.tabsLabel")}
-      tab={tab}
-      tabs={TABS.map(({ id, icon }) => ({
-        id,
-        icon,
-        name: t(`market.tabs.${id}`),
-        to: tabPath(id),
-      }))}
-    />
+    <div
+      role="tablist"
+      aria-label={t("market.tabsLabel")}
+      className="relative inline-flex w-fit gap-1 rounded-xl bg-surface-2 p-1"
+    >
+      <span
+        ref={marker}
+        aria-hidden
+        className="absolute top-1 bottom-1 hidden rounded-lg bg-card shadow-current transition-[left,width] duration-200 ease-out motion-reduce:transition-none"
+      />
+      {TABS.map(({ id, icon }) => (
+        <Link
+          key={id}
+          ref={(el) => {
+            links.current[id] = el;
+          }}
+          role="tab"
+          to={tabPath(id)}
+          aria-selected={tab === id}
+          className={cn(
+            "relative inline-flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] font-medium transition-colors duration-200 [&_svg]:size-3.5",
+            tab === id
+              ? "text-foreground"
+              : "text-muted-foreground hover:text-foreground",
+          )}
+        >
+          {icon}
+          {t(`market.tabs.${id}`)}
+        </Link>
+      ))}
+    </div>
   );
 }
 

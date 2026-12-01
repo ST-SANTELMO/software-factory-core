@@ -128,13 +128,9 @@
     "byHand": "Worked on by hand",
     "other": "Update"
   },
-  "tabs": {
-    "label": "Factory views",
-    "board": "Board",
-    "flow": "Flow"
-  },
   "flow": {
-    "title": "The build line",
+    "open": "How it builds",
+    "title": "How the builder builds a card",
     "about": "How the builder takes a card from To do to Review, step by step, from the installed extensions. The builder is moving to this line: for now it still builds a card in one long session.",
     "from": "from {{extension}}",
     "phases": {

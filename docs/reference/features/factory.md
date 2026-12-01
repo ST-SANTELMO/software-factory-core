@@ -43,9 +43,10 @@ A card whose pull request clashes with main has **Resolve**, which sends it
 back to the builder to bring main in. The pull request's button has its
 state's colour (see [the design system](../design-system.md#pieces)).
 
-### The Flow tab
+### How it builds
 
-A second tab, **Flow** (`#build/flow`), draws the build line: what the
+**How it builds**, in the page's header, opens the build line in a large
+dialog (`#build/flow`): what the
 builder does to a card from To do to Review, step by step, left to right in
 five phases (Prepare, Build, Verify, Test, Hand over). An agent step
 (Claude Code following one skill) is a blue circle with its skill under its

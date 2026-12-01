@@ -5,8 +5,8 @@
 // and its switch in the header; "Read it again" reads the board now. Above
 // the columns, what waits for the owner: the builder's questions, and the
 // cards it got stuck on (Stuck). Without a board, the page says so and
-// leads to connecting one. A second tab, Flow (/build/flow), shows the
-// build line the builder follows (flow-tab.tsx).
+// leads to connecting one. "How it builds" in the header opens the build
+// line the builder follows (/build/flow, flow-dialog.tsx).
 
 import { Link } from "react-router";
 import type { TFunction } from "i18next";
@@ -27,8 +27,7 @@ import { CARD } from "@/components/page-bits";
 
 import { Card, OpenCard } from "./board-card";
 import { CardPanel } from "./card-panel";
-import { FactoryTabs, TabShown } from "./factory-tabs";
-import { FlowTab } from "./flow-tab";
+import { HowItBuilds } from "./flow-dialog";
 import { COLUMN_COLOURS, ColumnIcon } from "./column-icon";
 import { StuckList } from "./stuck-cards";
 import { WaitingCards } from "./waiting-card";
@@ -70,18 +69,18 @@ export function FactoryPage({
       <PageHead
         title={t("shell.pages.build")}
         actions={
-          data?.connected ? (
-            <Builder view={data} press={press} href={href} />
-          ) : undefined
+          <>
+            <HowItBuilds state={state} open={tab === "flow"} />
+            {data?.connected && (
+              <Builder view={data} press={press} href={href} />
+            )}
+          </>
         }
       />
-      <FactoryTabs tab={tab} />
       {shown && <ProblemBox title={t("factory.didNotWork")} text={shown} />}
-      <TabShown tab={tab} flow={<FlowTab state={state} />}>
-        <OpenCard value={setOpen}>
-          {data && <Board view={without(data, gone)} />}
-        </OpenCard>
-      </TabShown>
+      <OpenCard value={setOpen}>
+        {data && <Board view={without(data, gone)} />}
+      </OpenCard>
       {open !== null && (
         <CardPanel
           number={open}

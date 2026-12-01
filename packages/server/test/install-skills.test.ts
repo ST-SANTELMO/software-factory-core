@@ -4,6 +4,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  rmSync,
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
@@ -76,4 +77,23 @@ test("the skills go where Claude Code and Codex look, and the factory's always w
     read(project, ".claude", "skills", "plan", "SKILL.md"),
     "# plan v1\n",
   );
+});
+
+test("a skill the factory no longer ships leaves; the project's own stay", () => {
+  const from = skills();
+  const project = mkdtempSync(join(tmpdir(), "project-"));
+  installSkills(project, from);
+  // The factory renames build to implement; the team has its own skill too.
+  mkdirSync(join(from, "implement"));
+  writeFileSync(join(from, "implement", "SKILL.md"), "# implement\n");
+  rmSync(join(from, "build"), { recursive: true });
+  mkdirSync(join(project, ".claude", "skills", "ours"));
+  writeFileSync(join(project, ".claude", "skills", "ours", "SKILL.md"), "o");
+
+  installSkills(project, from);
+  for (const folder of [".claude", ".agents"]) {
+    assert.ok(!existsSync(join(project, folder, "skills", "build")));
+    assert.ok(existsSync(join(project, folder, "skills", "implement")));
+  }
+  assert.equal(read(project, ".claude", "skills", "ours", "SKILL.md"), "o");
 });

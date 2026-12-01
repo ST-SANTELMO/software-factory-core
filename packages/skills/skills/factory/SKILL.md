@@ -20,12 +20,16 @@ Every run belongs to a card, and only the factory writes runs. Open the run as `
 Use the following skills to create the run and manage its progress:
 
 - **Plan the run → [`plan`](../plan/SKILL.md).** It clarifies the request, scope, plan and checks with the person. It may return to the person for decisions or to clarify the request.
-- **Implement → [`build-test-first`](../build-test-first/SKILL.md).** It implements the agreed scope and checks correctness.
-- **Review completed code → [`review-structure`](../review-structure/SKILL.md).** After substantive implementation and its checks, reconsider the affected structure and useful official ecosystem skills. Skip documentation-only changes; optional recommendations do not hold up working scope.
-- **Once it is ready → [`show-result`](../show-result/SKILL.md).** It runs the result, provides a useful way to try it and reports the limits of verification.
-- **Update knowledge about the products → [`update-context`](../update-context/SKILL.md).** It updates the knowledge base and the blueprints from what actually happened.
+- **Implement → [`implement`](../implement/SKILL.md).** It implements the agreed scope test-first, checks correctness, and keeps the feature pages and the blueprint true to what it built.
+- **Review completed code → [`refactor`](../refactor/SKILL.md).** After substantive implementation and its checks, reconsider the affected structure and useful official ecosystem skills. Skip documentation-only changes; optional recommendations do not hold up working scope.
+- **Once it is ready → [`demo`](../demo/SKILL.md).** It runs the result, provides a useful way to try it and reports the limits of verification.
+- **Keep what was learnt → [`record-learnings`](../record-learnings/SKILL.md).** It writes the run's learnings into the knowledge base: conventions, lessons, decisions and the design guide.
+- **When main clashes → [`resolve-conflicts`](../resolve-conflicts/SKILL.md).** It settles a merge of main into the branch, keeping both sides.
+- **When the checks are red → [`fix-checks`](../fix-checks/SKILL.md).** It fixes what the factory's checks or the git hooks refused, at its cause.
 
 Read each skill when you need to use it. Each skill has its own instructions and approach.
+
+**Ending a run.** When the agreed work is complete, set the run's status to `done`, only when its checks passed or the unverified ones and their reasons are written down; when it ends unfinished, `stopped` with the reason. Mid-run updates leave the status alone.
 
 **Committing a run.** Commit the run file when its plan is agreed (with the card's agreement, when it has one) and again when the run ends (`done` or `stopped`), with only the run's own files. A run left uncommitted is history nobody else can read.
 
@@ -42,7 +46,7 @@ When the factory is connected to a board, work lives there: anyone adds cards to
 - **Pick the work:** `npx software-factory card list` (or `list backlog`) shows the cards; `card show <number>` one card, with its comments. When the person brings a new request that belongs on the board, make it a card first: `card new "<title>" --body-file <file>`.
 - **Plan it here:** move the card to planning (`card move <number> planning`), open the run for it (its Request links the card), and plan it with the person with [`plan`](../plan/SKILL.md), prototypes included ([`prototype`](../prototype/SKILL.md) says how to make and run one).
 - **Relations between cards:** `card depends <number> --on <number>` when a card can only be built after another; `card replace <number> --by <number>` when another card does it now (it is closed with a note on both, so it stays findable; delete a card only when the person asks). `card show` lists a card's relations, `card list` marks the cards that wait, and the builder doesn't start a card before the cards it depends on are done.
-- **Hand it on:** once the person agrees to the plan, `plan` writes it into the card and moves the card to ready. Then stop: the builder builds it, on the computer where the factory runs with its builder on. If the person wants it built here instead, say so, move the card to in progress and carry on with `build-test-first`.
+- **Hand it on:** once the person agrees to the plan, `plan` writes it into the card and moves the card to ready. Then stop: the builder builds it, on the computer where the factory runs with its builder on. If the person wants it built here instead, say so, move the card to in progress and carry on with `implement`.
 
 When an extension of the factory started you (its prompt says so), also follow the guide that extension names: it says how to answer there and what that setting changes. A card for an extension of the team's own is written as [extensions.md](extensions.md) says.
 

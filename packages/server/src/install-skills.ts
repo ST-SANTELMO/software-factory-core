@@ -7,7 +7,8 @@
 // conventions and lessons go in its knowledge base, which the skills read.
 // A project's own skill with the same name is moved aside into the factory
 // folder (replaced-skills/), so its lessons can be carried into the
-// knowledge base, and the factory's takes its place.
+// knowledge base, and the factory's takes its place. A skill the factory
+// put there and no longer ships (renamed or dropped) is removed.
 
 import {
   cpSync,
@@ -36,11 +37,31 @@ const MARK_TEXT = `Put here by the software factory and replaced as a whole at e
 Your own conventions and lessons go in the knowledge base (docs/reference/conventions/ and docs/reference/lessons/), which the skills read.
 `;
 
+// The factory's skills that it no longer ships (a skill renamed or
+// dropped by an upgrade) leave the project; a project's own stay.
+function removeOld(project: string, skills: string[]): void {
+  for (const folder of SKILL_FOLDERS) {
+    const at = join(project, folder);
+    if (!existsSync(at)) continue;
+    readdirSync(at, { withFileTypes: true })
+      .filter(
+        (entry) =>
+          entry.isDirectory() &&
+          !skills.includes(entry.name) &&
+          existsSync(join(at, entry.name, MARK)),
+      )
+      .forEach((entry) => {
+        rmSync(join(at, entry.name), { recursive: true, force: true });
+      });
+  }
+}
+
 // The skills put in place, as "folder/name".
 export function installSkills(project: string, from = skillsFolder): string[] {
   const skills = readdirSync(from, { withFileTypes: true })
     .filter((entry) => entry.isDirectory())
     .map((entry) => entry.name);
+  removeOld(project, skills);
   return SKILL_FOLDERS.flatMap((folder) =>
     skills.flatMap((name) => {
       const target = join(project, folder, name);

@@ -1,7 +1,7 @@
 // Before a card's pull request, the knowledge base kept with the code: a
 // branch that changes code but none of the knowledge files (docs/, a
 // context/ folder, a product's BLUEPRINT.md, AGENTS.md), and whose run file
-// does not say why nothing there changes, gets one round of update-context.
+// does not say why nothing there changes, gets one round of keeping it (implement, record-learnings).
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";

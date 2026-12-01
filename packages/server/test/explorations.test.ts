@@ -103,7 +103,7 @@ test("starting one, the kobold draws on the board with its tools and points at w
           "change_thing",
           { id: "choice-1", options: [{ key: "B", name: "An SMS" }] },
         ],
-        ["agree", { id: "note-1", agreed: true }],
+        ["group_things", { title: " What guests see ", ids: ["note-1"] }],
         ["unlink", { from: "problem", to: "choice-1" }],
         ["remove_thing", { id: "diagram-1" }],
         ["look_at_board", {}],
@@ -146,8 +146,8 @@ test("starting one, the kobold draws on the board with its tools and points at w
     assert.equal(choice.options[1]?.name, "An SMS");
     assert.deepEqual(said.board.links, []);
     assert.equal(
-      said.board.things.find((t) => t.id === "note-1")?.agreed,
-      true,
+      said.board.things.find((t) => t.id === "note-1")?.group,
+      "What guests see",
     );
     assert.deepEqual(said.board.things.find((t) => t.id === "note-1")?.place, {
       x: 10,
@@ -321,7 +321,7 @@ test("people agree, choose, add pictures and remove their own", async () => {
     await agree("prototype-a", false);
     assert.equal(
       (await factory.press("/hand-off", { id: "X-1" })).body.error,
-      "Agree on the prototype to build first (A, B), with its variant: the builder builds from it. If the team does not want them built (a broken first version, say), have Doodle take them off the board.",
+      "Pick the prototype to build first (A, B), with its variant: the builder builds from it. If the team does not want them built (a broken first version, say), have Doodle take them off the board.",
     );
     await agree("prototype-b", true);
     assert.match(

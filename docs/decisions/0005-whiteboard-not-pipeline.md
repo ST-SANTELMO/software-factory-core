@@ -49,6 +49,14 @@ it is laid out left to right again, in columns along its arrows (ELK
 layered). A thing a person moved stays where they put it, but the others
 are no longer laid out around it.
 
+### Update, 2026-12-01: grouped by topic
+
+The board is laid out by topic: the explorer puts things under a few
+words of a topic, each group's things are packed together in a named
+frame, and the groups and loose things are laid out left to right along
+their arrows. Notes are small sticky notes
+([decision 0018](0018-board-by-topic-only-the-prototype-agreed.md)).
+
 ## More Information
 
 The guide is `packages/skills/guides/exploration-coach.md`;

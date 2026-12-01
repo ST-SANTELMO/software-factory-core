@@ -3,7 +3,7 @@
 // arrow leaves a box on its right and comes in on the left of the next; the
 // System map too (top to bottom on a phone).
 
-import { layoutKernel } from "@/lib/layout-kernel";
+import { layoutKernel } from "./layout-kernel.ts";
 
 const OPTIONS = {
   "elk.algorithm": "layered",

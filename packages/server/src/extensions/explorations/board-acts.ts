@@ -26,9 +26,11 @@ import {
   type ChoiceExtras,
   withExtras,
 } from "./choice-modes.ts";
+import { grouped, inGroup } from "./board-groups.ts";
 
-// A new thing, arrowed from one on the board in the same step.
-type From = { from?: string; label?: string };
+// A new thing, arrowed from one on the board in the same step, and the
+// group it goes under.
+type From = { from?: string; label?: string; group?: string };
 
 export type Act =
   | ({ act: "note"; text: string } & From)
@@ -57,6 +59,7 @@ export type Act =
   | { act: "remove"; id: string }
   | { act: "link"; from: string; to: string; label?: string }
   | { act: "unlink"; from: string; to: string }
+  | { act: "group"; title: string; ids: string[] }
   | { act: "agree"; id: string; agreed: boolean; variant?: string }
   | { act: "choose"; id: string; option: string | null }
   | { act: "show"; id: string; variant: string }
@@ -70,7 +73,7 @@ const fresh = (by: By) => ({ agreed: false, place: null, by });
 // A thing added, with its arrow from the thing it follows when one is named
 // (an unknown one is said, and the thing is still added).
 function added(board: Board, thing: Thing, from: From = {}): Done {
-  const next = withThing(board, thing);
+  const next = withThing(board, inGroup(thing, from.group));
   if (!from.from) return { board: next, said: `Added ${thing.id}.` };
   if (!board.things.some((one) => one.id === from.from))
     return {
@@ -246,8 +249,9 @@ function applied(board: Board, act: Act, by: By): Done {
 
 function placedOrChosen(
   board: Board,
-  act: Extract<Act, { act: "choose" | "move" | "show" }>,
+  act: Extract<Act, { act: "choose" | "move" | "show" | "group" }>,
 ): Done {
+  if (act.act === "group") return grouped(board, act.title, act.ids);
   const thing = thingOf(board, act.id);
   if (act.act === "show") return shown(board, thing, act.variant);
   if (act.act === "move")
@@ -277,14 +281,14 @@ function answerAct(board: Board, act: Extract<Act, { act: "answer" }>): Done {
   };
 }
 
-// A thing agreed, or a sketch again; a prototype agreed with a named
-// variant shows that variant first.
+// The prototype agreed to build, or taken back; agreed with a named
+// variant, it shows that variant first.
 function agreedAct(board: Board, act: Extract<Act, { act: "agree" }>): Done {
   const on = act.variant
     ? shown(board, thingOf(board, act.id), act.variant).board
     : board;
   const named = act.variant ? ` with variant ${act.variant}` : "";
-  const now = act.agreed ? "agreed" + named : "a sketch";
+  const now = act.agreed ? "agreed to build" + named : "no longer agreed";
   return {
     board: agreed(on, act.id, act.agreed),
     said: `${act.id} is ${now}.`,
@@ -312,7 +316,9 @@ export function personWords(act: Act, board: Board): string {
   };
   switch (act.act) {
     case "agree":
-      return `marked ${name(act.id)} ${act.agreed ? "agreed" : "a sketch"}`;
+      return act.agreed
+        ? `agreed to build ${name(act.id)}`
+        : `took back building ${name(act.id)}`;
     case "choose":
       return act.option
         ? `chose ${act.option} on ${name(act.id)}`

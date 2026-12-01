@@ -39,7 +39,7 @@ function cardsInto(made: string[]): () => Cards {
   return () => cards;
 }
 
-test("an idea that changes no screen is handed off without a prototype, from the board's agreed choices", async () => {
+test("an idea that changes no screen is handed off without a prototype, from the board's picked choices", async () => {
   const factory = await explorationsFactory();
   try {
     changeBoard(factory.store, (things) =>
@@ -52,7 +52,7 @@ test("an idea that changes no screen is handed off without a prototype, from the
       return Promise.resolve(null);
     });
     assert.deepEqual(branches, [undefined]);
-    assert.match(made[0] ?? "", /\*\*Agreed, without a prototype\*\*/);
+    assert.match(made[0] ?? "", /\*\*Decided, without a prototype\*\*/);
     assert.match(made[0] ?? "", /- How does the basket wait until they pay\? /);
     assert.match(made[0] ?? "", /prototype=none/);
     assert.doesNotMatch(made[0] ?? "", /on the branch/);
@@ -74,7 +74,7 @@ test("a board with a prototype nobody agreed on is not handed off without it", a
     const made: string[] = [];
     await assert.rejects(
       handOff(factory.store, "X-1", cardsInto(made)),
-      /Agree on the prototype to build first \(A, B\), with its variant/,
+      /Pick the prototype to build first \(A, B\), with its variant/,
     );
     assert.deepEqual(made, []);
     assert.equal(factory.store.get("explorations", "X-1")?.status, "exploring");
@@ -105,7 +105,7 @@ test("a prototype nobody agreed on, taken off the board, no longer stands in the
         board = applyAct(board, { act: "remove", id: one.id }, "kobold").board;
     factory.store.saveBoard("X-1", board);
     await handOff(factory.store, "X-1", cardsInto(made));
-    assert.match(made[0] ?? "", /\*\*Agreed, without a prototype\*\*/);
+    assert.match(made[0] ?? "", /\*\*Decided, without a prototype\*\*/);
     assert.equal(
       factory.store.get("explorations", "X-1")?.status,
       "handed-off",

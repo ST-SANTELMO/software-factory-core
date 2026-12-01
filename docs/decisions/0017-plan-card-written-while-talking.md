@@ -52,6 +52,14 @@ whose decision is no longer on the board is handed off as proposed.
   line names where it was decided, checked at hand-off) keeps it honest.
 - Bad, because searching the web makes some turns slower.
 
+### Update, 2026-12-01: no source rule
+
+An agreed line no longer names where it was decided, and the board's
+Sketch and Agreed badges are gone: what is decided is said in the plan
+and by the option picked ([decision 0018](0018-board-by-topic-only-the-prototype-agreed.md)).
+Hand-off needs Product, UI/UX and Tech each with something on the card,
+and no questioned line.
+
 ## More Information
 
 An exploration without a card (from before) is still written by the spec

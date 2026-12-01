@@ -16,6 +16,7 @@ import {
   hasCard,
   lineAct,
   lineWords,
+  planGap,
   withEstimate,
   writeLines,
 } from "../src/extensions/explorations/card.ts";
@@ -25,8 +26,8 @@ import { splitEstimate } from "../src/extensions/explorations/estimate.ts";
 import { explorationsFactory } from "./explorations-factory.ts";
 
 // The plan card: the kobold writes it while the team talks, each line
-// agreed (with where it was decided) or proposed (with why); what is still
-// open is its agenda; at hand-off it is the spec.
+// agreed or proposed (with why); what is still open is its agenda; at
+// hand-off it is the spec.
 
 const board = {
   things: [
@@ -44,27 +45,13 @@ const board = {
   links: [],
 } as unknown as Board;
 
-test("an agreed line says where the team decided it; a proposed one says why", () => {
-  assert.throws(
-    () =>
-      writeLines(EMPTY_CARD, board, "tech", [
-        { text: "Email via Resend", agreed: true },
-      ]),
-    /says where the team decided it/,
-  );
-  assert.throws(
-    () =>
-      writeLines(EMPTY_CARD, board, "tech", [
-        { text: "Email via Resend", agreed: true, from: "choice-9" },
-      ]),
-    /no thing “choice-9”/,
-  );
-  const card = writeLines(EMPTY_CARD, board, "tech", [
-    { text: "Email via Resend", agreed: true, from: "choice-1" },
+test("an agreed line is the team's; a proposed one says why", () => {
+  const card = writeLines(EMPTY_CARD, "tech", [
+    { text: "Email via Resend", agreed: true },
     { text: "Key kept on the server", agreed: false, why: "never in the app" },
   ]);
   assert.deepEqual(card.tech, [
-    { id: "l-1", text: "Email via Resend", agreed: true, from: "choice-1" },
+    { id: "l-1", text: "Email via Resend", agreed: true },
     {
       id: "l-2",
       text: "Key kept on the server",
@@ -72,28 +59,28 @@ test("an agreed line says where the team decided it; a proposed one says why", (
       why: "never in the app",
     },
   ]);
+  assert.throws(() => writeLines(card, "tech", [{ id: "l-9" }]), /no line/);
   // Changed by its id, in place; taken off by its id.
   const changed = writeLines(
     card,
-    board,
     "tech",
-    [{ id: "l-2", agreed: true, from: "talk" }],
+    [{ id: "l-2", agreed: true }],
     ["l-1"],
   );
   assert.deepEqual(changed.tech, [
-    { id: "l-2", text: "Key kept on the server", agreed: true, from: "talk" },
+    { id: "l-2", text: "Key kept on the server", agreed: true },
   ]);
 });
 
 test("what is still open: missing, only proposed, or questioned; testing never asks", () => {
   assert.equal(hasCard(EMPTY_CARD), false);
-  let card = writeLines(EMPTY_CARD, board, "product", [
-    { text: "A reminder before pickup", agreed: true, from: "talk" },
+  let card = writeLines(EMPTY_CARD, "product", [
+    { text: "A reminder before pickup", agreed: true },
   ]);
-  card = writeLines(card, board, "uiux", [
+  card = writeLines(card, "uiux", [
     { text: "Unsubscribe link in each email", why: "the legal minimum" },
   ]);
-  card = writeLines(card, board, "testing", [{ text: "A test sends one" }]);
+  card = writeLines(card, "testing", [{ text: "A test sends one" }]);
   assert.deepEqual(areasOf(card), {
     product: "agreed",
     uiux: "proposed",
@@ -126,19 +113,21 @@ test("what is still open: missing, only proposed, or questioned; testing never a
   );
 });
 
-test("at hand-off the card is the spec: a decision no longer on the board goes as proposed", () => {
-  let card = writeLines(EMPTY_CARD, board, "tech", [
-    { text: "Email via Resend", agreed: true, from: "choice-1" },
+test("at hand-off the card is the spec, as the kobold wrote it", () => {
+  let card = writeLines(EMPTY_CARD, "tech", [
+    { text: "Email via Resend", why: "the cheapest" },
   ]);
-  card = writeLines(card, board, "product", [
-    { text: "Two hours before", agreed: true, from: "talk" },
+  card = writeLines(card, "product", [
+    { text: "Two hours before", agreed: true },
   ]);
   card = withEstimate(card, { low: 40, high: 70, like: [63] });
-  const gone = { ...board, things: [] };
-  const spec = cardSpec(card, gone);
+  const spec = cardSpec(card);
   assert.match(spec, /### Product\n- Two hours before/);
   assert.match(spec, /### UI\/UX\n- _Proposed:_ the builder decides\./);
-  assert.match(spec, /### Tech\n- _Proposed:_ Email via Resend/);
+  assert.match(
+    spec,
+    /### Tech\n- _Proposed:_ Email via Resend \(the cheapest\)/,
+  );
   assert.doesNotMatch(spec, /### Testing/);
   // The estimate line reads as the spec writer's did.
   assert.deepEqual(splitEstimate(spec).estimate, {
@@ -160,11 +149,11 @@ test("over the limit, the parts go with the card as the spec writer's did", () =
     /two parts or more/,
   );
   const card = withEstimate(
-    writeLines(EMPTY_CARD, board, "product", [{ text: "Reminders" }]),
+    writeLines(EMPTY_CARD, "product", [{ text: "Reminders" }]),
     { low: 90, high: 150, like: [] },
     [part("Email first"), part("Then the setting")],
   );
-  const { parts } = partsOf(cardSpec(card, board));
+  const { parts } = partsOf(cardSpec(card));
   assert.deepEqual(
     parts.map((one) => one.title),
     ["Email first", "Then the setting"],
@@ -195,12 +184,12 @@ test("the hand-off reads the card the kobold wrote", async () => {
   const factory = await explorationsFactory();
   try {
     agreeAll(factory.store);
-    factory.store.saveCard(
-      "X-1",
-      writeLines(EMPTY_CARD, factory.store.board("X-1"), "product", [
-        { text: "Pay before the basket waits", agreed: true, from: "talk" },
-      ]),
-    );
+    let card = writeLines(EMPTY_CARD, "product", [
+      { text: "Pay before the basket waits", agreed: true },
+    ]);
+    card = writeLines(card, "uiux", [{ text: "A Pay button on the basket" }]);
+    card = writeLines(card, "tech", [{ text: "The shop's own payments" }]);
+    factory.store.saveCard("X-1", card);
     const made: string[] = [];
     await handOff(
       factory.store,
@@ -214,12 +203,31 @@ test("the hand-off reads the card the kobold wrote", async () => {
   }
 });
 
-test("without a prototype, a picked option or a decision in the plan is enough to hand off", () => {
+test("without a prototype, the plan needs Product, UI/UX and Tech and nothing questioned; with no plan, a picked option", () => {
   const plain = {
-    things: [{ ...board.things[0], agreed: false, chosen: null }],
+    things: [{ ...board.things[0], chosen: null }],
     links: [],
   } as unknown as Board;
   assert.throws(() => prototypeToHandOff(plain), /Nothing is decided yet/);
-  assert.equal(prototypeToHandOff(plain, [], true), undefined);
   assert.equal(prototypeToHandOff(board), undefined);
+  assert.throws(
+    () => prototypeToHandOff(board, [], "missing"),
+    /still needs Product, UI\/UX and Tech/,
+  );
+  assert.throws(
+    () => prototypeToHandOff(board, [], "questioned"),
+    /has not answered/,
+  );
+  assert.equal(prototypeToHandOff(plain, [], null), undefined);
+  // The plan's gaps, as the hand-off reads them.
+  let card = writeLines(EMPTY_CARD, "product", [{ text: "Reminders" }]);
+  assert.equal(planGap(null), "empty");
+  assert.equal(planGap(card), "missing");
+  card = writeLines(card, "uiux", [{ text: "A switch" }]);
+  card = writeLines(card, "tech", [{ text: "A daily check" }]);
+  assert.equal(planGap(card), null);
+  assert.equal(
+    planGap(lineAct(card, { act: "question", line: "l-1" })),
+    "questioned",
+  );
 });

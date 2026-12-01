@@ -128,5 +128,40 @@
     "didItWork": "Chiede se ha funzionato",
     "byHand": "Lavorata a mano",
     "other": "Aggiornamento"
+  },
+  "flow": {
+    "open": "Come costruisce",
+    "title": "Come il costruttore costruisce una scheda",
+    "about": "Come il costruttore porta una scheda da «Da fare» a «Da rivedere», passo dopo passo, dalle estensioni installate. Il costruttore sta passando a questa linea: per ora costruisce ancora una scheda in un'unica lunga sessione.",
+    "from": "da {{extension}}",
+    "phases": {
+      "prepare": "Prepara",
+      "build": "Costruisci",
+      "verify": "Verifica",
+      "test": "Prova",
+      "hand-over": "Consegna"
+    },
+    "legend": {
+      "agent": "Agente · Claude Code che segue una skill",
+      "runner": "Runner · il codice della fabbrica",
+      "asks": "Può fermarsi e chiederti"
+    },
+    "agent": "Agente · Claude Code",
+    "runner": "Runner · il codice della fabbrica",
+    "addedBy": "Aggiunto da {{extension}}",
+    "addedInstead": "Aggiunto da {{extension}}, al posto di {{step}}",
+    "canAsk": "Può fermarsi e chiederti",
+    "skillAbout": "La skill che l'agente segue in questo passo.",
+    "outcomes": "Dove va",
+    "limit": "Limite",
+    "does": "Cosa fa il runner",
+    "passes": "passa → {{next}}",
+    "asks": "{{when}} → si ferma e ti chiede sulla scheda",
+    "goesTo_one": "{{when}} → {{to}} (una volta, poi ti chiede)",
+    "goesTo_other": "{{when}} → {{to}} (fino a {{count}} volte, poi ti chiede)",
+    "goesTo_many": "{{when}} → {{to}} (fino a {{count}} volte, poi ti chiede)",
+    "close": "Chiudi",
+    "readSkill": "Leggi cosa dice",
+    "hideSkill": "Nascondi"
   }
 }

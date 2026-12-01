@@ -30,6 +30,23 @@ export const extension = defineExtension({
   core: true,
   needs: ["personas", "signals"],
   brings: { pages: ["testing"], kobolds: ["tester"] },
+  // On the build line, a persona tries the card's feature instead of the
+  // builder's own demo, and reports the bugs they hit.
+  flow: [
+    {
+      id: "persona-test",
+      name: "Persona test",
+      about:
+        "One of the product's personas uses the card's feature in the browser, the way the card describes it, on this computer and never the live app. It passes when the feature works as the card says; a bug goes back to implementing with the steps and a screenshot. It also leaves the screenshots and how to try it for the pull request.",
+      phase: "test",
+      who: "agent",
+      icon: "person",
+      skill: "persona-test",
+      limit: "Up to 2 tries",
+      fail: { when: "bug", back: "implement", rounds: 2 },
+      replaces: "demo",
+    },
+  ],
 });
 
 const SHOT_TYPES: Record<string, string> = {

@@ -43,6 +43,24 @@ A card whose pull request clashes with main has **Resolve**, which sends it
 back to the builder to bring main in. The pull request's button has its
 state's colour (see [the design system](../design-system.md#pieces)).
 
+### How it builds
+
+**How it builds**, in the page's header, opens the build line in a large
+dialog (`#build/flow`): what the
+builder does to a card from To do to Review, step by step, left to right in
+five phases (Prepare, Build, Verify, Test, Hand over). An agent step
+(Claude Code following one skill) is a blue circle with its skill under its
+name; a runner step (the factory's own code) is a grey square. A fixer
+(Resolve conflicts, Fix the checks) sits under the step it fixes; red dashed
+arrows say what a failure does, and a hand marks a step that can stop and
+ask. Choosing a step opens what it is over the chart: who does it, which
+extension adds it, its skill, its limit, where it goes when it passes or
+fails, and what the runner does. The steps are data the extensions declare
+(`flow` in their declaration, core `flow-step.ts`, ordered by `flow.ts`):
+Factory's own (`extensions/factory/flow-steps.ts`), and Testing's persona
+test in the place of the demo. For now the builder still works a card in
+one long session (below); the tab says the line is where it is moving to.
+
 ## The builder
 
 **Bolt**, the builder, works the cards in To do, up to five at once (Settings

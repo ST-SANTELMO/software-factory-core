@@ -127,5 +127,39 @@
     "didItWork": "Fragt, ob es geklappt hat",
     "byHand": "Von Hand bearbeitet",
     "other": "Neuigkeit"
+  },
+  "flow": {
+    "open": "Wie er baut",
+    "title": "Wie der Builder eine Karte baut",
+    "about": "Wie der Builder eine Karte Schritt für Schritt von „Zu erledigen“ bis „Prüfen“ bringt, aus den installierten Erweiterungen. Der Builder stellt auf diese Linie um: im Moment baut er eine Karte noch in einer langen Sitzung.",
+    "from": "aus {{extension}}",
+    "phases": {
+      "prepare": "Vorbereiten",
+      "build": "Bauen",
+      "verify": "Prüfen",
+      "test": "Testen",
+      "hand-over": "Übergeben"
+    },
+    "legend": {
+      "agent": "Agent · Claude Code mit einem Skill",
+      "runner": "Runner · der eigene Code der Fabrik",
+      "asks": "Kann anhalten und dich fragen"
+    },
+    "agent": "Agent · Claude Code",
+    "runner": "Runner · der eigene Code der Fabrik",
+    "addedBy": "Von {{extension}} hinzugefügt",
+    "addedInstead": "Von {{extension}} hinzugefügt, statt {{step}}",
+    "canAsk": "Kann anhalten und dich fragen",
+    "skillAbout": "Der Skill, dem der Agent in diesem Schritt folgt.",
+    "outcomes": "Wohin es geht",
+    "limit": "Grenze",
+    "does": "Was der Runner tut",
+    "passes": "klappt → {{next}}",
+    "asks": "{{when}} → hält an und fragt dich auf der Karte",
+    "goesTo_one": "{{when}} → {{to}} (einmal, dann fragt er dich)",
+    "goesTo_other": "{{when}} → {{to}} (bis zu {{count}} Mal, dann fragt er dich)",
+    "close": "Schließen",
+    "readSkill": "Lesen, was er sagt",
+    "hideSkill": "Ausblenden"
   }
 }

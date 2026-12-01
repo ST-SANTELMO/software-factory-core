@@ -44,9 +44,11 @@
   "handOff": "Consegna {{key}}",
   "handOffBoard": "Consegna",
   "handOffMissing": {
-    "prototype": "Prima accordatevi sul prototipo, con la sua variante: la fabbrica costruisce da quello. Oppure chiedete a Doodle di toglierlo dalla lavagna se non volete costruirlo.",
+    "prototype": "Scegli prima il prototipo da costruire (Costruisci questa, sulla sua scheda), con la sua variante: la fabbrica parte da lì. Oppure chiedi a Doodle di toglierlo dalla lavagna se non vuoi che venga costruito.",
     "variant": "Il prototipo è concordato, ma non quale variante costruire: sceglietene una.",
-    "something": "Non è ancora deciso niente: scegli un’opzione sulla lavagna o fissa qualcosa nel piano."
+    "something": "Non è ancora deciso niente: scegli un'opzione sulla lavagna, o parla del piano con Doodle.",
+    "plan": "Al piano mancano ancora Prodotto, UI/UX e Tecnica: parlane prima con Doodle.",
+    "questioned": "Doodle non ha ancora risposto a quello che hai chiesto nel piano."
   },
   "handingOff": "Consegno…",
   "handOffNotOnBoard": "L'issue #{{number}} è stata creata, ma dopo l'attesa non è sulla bacheca: GitHub non l'ha aggiunta. Aggiungetela a mano alla bacheca, oppure consegnate di nuovo: si prosegue con quell'issue.",
@@ -125,10 +127,10 @@
   "bigger": "Più grande",
   "board": {
     "label": "La lavagna dell'esplorazione",
-    "agreedHint": "D'accordo: clicca per farne una bozza",
-    "sketchHint": "Bozza: clicca per essere d'accordo",
-    "agreed": "D'accordo",
-    "sketch": "Bozza",
+    "build": "Costruisci questa",
+    "buildHint": "Decidi di costruire questo prototipo, con la variante mostrata",
+    "toBuild": "Da costruire",
+    "toBuildHint": "Il team costruisce questo: clicca per annullare",
     "remove": "Toglila",
     "stopped": "Si è fermato.",
     "stepsAsExpected": "{{good}} di {{all}} passi come previsto",
@@ -193,7 +195,6 @@
     "moveDown": "Sposta {{name}} giù",
     "pickAmount": "Scegli un valore",
     "amount": "{{value}} {{unit}}",
-    "decides": "Decide: {{area}}",
     "checked": "letto il {{day}}"
   },
   "doing": {
@@ -292,6 +293,11 @@
     "ask": "Chiedi a Doodle",
     "send": "Dillo a Doodle",
     "cancel": "Annulla",
-    "changeLabel": "Come dovrebbe cambiare?"
+    "changeLabel": "Come dovrebbe cambiare?",
+    "back": "Lavagna",
+    "copy": "Copia per GitHub",
+    "copied": "Copiato",
+    "decisions": "Decisioni",
+    "pictureProblem": "Questa immagine non si è potuta disegnare; ecco il suo testo."
   }
 }

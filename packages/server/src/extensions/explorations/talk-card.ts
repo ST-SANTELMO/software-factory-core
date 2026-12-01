@@ -19,6 +19,7 @@ import {
   withEstimate,
   writeLines,
 } from "./card.ts";
+import { withPicture } from "./card-pictures.ts";
 import type { CardTools } from "./card-tools.ts";
 import { pastBuildsText } from "./estimate.ts";
 
@@ -44,7 +45,9 @@ export function cardTools(
   };
   return {
     writeCard: (area, lines, remove) =>
-      saved(writeLines(card(), on.store().board(id), area, lines, remove)),
+      saved(writeLines(card(), area, lines, remove)),
+    pictureCard: (area, title, diagram) =>
+      saved(withPicture(card(), area, title, diagram)),
     estimateCard: (estimate, parts) =>
       saved(withEstimate(card(), estimate, parts)),
     pastBuilds: async () => {

@@ -1,12 +1,10 @@
 // The plan card of an exploration: the kobold writes it while the team
 // talks (its `write_card` and `estimate_card` tools), one part of the plan
-// at a time (product, UI/UX, tech, testing), each line agreed (with where
-// it was decided) or proposed (with why). What is still missing is its
-// agenda: the kobold reads it with the board every turn. The team agrees
-// to a proposed line or questions any line on the page. At hand-off the
-// card is the spec (cardSpec): an agreed line whose decision is no longer
-// on the board is handed off as proposed, so nothing reads as agreed that
-// was not.
+// at a time (product, UI/UX, tech, testing), each line agreed or proposed
+// (with why). What is still missing is its agenda: the kobold reads it with
+// the board every turn. The team agrees to a proposed line or questions any
+// line on the page. At hand-off the card is the spec (cardSpec), as the
+// kobold wrote it.
 
 import {
   ASKED_AREAS,
@@ -20,6 +18,7 @@ import {
 
 import { Refused } from "../../refused.ts";
 import type { HandOffPart } from "./parts.ts";
+import { decisionsSpec, picturesLine, picturesSpec } from "./card-pictures.ts";
 
 export const EMPTY_CARD: PlanCard = {
   product: [],
@@ -41,7 +40,6 @@ export type LineIn = {
   id?: string;
   text?: string;
   agreed?: boolean;
-  from?: string;
   why?: string;
 };
 
@@ -74,24 +72,11 @@ function nextId(card: PlanCard): string {
   return `l-${String(Math.max(0, ...taken) + 1)}`;
 }
 
-// Where a decision was made: a thing on the board, or the conversation.
-function checkFrom(board: Board, from: string | undefined): string {
-  const where = from?.trim() ?? "";
-  if (!where)
-    throw new Refused(
-      'An agreed line says where the team decided it: a thing\'s id on the board, or "talk".',
-    );
-  if (where !== "talk" && !board.things.some((one) => one.id === where))
-    throw new Refused(`There is no thing “${where}” on the board.`);
-  return where;
-}
-
-function lineOf(board: Board, line: PlanLine, change: LineIn): PlanLine {
+function lineOf(line: PlanLine, change: LineIn): PlanLine {
   const text = change.text?.trim() || line.text;
   const agreed = change.agreed ?? line.agreed;
   const next: PlanLine = { id: line.id, text, agreed };
-  if (agreed) next.from = checkFrom(board, change.from ?? line.from);
-  else {
+  if (!agreed) {
     const why = change.why?.trim() ?? line.why;
     if (why) next.why = why;
   }
@@ -103,7 +88,6 @@ function lineOf(board: Board, line: PlanLine, change: LineIn): PlanLine {
 // and lines taken off. The whole card back.
 export function writeLines(
   card: PlanCard,
-  board: Board,
   area: PlanArea,
   lines: LineIn[],
   remove: string[] = [],
@@ -116,11 +100,11 @@ export function writeLines(
     if (change.id && !before)
       throw new Refused(`${AREA_NAMES[area]} has no line ${change.id}.`);
     if (before) {
-      now = now.with(at, lineOf(board, before, change));
+      now = now.with(at, lineOf(before, change));
     } else {
       if (!change.text?.trim()) throw new Refused("A new line needs words.");
       const fresh = { id: nextId(next), text: "", agreed: false };
-      now = [...now, lineOf(board, fresh, change)];
+      now = [...now, lineOf(fresh, change)];
     }
     next = { ...next, [area]: now };
   }
@@ -166,8 +150,7 @@ export function lineAct(card: PlanCard, act: LineAct): PlanCard {
       if (!ids.includes(one.id)) return one;
       found += 1;
       if (act.act !== "agree") return { ...one, questioned: true };
-      const agreed: PlanLine = { id: one.id, text: one.text, agreed: true };
-      return { ...agreed, from: "talk" };
+      return { id: one.id, text: one.text, agreed: true };
     });
   if (found === 0) throw new Refused("There is no such line on the card.");
   return next;
@@ -186,7 +169,7 @@ export function lineWords(card: PlanCard, act: LineAct): string {
 }
 
 function lineText(line: PlanLine): string {
-  const state = line.agreed ? `agreed, from ${line.from ?? "?"}` : "proposed";
+  const state = line.agreed ? "agreed" : "proposed";
   const why = line.why ? `; why: ${line.why}` : "";
   const asked = line.questioned ? "; QUESTIONED by the team" : "";
   return `  - ${line.id} (${state}${why}${asked}): ${line.text}`;
@@ -207,7 +190,10 @@ export function cardText(card: PlanCard | null): string {
   const areas = PLAN_AREAS.map((area) => {
     const state = areaState(card, area);
     const lines = now[area].map(lineText);
-    return [`- ${AREA_NAMES[area]} (${state}):`, ...lines].join("\n");
+    const pictures = area === "testing" ? [] : picturesLine(now, area);
+    return [`- ${AREA_NAMES[area]} (${state}):`, ...lines, ...pictures].join(
+      "\n",
+    );
   });
   const open = ASKED_AREAS.filter((area) => areaState(card, area) !== "agreed");
   const questioned = PLAN_AREAS.flatMap((area) => now[area]).filter(
@@ -231,12 +217,17 @@ export function cardText(card: PlanCard | null): string {
   ].join("\n");
 }
 
-// Whether the team decided anything on the card.
-export function hasDecided(card: PlanCard | null): boolean {
-  return (
-    card !== null &&
-    ASKED_AREAS.some((area) => card[area].some((one) => one.agreed))
-  );
+// What still stops the plan from being handed off: nothing written at all
+// (empty: an older exploration, handed off from its board), a part with
+// nothing written (Product, UI/UX or Tech), or a line the team asked about
+// that the kobold has not taken up yet. Null when it can go.
+export type PlanGap = "empty" | "missing" | "questioned";
+
+export function planGap(card: PlanCard | null): PlanGap | null {
+  if (!hasCard(card)) return "empty";
+  if (PLAN_AREAS.some((area) => card[area].some((one) => one.questioned)))
+    return "questioned";
+  return ASKED_AREAS.some((area) => card[area].length === 0) ? "missing" : null;
 }
 
 // Whether the kobold has written anything on the card.
@@ -244,17 +235,8 @@ export function hasCard(card: PlanCard | null): card is PlanCard {
   return card !== null && PLAN_AREAS.some((area) => card[area].length > 0);
 }
 
-// An agreed line still stands when the thing it was decided on is still on
-// the board (or it was decided in the conversation); otherwise it is
-// handed off as proposed.
-function stands(board: Board, line: PlanLine): boolean {
-  if (!line.agreed) return false;
-  if (line.from === "talk") return true;
-  return board.things.some((one) => one.id === line.from);
-}
-
-function specLine(board: Board, line: PlanLine): string {
-  if (stands(board, line)) return `- ${line.text}`;
+function specLine(line: PlanLine): string {
+  if (line.agreed) return `- ${line.text}`;
   const why = line.why ? ` (${line.why})` : "";
   return `- _Proposed:_ ${line.text}${why}`;
 }
@@ -267,13 +249,18 @@ function estimateWords(estimate: Estimate): string {
 
 // The card as the spec the hand-off reads (spec-writer.ts' shape): the
 // four parts, the estimate line and, over the limit, the parts.
-export function cardSpec(card: PlanCard, board: Board): string {
+export function cardSpec(card: PlanCard, board?: Board): string {
   const areas = PLAN_AREAS.flatMap((area) => {
-    const lines = card[area].map((one) => specLine(board, one));
+    const lines = card[area].map(specLine);
     if (lines.length === 0 && area === "testing") return [];
     const shown =
       lines.length > 0 ? lines : ["- _Proposed:_ the builder decides."];
-    return [`### ${AREA_NAMES[area]}`, ...shown, ""];
+    return [
+      `### ${AREA_NAMES[area]}`,
+      ...shown,
+      ...picturesSpec(card, area),
+      "",
+    ];
   });
   const estimate = card.estimate ? [estimateWords(card.estimate)] : [];
   const parts = (card.parts ?? []).flatMap((part, at) => [
@@ -284,6 +271,7 @@ export function cardSpec(card: PlanCard, board: Board): string {
   ]);
   return [
     ...areas,
+    ...decisionsSpec(board),
     ...estimate,
     ...(parts.length > 0 ? ["", "SPLIT", ...parts] : []),
   ]

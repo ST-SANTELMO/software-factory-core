@@ -16,7 +16,7 @@ import type { Cards } from "../../cards/cards.ts";
 import type { TestsPlug } from "../../plugs/tests.ts";
 import type { PersonasPlug } from "../../plugs/personas.ts";
 import type { PastBuild } from "../../plugs/work.ts";
-import { hasDecided } from "./card.ts";
+import { type PlanGap, planGap } from "./card.ts";
 import { chosenVariant, handoffText, type Made } from "./handoff-text.ts";
 import {
   cardText,
@@ -168,7 +168,7 @@ export async function handOff(
   const agreed = madeToHandOff(
     store.board(id),
     more.unmade,
-    hasDecided(store.card(id)),
+    planGap(store.card(id)),
   );
   const connected = cards();
   const written = await specOf(store, exploration, agreed, write, more);
@@ -245,7 +245,7 @@ async function specOf(
   const now = madeToHandOff(
     store.board(exploration.id),
     more.unmade,
-    hasDecided(store.card(exploration.id)),
+    planGap(store.card(exploration.id)),
   );
   if (agreedOf(now) !== agreedOf(agreed))
     throw new Refused(
@@ -255,24 +255,33 @@ async function specOf(
 }
 
 // The prototype handed off: the agreed one, with its variant when it has
-// several; none only for a board without a prototype (or only ones never
-// made) that has agreed choices or notes. Anything else is refused, saying
-// what to agree.
+// several; none for a board without a prototype (or only ones never made).
+// The plan goes as the kobold wrote it, once Product, UI/UX and Tech each
+// say something and no line waits on the kobold; an exploration with no
+// plan at all (an older one) needs a choice picked on its board. Anything
+// else is refused, saying what is missing.
 export function prototypeToHandOff(
   board: Board,
   unmade: string[] = [],
-  // Something decided on the plan card counts as agreed too.
-  planned = false,
+  plan: PlanGap | null = "empty",
 ): Made | undefined {
+  if (plan === "questioned")
+    throw new Refused(
+      "Doodle has not answered what the team asked about in the plan yet.",
+    );
   const made = board.things.filter(
     (one): one is Made => one.kind === "prototype" && !unmade.includes(one.key),
   );
   const agreed = made.find((one) => one.agreed);
   if (made.length > 0 && !agreed) throw agreeFirst(made);
   if (agreed) return withVariant(agreed);
-  if (!planned && !board.things.some(decided))
+  if (plan === "missing")
     throw new Refused(
-      "Nothing is decided yet: pick an option on the board, or settle something in the plan.",
+      "The plan still needs Product, UI/UX and Tech: talk them through with Doodle first.",
+    );
+  if (plan === "empty" && !board.things.some(picked))
+    throw new Refused(
+      "Nothing is decided yet: pick an option on the board, or talk the plan through with Doodle.",
     );
   return undefined;
 }
@@ -286,16 +295,16 @@ function withVariant(agreed: Made): Made {
   return agreed;
 }
 
-// Agreed on the board, or a choice the team picked.
-function decided(thing: Board["things"][number]): boolean {
-  return thing.agreed || (thing.kind === "choice" && thing.chosen !== null);
+// A choice the team picked.
+function picked(thing: Board["things"][number]): boolean {
+  return thing.kind === "choice" && thing.chosen !== null;
 }
 
 // No prototype agreed on: which to agree, or to have Doodle take them off.
 function agreeFirst(made: Made[]): Refused {
   const them = made.length === 1 ? "it" : "them";
   return new Refused(
-    `Agree on the prototype to build first (${made.map((one) => one.key).join(", ")}), with its variant: the builder builds from it. If the team does not want ${them} built (a broken first version, say), have Doodle take ${them} off the board.`,
+    `Pick the prototype to build first (${made.map((one) => one.key).join(", ")}), with its variant: the builder builds from it. If the team does not want ${them} built (a broken first version, say), have Doodle take ${them} off the board.`,
   );
 }
 
@@ -303,9 +312,9 @@ function agreeFirst(made: Made[]): Refused {
 function madeToHandOff(
   board: Board,
   unmade: ((board: Board) => string[]) | undefined,
-  planned = false,
+  plan: PlanGap | null,
 ): Made | undefined {
-  return prototypeToHandOff(board, unmade ? unmade(board) : [], planned);
+  return prototypeToHandOff(board, unmade ? unmade(board) : [], plan);
 }
 
 function agreedOf(made: Made | undefined): string {

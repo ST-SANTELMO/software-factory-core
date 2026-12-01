@@ -13,10 +13,12 @@ import { listSkills, skillsFolder, templatesFolder } from "../src/index.ts";
 const LOOP = [
   "plan",
   "prototype",
-  "build-test-first",
-  "review-structure",
-  "show-result",
-  "update-context",
+  "implement",
+  "refactor",
+  "demo",
+  "record-learnings",
+  "resolve-conflicts",
+  "fix-checks",
 ];
 
 test("every skill has a name, matching its folder, and a description", () => {

@@ -160,7 +160,7 @@ test("a person answers on the board and agrees to card lines; the page shows the
     assert.equal(agreed.status, 200);
     const page = await factory.page("X-1");
     assert.deepEqual(page.card?.product, [
-      { id: "l-1", text: "Reminders", agreed: true, from: "talk" },
+      { id: "l-1", text: "Reminders", agreed: true },
     ]);
     const refused = await factory.press("/card", {
       id: "X-1",

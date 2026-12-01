@@ -1,5 +1,5 @@
 ---
-name: review-structure
+name: refactor
 description: Review completed code changes for clearer responsibilities, useful reuse and maintainability. Use after substantive implementation or when asked to reconsider code structure; include relevant official ecosystem skills without broad rewrites.
 ---
 
@@ -25,6 +25,6 @@ Install a suitable skill when the person's existing authorization covers it; oth
 
 ## Finish the review
 
-Fix necessary defects and small behavior-preserving improvements within the already agreed scope through `build-test-first`, then rerun affected checks and review the changed boundary once more. Return material product or ownership choices to `plan`. Keep wider recommendations in the run's Later section; they do not delay delivery of working, verified scope.
+Fix necessary defects and small behavior-preserving improvements within the already agreed scope through `implement`, then rerun affected checks and review the changed boundary once more. Return material product or ownership choices to `plan`. Keep wider recommendations in the run's Later section; they do not delay delivery of working, verified scope.
 
-Record what was reviewed, findings and checks in the run. Explain only meaningful findings in plain language, then continue to `show-result` and `update-context`. For a standalone review, report the findings without assuming a build is wanted.
+Record what was reviewed, findings and checks in the run. Explain only meaningful findings in plain language, then continue to `demo` and `record-learnings`. For a standalone review, report the findings without assuming a build is wanted.

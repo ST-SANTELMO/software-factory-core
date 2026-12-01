@@ -1,17 +1,17 @@
 // The board's things and arrows, kept in step with the page: things a
-// person placed stay where they are; the others are laid out left to right
-// in columns along the arrows (layout.ts), then moved down in their column
-// where a placed one is (around-placed.ts), once each has been drawn and
-// measured, and again whenever one comes, goes or changes size. Until then a thing is drawn invisibly. `arranged`
-// counts the layouts, so the view can follow.
+// person placed stay where they are; the others are laid out by topic, each
+// group's things packed together in a named frame, and the groups and
+// loose things left to right along the arrows (group-layout.ts), once each
+// has been drawn and measured, and again whenever one comes, goes, changes
+// size or group. Until then a thing is drawn invisibly. `arranged` counts
+// the layouts, so the view can follow; `frames` are the groups' frames.
 
 import { type Edge, useNodesState } from "@xyflow/react";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import type { ExplorationPage } from "@/api/client";
 
-import { aroundPlaced } from "@/lib/around-placed";
-import { arrange } from "@/lib/layout";
+import { arrangeGroups, type Frame } from "@/lib/group-layout";
 import {
   edgesOf,
   nodesOf,
@@ -31,6 +31,7 @@ export function useBoardNodes(
     latest.current = { nodes, edges };
   });
   const [arranged, setArranged] = useState(0);
+  const [frames, setFrames] = useState<Frame[]>([]);
 
   useEffect(() => {
     setNodes((earlier) => nodesOf(page, earlier, marks));
@@ -48,19 +49,22 @@ export function useBoardNodes(
     if (!measured) return;
     let stale = false;
     const rest = latest.current.nodes.filter((n) => !ownedByPerson(n));
-    const boxes = rest.map((n) => ({
-      id: n.id,
-      width: n.measured?.width ?? 0,
-      height: n.measured?.height ?? 0,
-    }));
-    const placed = new Map(
-      rest.flatMap((n) =>
-        n.data.thing.place ? [[n.id, n.data.thing.place] as const] : [],
-      ),
-    );
-    void arrange(boxes, latest.current.edges).then((laidOut) => {
+    // In a group, its sticky notes come first, together.
+    const first = (n: ThingNode) =>
+      n.data.thing.kind === "note" && n.data.thing.group ? 0 : 1;
+    const boxes = rest
+      .toSorted((a, b) => first(a) - first(b))
+      .map((n) => ({
+        id: n.id,
+        width: n.measured?.width ?? 0,
+        height: n.measured?.height ?? 0,
+        group: n.data.thing.group,
+        place: n.data.thing.place,
+      }));
+    void arrangeGroups(boxes, latest.current.edges).then((laidOut) => {
       if (stale) return;
-      const places = aroundPlaced(boxes, laidOut, placed);
+      const { places } = laidOut;
+      setFrames(laidOut.frames);
       setNodes((now) =>
         now.map((n) => ({
           ...n,
@@ -75,5 +79,5 @@ export function useBoardNodes(
     };
   }, [shape, measured, setNodes]);
 
-  return { nodes, edges, onNodesChange, arranged };
+  return { nodes, edges, onNodesChange, arranged, frames };
 }

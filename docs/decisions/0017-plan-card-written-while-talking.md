@@ -52,6 +52,22 @@ whose decision is no longer on the board is handed off as proposed.
   line names where it was decided, checked at hand-off) keeps it honest.
 - Bad, because searching the web makes some turns slower.
 
+### Update, 2026-12-01: no source rule
+
+An agreed line no longer names where it was decided, and the board's
+Sketch and Agreed badges are gone: what is decided is said in the plan
+and by the option picked ([decision 0018](0018-board-by-topic-only-the-prototype-agreed.md)).
+Hand-off needs Product, UI/UX and Tech each with something on the card,
+and no questioned line.
+
+### Update, 2026-12-01: a spec with pictures
+
+The card opens as a spec over the whole page. Each part can carry up to
+three Mermaid pictures the explorer draws (`picture_card`), and the
+decided choices go with it, with their trade-offs and sources. The issue
+the builder gets is the same Markdown: GitHub draws the Mermaid pictures,
+so the team and the builder read the same spec.
+
 ## More Information
 
 An exploration without a card (from before) is still written by the spec

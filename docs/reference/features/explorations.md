@@ -17,27 +17,32 @@ Explorations until someone explores it.
 Each exploration has one board, a **whiteboard** to think on (React Flow, pan
 and zoom). On it: the problem, what was heard, choices with options A, B,
 C and Doodle's recommendation (with their trade-offs, the options side by
-side in a table: a row per point, such as cost or work, a cell per option), one living diagram (Mermaid), rare notes, the
-prototype, and what the team adds themselves (pictures, files, links, notes,
-sketch cards and pen marks, below). Arrows join things,
-with short labels. Each thing is a **sketch** or **agreed**. The board is
-laid out left to right in columns along its arrows (ELK, layered): an arrow
-leaves a thing on its right and comes in on the left of the next, so arrows
-never loop. A thing a person moved stays where they put it; the others
-keep their column and move down in it where a moved thing is, so none ends
-up under it (`packages/dashboard/src/lib/around-placed.ts`). The
+side in a table: a row per point, such as cost or work, a cell per option), one living diagram (Mermaid), small
+**sticky notes** (Doodle's yellow, a few words each), the prototype, and
+what the team adds themselves (pictures, files, links, notes, sketch cards
+and pen marks, below). Doodle sorts the board into **groups** by topic, a
+few words it chooses ("Sending the reminder"): each group is a named,
+lightly tinted frame with its things packed together (ELK rectangle
+packing). The groups and the loose things are laid out left to right along
+their arrows (ELK, layered), which are rare, carry short labels and meet
+each thing on the side facing the other (`floating-edge.ts`)
+(`packages/dashboard/src/lib/group-layout.ts`,
+[decision 0018](../../decisions/0018-board-by-topic-only-the-prototype-agreed.md)).
+A thing a person moved stays where they put it, outside its group's frame;
+the others move down where a moved thing is, so none ends up under it
+(`packages/dashboard/src/lib/around-placed.ts`). The
 Explorations overview shows each board in small, laid out the same way.
 
 Doodle thinks before it answers, then keeps **one living picture** changed in
 place, with decisions folded into it, open points marked "?", and few notes
 ([decision 0005](../../decisions/0005-whiteboard-not-pipeline.md)). It uses
 the board's tools: look at the board, add notes, diagrams and choices,
-change and remove things, link them, point at one, mark it agreed or a
-sketch (a prototype agreed with the variant it names, or else the one
-shown), choose an option, and park another idea as an exploration of its
-own.
+change and remove things, link them, group them under a topic, point at
+one, mark the prototype to build (with the variant it names, or else the
+one shown), choose an option, and park another idea as an exploration of
+its own.
 
-People move things, switch sketch and agreed, choose an option, add pictures
+People move things, press **Build this** on a prototype, choose an option, add pictures
 and click things to attach them to what they type next; Doodle hears what
 they did with their next words. Words sent while it answers join that
 answer, and **Stop** ends it.
@@ -58,7 +63,7 @@ person, `by: "person"`), so it survives a reload and Doodle reads it:
   strokes alone, at the card's size and place. Esc leaves the pen; the X or
   Delete takes a card or a mark off.
 - **Note.** A double-click on empty space (or the note tool) opens a one-line
-  box. Doodle hears a note at once, as the person's own words.
+  box; the note is a blue sticky note. Doodle hears a note at once, as the person's own words.
 - **Picture, file and link.** The file tool opens a picker (any file,
   several at once). Ctrl/Cmd+V anywhere on the board (not while typing in the
   chat or a note), or dropping files or a link dragged from a browser, places
@@ -89,14 +94,13 @@ Not possible yet: arrows drawn between two cards, and words inside a sketch.
 ## The plan card
 
 A small **Plan** button in the top bar (a dot per part for how far it is)
-opens the **plan card** in a popup: what the builder will get at hand-off, written by Doodle while the
-team talks ([decision 0017](../../decisions/0017-plan-card-written-while-talking.md)).
+opens the plan card as a **spec** over the whole page: what the builder
+will get at hand-off as its issue, written by Doodle while the team talks ([decision 0017](../../decisions/0017-plan-card-written-while-talking.md)).
 It has four parts: **Product** (what it is for, for whom, what changes),
 **UI/UX** (screens, flow, words, states), **Tech** (data, services, where
 keys live, cost, limits) and **Testing** (how the builder checks it;
-Doodle writes it alone and never asks). Each line is **agreed**, with
-where the team decided it (a board thing's id or `talk`), or **proposed**
-by Doodle, with why. Each part shows how far it is: agreed, proposed so
+Doodle writes it alone and never asks). Each line is **agreed** (the team
+decided it) or **proposed** by Doodle, with why. Each part shows how far it is: agreed, proposed so
 far, or not talked about yet; the Explorations list shows the same three
 marks on each exploration.
 
@@ -105,7 +109,20 @@ marks on each exploration.
   (and, over the team's limit, two to five parts). Its instructions show
   the card every turn with what is still open: its one question goes to
   the biggest gap once the topic at hand is settled.
-- In the popup a click on a line opens what can be done with it: **Fine**
+- Each part explains itself with up to three **pictures**, Mermaid
+  diagrams Doodle draws with `picture_card`: the customer's journey
+  (Product), how the screens connect (UI/UX), which parts talk to which,
+  what happens in order and the data kept (Tech). Its instructions say
+  which parts have a few lines and no picture yet.
+- The spec view (`spec-view.tsx`) has the parts on the left to jump to,
+  and the problem, the four parts with their lines and pictures, and the
+  **decisions**: each choice the team answered, with the answer, its
+  trade-offs (the chosen option tinted) and its sources. Its bar goes back
+  to the board, shows the estimate, and has **Copy for GitHub** (the spec
+  as Markdown) and **Looks right**. The issue the builder gets is the same
+  text (`cardSpec`, `card-pictures.ts`): the pictures as Mermaid blocks,
+  which GitHub draws, and the decisions as tables.
+- In the spec a click on a line opens what can be done with it: **Fine**
   (a line Doodle proposed), **Change** (a few words, said to Doodle at
   once) and **Ask Doodle** (Doodle takes it up with the next words);
   **Looks right** accepts all of Doodle's ideas
@@ -125,8 +142,8 @@ on the choice as its **sources**, each with the day it was read.
 
 ## Ways to answer a choice
 
-A choice says the part of the plan it decides (`area`) and how it is
-answered (`mode`): one option (as before), **several** (checkboxes),
+A choice keeps the part of the plan it decides (`area`, for Doodle; not
+shown on the card) and how it is answered (`mode`): one option (as before), **several** (checkboxes),
 **scope** (each option now, later or not), **order** (up and down) or
 **amount** (a slider with its unit and what a few values mean). Each
 answer is kept on the board as it is given (an `answer` act); **Tell
@@ -195,20 +212,21 @@ prototype in the real app, with variants to switch between: see
 
 ## The hand-off
 
-**Hand off** (on the team's yes) needs the prototype **agreed**, with its
-variant chosen. An idea that changes no screen needs no prototype, only something
-decided: an option picked, a thing agreed on the board, or a line the team
-settled in the plan. The button stays off until then, and says
-why in words beside it (a switched-off button shows no tooltip): which of the
-prototype, its variant or something on the board is still to be agreed
-(`hand-off-needs.ts`, the same rules the server refuses by). A prototype that
-was never made (its copy could not be made, so its branch is nowhere) holds
-nothing to build from: the hand-off leaves it out, and the board's agreed
-choices and notes go instead.
+**Hand off** (on the team's yes) needs the prototype to build (**Build
+this**), with its variant chosen, when there is one; Product, UI/UX and
+Tech each with something on the plan card; and no line the team asked
+about still waiting on Doodle. An exploration with no plan card at all
+(from before) needs an option picked instead. The button stays off until
+then, and says why in words beside it (a switched-off button shows no
+tooltip): the prototype, its variant, the plan's missing parts or the
+question Doodle still owes (`hand-off-needs.ts`, the same rules the server
+refuses by). A prototype that was never made (its copy could not be made,
+so its branch is nowhere) holds nothing to build from: the hand-off leaves
+it out.
 
-1. The plan card is the card: its four parts, an agreed line whose
-   decision is no longer on the board turned into _Proposed_, a part
-   nobody talked about said as _Proposed: the builder decides_
+1. The plan card is the card: its four parts as Doodle wrote them, its
+   proposed lines marked _Proposed_, a part nobody talked about said as
+   _Proposed: the builder decides_
    ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md),
    `card.ts`, `cardWriter` in `hand-off-now.ts`). An exploration without
    a card (from before) has a spec writer write it from the conversation,

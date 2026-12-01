@@ -13,6 +13,7 @@ import {
 import { checkKnowledge } from "../knowledge-check.ts";
 
 import { installSkills } from "../install-skills.ts";
+import { renamedSkills } from "./renamed-skills.ts";
 import { addKitServers } from "../kit-servers.ts";
 import { projectFilesSaid } from "../project-files.ts";
 import { themeProblems } from "../theme-check.ts";
@@ -53,6 +54,7 @@ export async function upgradeFactory(
   const skills = installSkills(project);
   if (skills.length > 0)
     done.push(`Refreshed the skills (${String(skills.length)} folders).`);
+  done.push(...renamedSkills(root).done);
   const used = new Set(companyOf(root).kits);
   const servers = addKitServers(
     project,

@@ -8,13 +8,14 @@
 // answer (choice-answers.tsx).
 
 import type { NodeProps } from "@xyflow/react";
-import { Check, Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
 import { ChoiceAnswer, ChoiceFoot } from "./choice-answers";
 import { Frame, useBoardDo } from "./frame";
+import { RecommendedBadge } from "./recommended-badge";
 import type { ThingNode } from "./nodes";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
@@ -98,7 +99,7 @@ function OptionRow({
         <Letter option={option} chosen={chosen} />
         <span className="grid min-w-0 flex-1">
           <span className={cn(chosen && "font-semibold")}>{option.name}</span>
-          {thing.recommended === option.key && <Recommended />}
+          {thing.recommended === option.key && <RecommendedBadge />}
         </span>
       </button>
       {made.has(option.key) && <HasPrototype className="flex-none" />}
@@ -179,7 +180,7 @@ function OptionHead({
             {option.name}
           </span>
         </span>
-        {thing.recommended === option.key && <Recommended />}
+        {thing.recommended === option.key && <RecommendedBadge />}
         {made.has(option.key) && <HasPrototype />}
       </button>
     </th>
@@ -198,19 +199,6 @@ function Letter({
       )}
     >
       {chosen ? <Check aria-hidden className="size-3" /> : option.key}
-    </span>
-  );
-}
-
-function Recommended() {
-  const t = useTranslation().t;
-  return (
-    <span
-      title={t("explore.board.recommendsThis")}
-      className="inline-flex items-center gap-1 text-[11px] font-medium text-wash-foreground"
-    >
-      <Sparkles aria-hidden className="size-3 flex-none" />
-      {t("explore.board.recommended")}
     </span>
   );
 }

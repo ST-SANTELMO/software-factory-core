@@ -44,14 +44,14 @@ ${answer("done", "blocked", "continue")}`;
 // What a run file says when the knowledge base has nothing to change.
 export const NOTHING_TO_KEEP = "Knowledge base: nothing to change, because";
 
-// The knowledge base left out: one round of update-context before the
+// The knowledge base left out: one round of keeping it before the
 // pull request.
 export function knowledgePrompt(card: BoardCard, copy = "build"): string {
   return `${SHARED}
 
 ## Your task: the knowledge base for card #${String(card.number)}
 
-The work on branch \`${branchOf(card.number)}\` is built, but it changes code and none of the knowledge files (docs/, BLUEPRINT.md, AGENTS.md). Follow the \`update-context\` skill now: bring the feature pages, the blueprint, the conventions, the design guide and the decisions in line with what was built, then run the knowledge base's checks and commit. Only when truly nothing there needs to change, write one line in the run file instead: "${NOTHING_TO_KEEP} …" with the reason, and commit it.
+The work on branch \`${branchOf(card.number)}\` is built, but it changes code and none of the knowledge files (docs/, BLUEPRINT.md, AGENTS.md). Bring the feature pages and the blueprint in line with what was built (the \`implement\` skill says how), and write what the run taught with the \`record-learnings\` skill (conventions, lessons, the design guide, decisions), then run the knowledge base's checks and commit. Only when truly nothing there needs to change, write one line in the run file instead: "${NOTHING_TO_KEEP} …" with the reason, and commit it.
 ${copyLine(copy)}
 
 ${cardText(card)}
@@ -82,7 +82,7 @@ export function fixChecksPrompt(
 
 ## Your task: make the checks pass for card #${String(card.number)} (round ${String(round)} of ${String(rounds)})
 
-You are on branch \`${branchOf(card.number)}\`. The factory ran the checks before the pull request, and these failed. There is no pull request until every one passes. Follow the guide's "The checks before the pull request" section: every red check is yours to fix, also one that already failed before your change.
+You are on branch \`${branchOf(card.number)}\`. The factory ran the checks before the pull request, and these failed. There is no pull request until every one passes. Follow the \`fix-checks\` skill: every red check is yours to fix, also one that already failed before your change.
 
 ${report}
 
@@ -98,7 +98,7 @@ export function newestMainPrompt(card: BoardCard): string {
 
 ## Your task: bring the newest main into card #${String(card.number)}
 
-You are on branch \`${branchOf(card.number)}\`. The card is built, but main moved while you built it, and the two clash. Settle the clash only, keeping what both sides meant, and make sure the card's work still works with main's change. The checks run next.
+You are on branch \`${branchOf(card.number)}\`. The card is built, but main moved while you built it, and the two clash. Settle the clash only with the \`resolve-conflicts\` skill, keeping what both sides meant, and make sure the card's work still works with main's change. The checks run next.
 
 ${cardText(card, reviewTimeline(card))}
 
@@ -114,7 +114,7 @@ The factory merged the latest main into this branch and these files clash:
 
 ${list}
 
-Follow the guide's "Bringing main in" section: settle them before anything else, then \`git commit\` to finish the merge.`;
+Follow the \`resolve-conflicts\` skill: settle them before anything else, then \`git commit\` to finish the merge.`;
 }
 
 // For a turn that ended without its status line: the job is not done.

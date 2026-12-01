@@ -44,9 +44,11 @@
   "handOff": "Hand off {{key}}",
   "handOffBoard": "Hand off",
   "handOffMissing": {
-    "prototype": "Agree on the prototype first, with its variant: the factory builds from it. Or ask Doodle to take it off the board if you do not want it built.",
+    "prototype": "Pick the prototype to build first (Build this, on its card), with its variant: the factory builds from it. Or ask Doodle to take it off the board if you do not want it built.",
     "variant": "The prototype is agreed, but not which variant to build: choose one.",
-    "something": "Nothing is decided yet: pick an option on the board, or settle something in the plan."
+    "something": "Nothing is decided yet: pick an option on the board, or talk the plan through with Doodle.",
+    "plan": "The plan still needs Product, UI/UX and Tech: talk them through with Doodle first.",
+    "questioned": "Doodle has not answered what you asked about in the plan yet."
   },
   "handingOff": "Handing off…",
   "handOffNotOnBoard": "Issue #{{number}} was made, but it is not on the board after waiting for GitHub to add it. Add it to the board by hand, or hand off again: it carries on with that issue.",
@@ -124,10 +126,10 @@
   "bigger": "Bigger",
   "board": {
     "label": "The exploration's board",
-    "agreedHint": "Agreed: click to make it a sketch",
-    "sketchHint": "Sketch: click to agree",
-    "agreed": "Agreed",
-    "sketch": "Sketch",
+    "build": "Build this",
+    "buildHint": "Agree to build this prototype, with the variant shown",
+    "toBuild": "To build",
+    "toBuildHint": "The team builds this one: click to take it back",
     "remove": "Remove it",
     "stopped": "It stopped.",
     "stepsAsExpected": "{{good}} of {{all}} steps as expected",
@@ -192,7 +194,6 @@
     "moveDown": "Move {{name}} down",
     "pickAmount": "Pick a value",
     "amount": "{{value}} {{unit}}",
-    "decides": "Decides: {{area}}",
     "checked": "read {{day}}"
   },
   "doing": {
@@ -291,6 +292,11 @@
     "ask": "Ask Doodle",
     "send": "Tell Doodle",
     "cancel": "Cancel",
-    "changeLabel": "How should it change?"
+    "changeLabel": "How should it change?",
+    "back": "Board",
+    "copy": "Copy for GitHub",
+    "copied": "Copied",
+    "decisions": "Decisions",
+    "pictureProblem": "This picture could not be drawn; here is its text."
   }
 }

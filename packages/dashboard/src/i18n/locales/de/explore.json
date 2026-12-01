@@ -44,7 +44,7 @@
   "handOff": "{{key}} übergeben",
   "handOffBoard": "Übergeben",
   "handOffMissing": {
-    "prototype": "Wähle zuerst den Prototyp, der gebaut wird (Das bauen, auf seiner Karte), mit seiner Variante: die Fabrik baut darauf auf. Oder bitte Doodle, ihn vom Board zu nehmen, wenn er nicht gebaut werden soll.",
+    "prototype": "Drücke Das bauen auf dem Prototyp, von dem die Fabrik ausgehen soll.",
     "variant": "Der Prototyp ist beschlossen, aber nicht welche Variante gebaut wird: wählt eine.",
     "something": "Noch ist nichts entschieden: wähle eine Option auf dem Board oder sprich den Plan mit Doodle durch.",
     "plan": "Im Plan fehlen noch Produkt, UI/UX und Technik: sprich sie zuerst mit Doodle durch.",

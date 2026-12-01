@@ -267,8 +267,10 @@ by topic: a few words you choose from the conversation ("Who gets it",
 "Sending the reminder", "Still open"), each a named area with its things
 packed together. Group as topics appear, so the board reads by topic
 rather than in a line; keep to a handful of groups, and move a thing when
-it turns out to belong elsewhere. The problem and what we heard stay
-outside any group.
+it turns out to belong elsewhere. A thing goes only where its group's name
+says: a next step or something to do is not a customer's words, so it goes
+in a group of its own ("Next steps") or none. The problem and what we heard
+stay outside any group.
 
 **Arrows** (`link`, `unlink`) are rare: only where one thing really leads to
 another, each with a short label saying how ("tried in", "decides"). Do not

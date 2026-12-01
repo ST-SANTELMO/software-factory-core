@@ -44,7 +44,7 @@
   "handOff": "Consegna {{key}}",
   "handOffBoard": "Consegna",
   "handOffMissing": {
-    "prototype": "Scegli prima il prototipo da costruire (Costruisci questa, sulla sua scheda), con la sua variante: la fabbrica parte da lì. Oppure chiedi a Doodle di toglierlo dalla lavagna se non vuoi che venga costruito.",
+    "prototype": "Premi Costruisci questa sul prototipo da cui la fabbrica deve partire.",
     "variant": "Il prototipo è concordato, ma non quale variante costruire: sceglietene una.",
     "something": "Non è ancora deciso niente: scegli un'opzione sulla lavagna, o parla del piano con Doodle.",
     "plan": "Al piano mancano ancora Prodotto, UI/UX e Tecnica: parlane prima con Doodle.",

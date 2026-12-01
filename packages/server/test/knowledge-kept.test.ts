@@ -5,7 +5,7 @@ import { knowledgeOwed } from "../src/extensions/factory/builder/knowledge-kept.
 import { NOTHING_TO_KEEP } from "../src/extensions/factory/builder/prompts.ts";
 
 // Before a pull request: code changed without the knowledge base owes it a
-// round of update-context, unless the run file says why nothing changes.
+// round of keeping it, unless the run file says why nothing changes.
 
 const none = () => "";
 

@@ -177,7 +177,7 @@ export async function knowledgeReport(copy: string): Promise<string> {
   const { faults } = await checkKnowledge(root);
   if (faults.length === 0) return "";
   const list = faults.map((fault) => `- ${fault}`).join("\n");
-  return `### The knowledge base (docs/)\n\n${list}\n\nBring it in line with the update-context skill and the knowledge base's own how-to (\`docs/how-to/maintain-the-knowledge-base.md\`).`;
+  return `### The knowledge base (docs/)\n\n${list}\n\nBring it in line with the implement and record-learnings skills and the knowledge base's own how-to (\`docs/how-to/maintain-the-knowledge-base.md\`).`;
 }
 
 // The outcome with one more failed check's report, when it has one.

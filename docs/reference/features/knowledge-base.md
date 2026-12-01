@@ -51,7 +51,7 @@ and [maintaining the knowledge base](../../how-to/maintain-the-knowledge-base.md
 | Template and checks      | `packages/knowledge-base/`                                                                                                     |
 | The command              | `packages/server/src/knowledge-check.ts`                                                                                       |
 | The builder's round      | `packages/server/src/extensions/factory/builder/knowledge-kept.ts`, `packages/server/src/extensions/factory/builder/checks.ts` |
-| The skill that writes it | `packages/skills/skills/update-context/SKILL.md`                                                                               |
+| The skills that write it | `packages/skills/skills/implement/SKILL.md`, `packages/skills/skills/record-learnings/SKILL.md`                                |
 | Docs follow the code     | `scripts/docs-follow.mjs`                                                                                                      |
 
 ## Checked and not checked

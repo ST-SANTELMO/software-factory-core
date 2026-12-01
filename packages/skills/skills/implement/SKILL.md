@@ -1,5 +1,5 @@
 ---
-name: build-test-first
+name: implement
 description: Build or change something in the selected product with tests first. Use whenever code is added or changed, such as a new feature, a bug fix, or a change the person asks for, including inside the factory flow.
 ---
 
@@ -21,7 +21,9 @@ Before writing code for a common problem, check what the framework and the produ
 
 Build only what the request asks for. Put anything extra you noticed under "Later" in the run file, and do not build it.
 
-If a check cannot be a test (a look, a feel, a screen on a device), say so, build it, and leave it for the person to see in `show-result`.
+If a check cannot be a test (a look, a feel, a screen on a device), say so, build it, and leave it for the person to see in `demo`.
+
+**Keep what describes the product true, in the same change.** What was built is described where people and agents look it up: bring each feature's page (docs/reference/features/) in line with it (what it does, its rules, where it lives in each product, what was checked and what was not); add a new promise to the product's `BLUEPRINT.md` and fix any promise or structure line the build changed (if it departed from the blueprint, say so and fix it, or note the difference under Open; no history in the blueprint); keep its `product.json` true (its users, commands and start page). What the run taught beyond that (traps, conventions, decisions, design rules) is for `record-learnings`.
 
 If you need an account, a credential or a purchase, stop and ask.
 

@@ -73,9 +73,9 @@ signal to fix. You are on the card's branch in the factory's
 own working copy; it has its own settings files, made from the examples.
 
 - Follow the factory's workflow: open the run file with the agreed plan
-  (`runs/issue-<card number>-short-name.md`, linking the card), then `build-test-first`, `review-structure`,
-  `show-result` as far as it can go without a person (screenshots, what you
-  tried) and `update-context`. When the prompt says earlier work exists, read
+  (`runs/issue-<card number>-short-name.md`, linking the card), then `implement`, `refactor`,
+  `demo` as far as it can go without a person (screenshots, what you
+  tried) and `record-learnings`. When the prompt says earlier work exists, read
   the run file first and continue from it.
 - **A card with a prototype is built from the prototype.** When the card
   names a prototype branch (`proto/…`) and its variant, the team agreed
@@ -152,18 +152,8 @@ own working copy; it has its own settings files, made from the examples.
 
 Before each build session or review fix on a branch that exists, the
 factory merges the latest main into it, and again right before the checks
-and the pull request, since main moves while a card is built. When that
-clashes, your prompt names the files: settle them first.
-
-- Keep both sides' intent: main's change and the card's change both stay.
-- Numbered things (decisions, migrations) that both sides added keep
-  main's number; the card's side moves to the next free number, and every
-  link to it is updated. Runs are named after their card and are never
-  renumbered.
-- Lists both sides added to (a change log, an index) keep every row.
-- Then `git commit` to finish the merge, and carry on with the task.
-- When the two sides cannot both stay, say how they clash and ask.
-  `STATUS: blocked`.
+and the pull request. When that clashes, your prompt names the files:
+settle them first with [`resolve-conflicts`](../resolve-conflicts/SKILL.md).
 
 ## Review comments (the builder, card in Review)
 
@@ -177,20 +167,6 @@ by point. `STATUS: done`, or `STATUS: blocked` with one clear question.
 ## The checks before the pull request
 
 Before opening or updating the pull request, the factory runs every changed
-product's verify command itself. When some fail, you get what failed, up to
-three rounds. Once every check passes, the factory commits and pushes
-through the repository's own git hooks; what they refuse comes to you like
-a red check, in the same rounds. The pull request is opened once all of it
-passes. If they are still red after that, nothing is pushed: the work stays
-in the factory's copy, and the card waits for the owner with what fails:
-
-- Every red check is yours to fix, also one that already failed before your
-  change: a broken or out-of-date test is fixed like any other code.
-- Your commits go through the repository's git hooks too: never skip them
-  (`--no-verify`, `LEFTHOOK=0`); fix what they refuse.
-- Fix the cause. Never loosen a check, skip a test or lower a threshold.
-- Run the checks that failed again yourself (the factory then runs them
-  all), and say what you changed. `STATUS: done`.
-- Only when a check cannot pass in code (it needs an account, a setting only
-  the owner has, a decision that is theirs): say what is needed.
-  `STATUS: blocked`.
+product's verify command and its reports itself, then pushes through the
+repository's git hooks. What fails comes to you, up to three rounds: fix it
+with [`fix-checks`](../fix-checks/SKILL.md).

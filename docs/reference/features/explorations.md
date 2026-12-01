@@ -24,7 +24,8 @@ and pen marks, below). Doodle sorts the board into **groups** by topic, a
 few words it chooses ("Sending the reminder"): each group is a named,
 lightly tinted frame with its things packed together (ELK rectangle
 packing). The groups and the loose things are laid out left to right along
-their arrows (ELK, layered), which are rare and carry short labels
+their arrows (ELK, layered), which are rare, carry short labels and meet
+each thing on the side facing the other (`floating-edge.ts`)
 (`packages/dashboard/src/lib/group-layout.ts`,
 [decision 0018](../../decisions/0018-board-by-topic-only-the-prototype-agreed.md)).
 A thing a person moved stays where they put it, outside its group's frame;

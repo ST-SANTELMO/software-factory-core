@@ -15,6 +15,7 @@ import "@xyflow/react/dist/style.css";
 import {
   Background,
   Controls,
+  type EdgeTypes,
   type NodeChange,
   type NodeTypes,
   ReactFlow,
@@ -40,6 +41,7 @@ import {
   ProblemNode,
 } from "./things";
 import { FileNode } from "./file-node";
+import { FloatingEdge } from "./floating-edge";
 import { TopicFrame, type TopicNode, topicNodes } from "./topic-frame";
 import { AddToolbar } from "./mine/add-toolbar";
 import { MineLayer } from "./mine/mine-layer";
@@ -61,6 +63,8 @@ const NODE_TYPES: NodeTypes = {
   file: FileNode,
   topic: TopicFrame,
 };
+
+const EDGE_TYPES: EdgeTypes = { floating: FloatingEdge };
 
 // A group's frame is not a thing: it is never moved, picked or changed.
 const isFrame = (id: string) => id.startsWith("group:");
@@ -187,6 +191,7 @@ function Canvas({ page, attached, onPick }: BoardProps) {
         nodes={drawn}
         edges={edges}
         nodeTypes={NODE_TYPES}
+        edgeTypes={EDGE_TYPES}
         {...thingHandlers(onNodesChange, act, onPick)}
         onMoveStart={onMoveStart}
         onPaneClick={adding.deselect}

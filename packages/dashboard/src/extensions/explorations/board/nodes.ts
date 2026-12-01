@@ -1,7 +1,7 @@
 // The board's things and arrows as the drawing library (React Flow) takes
 // them: each thing a node, drawn at its kind's width, where a person put it
 // or where the layout puts it; each arrow an edge with its short label, green
-// into an agreed prototype. Plain rules, so they are checked.
+// into an agreed prototype, meeting each thing on the side facing the other. Plain rules, so they are checked.
 
 import type { TFunction } from "i18next";
 import type { Edge, Node } from "@xyflow/react";
@@ -135,6 +135,8 @@ export function edgesOf(page: ExplorationPage): Edge[] {
       id: link.id,
       source: link.from,
       target: link.to,
+      // Meets each thing on the side facing the other (floating-edge.tsx).
+      type: "floating",
       ...(link.label ? { label: link.label } : {}),
       style: { stroke: colour, strokeWidth: 1.5 },
       markerEnd: { type: "arrowclosed" as const, color: colour },

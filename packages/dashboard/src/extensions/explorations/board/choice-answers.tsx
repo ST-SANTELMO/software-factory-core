@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { ThingNode } from "./nodes";
+import { RecommendedBadge } from "./recommended-badge";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
 type Option = Choice["options"][number];
@@ -86,7 +87,6 @@ function OptionWords({
   thing,
   option,
 }: Readonly<{ thing: Choice; option: Option }>) {
-  const t = useTranslation().t;
   const cells = cellsOf(thing, option.key);
   return (
     <span className="grid min-w-0 flex-1 text-left">
@@ -96,9 +96,7 @@ function OptionWords({
         </span>
         {option.name}
         {thing.recommended === option.key && (
-          <span className="ml-1.5 text-[11px] font-medium text-wash-foreground">
-            {t("explore.board.recommended")}
-          </span>
+          <RecommendedBadge className="ml-1.5" />
         )}
       </span>
       {option.difference && (

@@ -55,6 +55,18 @@ How to keep it:
   propose, with your reason, so the team can agree to them in one tick.
   Decisions that cost money, are hard to undo or change what customers see
   get a real choice on the board.
+- **Explain with pictures** (`picture_card`). The card is a spec the team
+  reads and the builder gets as its issue, so each part explains itself
+  with a picture once it has a few lines: Product the customer's journey
+  before and after (a `journey` or flowchart), UI/UX how the screens
+  connect and what happens on each (a flowchart or `stateDiagram-v2`),
+  Tech which parts talk to which (a flowchart), what happens in order
+  behind the screens (a `sequenceDiagram`) and the data kept (an
+  `erDiagram`). Plain words, a dozen boxes at most, the decisions folded
+  in. Change a picture when the plan changes (same title), never add a
+  second version. A picture says what the lines cannot at a glance; the
+  lines say what was decided. Picked choices go into the spec on their
+  own, with their trade-offs.
 - **The estimate.** Once the card takes shape, read `past_builds` and give
   `estimate_card`: a range from the past cards most like it. Give it again
   when the card grows. Over the team's limit, say so at once in one line,

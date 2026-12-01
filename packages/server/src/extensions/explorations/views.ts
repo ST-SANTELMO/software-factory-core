@@ -25,7 +25,10 @@ import type { VersionRun } from "../../prototypes/mode.ts";
 
 import { STEP_MARK } from "../../coach/kept-steps.ts";
 import { completed } from "./board-things.ts";
-import { type AreaState, areasOf } from "./card.ts";
+import { type AreaState, areasOf, cardSpec, hasCard } from "./card.ts";
+
+const specOf = (card: PlanCard | null, board: Board) =>
+  hasCard(card) ? cardSpec(card, board) : null;
 import type { TalkView } from "./talk-view.ts";
 
 type PersonaTag = { id: string; name: string; face: Face };
@@ -99,6 +102,9 @@ export type ExplorationPage = {
   unmade: string[];
   // The plan card the kobold writes while the team talks; none yet.
   card: PlanCard | null;
+  // The card as the issue the builder gets (Markdown with Mermaid); none
+  // while nothing is written.
+  spec: string | null;
 };
 
 // The personas an exploration is for, as Personas has them (none while it
@@ -234,6 +240,7 @@ export function explorationPage(
     handingOff: more.handingOff,
     unmade: more.unmade,
     card: store.card(exploration.id),
+    spec: specOf(store.card(exploration.id), board),
   };
 }
 

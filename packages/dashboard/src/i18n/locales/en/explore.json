@@ -292,6 +292,11 @@
     "ask": "Ask Doodle",
     "send": "Tell Doodle",
     "cancel": "Cancel",
-    "changeLabel": "How should it change?"
+    "changeLabel": "How should it change?",
+    "back": "Board",
+    "copy": "Copy for GitHub",
+    "copied": "Copied",
+    "decisions": "Decisions",
+    "pictureProblem": "This picture could not be drawn; here is its text."
   }
 }

@@ -101,11 +101,23 @@ const lineSchema = z.strictObject({
   questioned: z.boolean().optional(),
 });
 
+// A picture on the plan card: a Mermaid diagram (a flow, a sequence, the
+// data, the states) that explains a part of the plan, with its title. It is
+// drawn in the spec view and goes into the issue as it is: GitHub draws
+// Mermaid too.
+export const MOST_PICTURES_PER_AREA = 3;
+const pictureSchema = z.strictObject({
+  area: z.enum(ASKED_AREAS),
+  title: text.max(80),
+  diagram: text.max(4000),
+});
+
 export const planCardSchema = z.strictObject({
   product: z.array(lineSchema),
   uiux: z.array(lineSchema),
   tech: z.array(lineSchema),
   testing: z.array(lineSchema),
+  pictures: z.array(pictureSchema).max(9).optional(),
   estimate: estimateSchema.optional(),
   parts: z.array(handOffPartSchema).max(5).optional(),
 });
@@ -113,4 +125,5 @@ export const planCardSchema = z.strictObject({
 export type Estimate = z.infer<typeof estimateSchema>;
 export type PlanCard = z.infer<typeof planCardSchema>;
 export type PlanLine = z.infer<typeof lineSchema>;
+export type PlanPicture = z.infer<typeof pictureSchema>;
 export type PlanArea = (typeof PLAN_AREAS)[number];

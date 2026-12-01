@@ -94,8 +94,8 @@ Not possible yet: arrows drawn between two cards, and words inside a sketch.
 ## The plan card
 
 A small **Plan** button in the top bar (a dot per part for how far it is)
-opens the **plan card** in a popup: what the builder will get at hand-off, written by Doodle while the
-team talks ([decision 0017](../../decisions/0017-plan-card-written-while-talking.md)).
+opens the plan card as a **spec** over the whole page: what the builder
+will get at hand-off as its issue, written by Doodle while the team talks ([decision 0017](../../decisions/0017-plan-card-written-while-talking.md)).
 It has four parts: **Product** (what it is for, for whom, what changes),
 **UI/UX** (screens, flow, words, states), **Tech** (data, services, where
 keys live, cost, limits) and **Testing** (how the builder checks it;
@@ -109,7 +109,20 @@ marks on each exploration.
   (and, over the team's limit, two to five parts). Its instructions show
   the card every turn with what is still open: its one question goes to
   the biggest gap once the topic at hand is settled.
-- In the popup a click on a line opens what can be done with it: **Fine**
+- Each part explains itself with up to three **pictures**, Mermaid
+  diagrams Doodle draws with `picture_card`: the customer's journey
+  (Product), how the screens connect (UI/UX), which parts talk to which,
+  what happens in order and the data kept (Tech). Its instructions say
+  which parts have a few lines and no picture yet.
+- The spec view (`spec-view.tsx`) has the parts on the left to jump to,
+  and the problem, the four parts with their lines and pictures, and the
+  **decisions**: each choice the team answered, with the answer, its
+  trade-offs (the chosen option tinted) and its sources. Its bar goes back
+  to the board, shows the estimate, and has **Copy for GitHub** (the spec
+  as Markdown) and **Looks right**. The issue the builder gets is the same
+  text (`cardSpec`, `card-pictures.ts`): the pictures as Mermaid blocks,
+  which GitHub draws, and the decisions as tables.
+- In the spec a click on a line opens what can be done with it: **Fine**
   (a line Doodle proposed), **Change** (a few words, said to Doodle at
   once) and **Ask Doodle** (Doodle takes it up with the next words);
   **Looks right** accepts all of Doodle's ideas

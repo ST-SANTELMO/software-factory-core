@@ -5,7 +5,7 @@
 // to a choice answered in its own way.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
-import { PLAN_AREAS, type PlanArea } from "@software-factory/core";
+import { ASKED_AREAS, PLAN_AREAS, type PlanArea } from "@software-factory/core";
 import { z } from "zod";
 
 import { toolAnswer } from "../../mcp.ts";
@@ -20,6 +20,11 @@ export type CardTools = {
     parts: HandOffPart[],
   ) => string;
   pastBuilds: () => Promise<string>;
+  pictureCard: (
+    area: (typeof ASKED_AREAS)[number],
+    title: string,
+    diagram: string,
+  ) => string;
   answer: (id: string, answer: Answer) => string;
 };
 
@@ -37,6 +42,27 @@ export function addCardTools(server: McpServer, on: CardTools): void {
   addWriteCard(server, on);
   addEstimate(server, on);
   addAnswer(server, on);
+  addPicture(server, on);
+}
+
+function addPicture(server: McpServer, on: CardTools): void {
+  server.registerTool(
+    "picture_card",
+    {
+      description:
+        "Draw a picture on the plan card that explains a part of it, as a Mermaid diagram in plain words: product (the customer's journey before and after, a journey or flowchart), uiux (how the screens connect and what happens on each, a flowchart or stateDiagram-v2), tech (which parts talk to which, a flowchart; what happens in order behind the screens, a sequenceDiagram; the data kept, an erDiagram). At most a dozen boxes, at most three pictures a part. The same title in the same part changes it; an empty diagram takes it off. It shows in the spec and in the issue the builder gets.",
+      inputSchema: {
+        area: z.enum(ASKED_AREAS),
+        title: z.string().min(1).max(80),
+        diagram: z
+          .string()
+          .max(4000)
+          .describe("The Mermaid text alone, without ``` around it."),
+      },
+    },
+    (args) =>
+      toolAnswer(() => on.pictureCard(args.area, args.title, args.diagram)),
+  );
 }
 
 function addWriteCard(server: McpServer, on: CardTools): void {

@@ -174,6 +174,7 @@ export const explorationPageSchema = z.object({
   handingOff: handingOffSchema.nullable(),
   unmade: z.array(z.string()),
   card: planCardSchema.nullable(),
+  spec: z.string().nullable(),
 }) satisfies z.ZodType<ServedPage>;
 
 export type ExplorationsView = z.infer<typeof explorationsViewSchema>;

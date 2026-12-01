@@ -12,6 +12,7 @@ import {
 } from "./add-ons.ts";
 import { coachViewSchema, ideaViewSchema } from "./coach.ts";
 import { companySchema } from "./company.ts";
+import { flowViewSchema } from "./flow.ts";
 import { partViewSchema } from "./parts.ts";
 import { jobSchema, kitViewSchema, productViewSchema } from "./products.ts";
 import { groupViewSchema } from "./setting-groups.ts";
@@ -41,6 +42,7 @@ export const stateSchema = z.discriminatedUnion("mode", [
     board: boardSchema,
     addOns: z.array(addOnViewSchema),
     stages: stagesViewSchema,
+    flow: flowViewSchema,
     slots: z.array(slotStateSchema),
     onboarding: z.boolean(),
   }),

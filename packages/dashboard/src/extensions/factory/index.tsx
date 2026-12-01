@@ -18,8 +18,8 @@ import {
   WaitingBlock,
 } from "./home-blocks";
 
-function Page({ state }: PageProps) {
-  return <FactoryPage state={state} />;
+function Page({ state, open }: PageProps) {
+  return <FactoryPage state={state} open={open} />;
 }
 
 function Count({ state }: Readonly<{ state: FactoryState }>) {

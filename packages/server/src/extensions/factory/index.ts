@@ -23,6 +23,7 @@ import { supportCards } from "./card-look.ts";
 import { factoryCardRoutes } from "./factory-card.ts";
 import { boardIdeas, columnOf, factoryView } from "./factory-view.ts";
 import { PastBuilds } from "./past-builds.ts";
+import { FACTORY_FLOW } from "./flow-steps.ts";
 import { factoryPlug } from "./support.ts";
 
 export const extension = defineExtension({
@@ -46,6 +47,7 @@ export const extension = defineExtension({
     },
     { id: "done", name: "Done", after: ["build"] },
   ],
+  flow: FACTORY_FLOW,
 });
 
 export function serve(host: Host): Served {

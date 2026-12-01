@@ -2,6 +2,7 @@
 // page shows, and the requests its buttons send. The web interface imports
 // these types only.
 
+import type { FlowView } from "./flow-view.ts";
 import type {
   Company,
   GroupView,
@@ -177,6 +178,8 @@ export type State =
       // The stages of work of the installed extensions, in order, and the
       // place two of them both fit (the team is asked in Settings).
       stages: StagesView;
+      // The build line of the installed extensions (Factory › Flow).
+      flow: FlowView;
       // The jobs the factory fills once for every extension (where the code
       // lives, where the tasks are kept): who can fill each, and who does.
       slots: SlotState[];

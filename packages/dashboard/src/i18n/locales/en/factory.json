@@ -158,6 +158,9 @@
     "asks": "{{when}} → stops and asks you on the card",
     "goesTo_one": "{{when}} → {{to}} (once, then asks you)",
     "goesTo_other": "{{when}} → {{to}} (up to {{count}} times, then asks you)",
-    "close": "Close"
+    "close": "Close",
+    "readSkill": "Read what it says",
+    "hideSkill": "Hide it",
+    "skillFrom": "Today this is written in {{from}}: it gets its own skill soon."
   }
 }

@@ -24,6 +24,7 @@ import { factoryCardRoutes } from "./factory-card.ts";
 import { boardIdeas, columnOf, factoryView } from "./factory-view.ts";
 import { PastBuilds } from "./past-builds.ts";
 import { FACTORY_FLOW } from "./flow-steps.ts";
+import { skillText } from "./skill-text.ts";
 import { factoryPlug } from "./support.ts";
 
 export const extension = defineExtension({
@@ -72,6 +73,8 @@ export function serve(host: Host): Served {
             signals: host.plug("signals"),
           }),
         ),
+      "GET /api/kobble/factory/skill": (_body, url) =>
+        skillText(url.searchParams.get("name") ?? ""),
       ...factoryCardRoutes(host.factory, host.slots.tasks, () =>
         work.hostOrRefuse(),
       ),

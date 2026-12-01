@@ -4,9 +4,16 @@
 // goes when it passes or fails.
 
 import { BookOpen, Bot, Cog, Hand, Puzzle, X } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import type { FlowStep, FlowView } from "@/api/schemas/flow";
+import { useRead } from "@/api/query";
+import {
+  type FlowStep,
+  type FlowView,
+  skillTextSchema,
+} from "@/api/schemas/flow";
+import { Markdown } from "@/components/markdown";
 import { cn } from "@/lib/utils";
 
 import { outcomesOf } from "./flow-layout";
@@ -91,6 +98,47 @@ function Chips({ step, from }: Readonly<{ step: FlowStep; from: string }>) {
   );
 }
 
+// The skill the step follows, and what it says when asked: its SKILL.md as
+// the factory ships it (or where its words are today).
+function SkillBox({ name }: Readonly<{ name: string }>) {
+  const t = useTranslation().t;
+  const [reading, setReading] = useState(false);
+  const { data } = useRead(
+    reading ? `/api/kobble/factory/skill?name=${name}` : null,
+    skillTextSchema,
+  );
+  return (
+    <section className="grid gap-1.5 rounded-xl bg-wash px-3 py-2.5">
+      <p className="flex items-center gap-1.5 font-mono text-[12.5px] font-semibold text-wash-foreground">
+        <BookOpen aria-hidden className="size-3.5" />
+        {name}
+      </p>
+      <p className="text-xs text-muted-foreground">
+        {t("factory.flow.skillAbout")}
+      </p>
+      <button
+        type="button"
+        onClick={() => {
+          setReading((was) => !was);
+        }}
+        className="w-fit text-xs font-medium text-wash-foreground hover:underline"
+      >
+        {t(reading ? "factory.flow.hideSkill" : "factory.flow.readSkill")}
+      </button>
+      {reading && data && (
+        <div className="grid gap-2 rounded-lg bg-card px-3 py-2.5 text-[12.5px]">
+          {data.from && (
+            <p className="text-[11.5px] text-muted-foreground">
+              {t("factory.flow.skillFrom", { from: data.from })}
+            </p>
+          )}
+          <Markdown text={data.text} />
+        </div>
+      )}
+    </section>
+  );
+}
+
 export function FlowStepPanel({
   step,
   view,
@@ -105,7 +153,7 @@ export function FlowStepPanel({
   const t = useTranslation().t;
   const outcomes = useOutcomes(step, view);
   return (
-    <aside className="absolute top-14 right-3 bottom-3 z-20 grid w-[380px] max-w-[calc(100%-24px)] content-start gap-4 overflow-y-auto rounded-2xl border border-border-soft bg-card p-5 shadow-xl">
+    <aside className="absolute top-14 right-3 bottom-3 z-20 grid w-[440px] max-w-[calc(100%-24px)] content-start gap-4 overflow-y-auto rounded-2xl border border-border-soft bg-card p-5 shadow-xl">
       <button
         type="button"
         aria-label={t("factory.flow.close")}
@@ -119,17 +167,7 @@ export function FlowStepPanel({
         <Chips step={step} from={from} />
         <p className="text-[13.5px] text-muted-foreground">{step.about}</p>
       </div>
-      {step.skill && (
-        <section className="grid gap-1 rounded-xl bg-wash px-3 py-2.5">
-          <p className="flex items-center gap-1.5 font-mono text-[12.5px] font-semibold text-wash-foreground">
-            <BookOpen aria-hidden className="size-3.5" />
-            {step.skill}
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {t("factory.flow.skillAbout")}
-          </p>
-        </section>
-      )}
+      {step.skill && <SkillBox key={step.skill} name={step.skill} />}
       <Lines title={t("factory.flow.outcomes")} items={outcomes} />
       <Lines
         title={t("factory.flow.limit")}

@@ -158,6 +158,9 @@
     "asks": "{{when}} → hält an und fragt dich auf der Karte",
     "goesTo_one": "{{when}} → {{to}} (einmal, dann fragt er dich)",
     "goesTo_other": "{{when}} → {{to}} (bis zu {{count}} Mal, dann fragt er dich)",
-    "close": "Schließen"
+    "close": "Schließen",
+    "readSkill": "Lesen, was er sagt",
+    "hideSkill": "Ausblenden",
+    "skillFrom": "Heute steht das in {{from}}: bald bekommt es einen eigenen Skill."
   }
 }

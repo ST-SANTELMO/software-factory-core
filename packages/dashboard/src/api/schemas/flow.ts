@@ -3,6 +3,7 @@
 
 import { z } from "zod";
 
+import type { SkillText as ServedSkill } from "../../../../server/src/extensions/factory/skill-text.ts";
 import type { FlowView as Served } from "../../../../server/src/flow-view.ts";
 
 const flowStepSchema = z.object({
@@ -50,3 +51,10 @@ export type FlowView = z.infer<typeof flowViewSchema>;
 export type FlowStep = FlowView["line"][number];
 export type FlowPhase = FlowStep["phase"];
 export type FlowIcon = FlowStep["icon"];
+
+// What a skill of the line says (GET /api/kobble/factory/skill?name=…).
+export const skillTextSchema = z.object({
+  name: z.string(),
+  from: z.string().nullable(),
+  text: z.string(),
+}) satisfies z.ZodType<ServedSkill>;

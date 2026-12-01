@@ -12,6 +12,7 @@ import {
 
 import type { KitView, ProductView, State } from "./api.ts";
 import { readBoard } from "./connect/board-file.ts";
+import { flowView } from "./flow-view.ts";
 import { chosenStages, stagesView } from "./stages.ts";
 
 // What the page shows of an open factory, from its files.
@@ -29,6 +30,7 @@ export function factoryView(
   | "board"
   | "addOns"
   | "stages"
+  | "flow"
   | "slots"
 > {
   return {
@@ -57,6 +59,7 @@ export function factoryView(
       settings: extension.settings.map((group) => group.id),
     })),
     stages: stagesOf(factory, root),
+    flow: flowView(factory.extensions),
     slots: slotsOf(extensions, factory.company),
   };
 }

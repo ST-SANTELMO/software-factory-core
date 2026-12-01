@@ -27,7 +27,7 @@ export function knowledgeShape(root: string): Migrated {
       `The knowledge base gets the pages of its shape it lacked: ${named}.`,
     ],
     left: [
-      "Link each new section index from the page above it (docs/index.md, docs/reference/index.md) and fill the sections as the work goes: the builder does it with the update-context skill, and the knowledge base's checks say what is still missing.",
+      "Link each new section index from the page above it (docs/index.md, docs/reference/index.md) and fill the sections as the work goes: the builder does it with the implement and record-learnings skills, and the knowledge base's checks say what is still missing.",
     ],
   };
 }

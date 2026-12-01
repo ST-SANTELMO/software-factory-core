@@ -14,6 +14,7 @@ import {
   type Heard,
   type KobbleStore,
   type PersonaTest,
+  type PlanCard,
   type Thing,
 } from "@software-factory/core";
 
@@ -24,6 +25,10 @@ import type { VersionRun } from "../../prototypes/mode.ts";
 
 import { STEP_MARK } from "../../coach/kept-steps.ts";
 import { completed } from "./board-things.ts";
+import { type AreaState, areasOf, cardSpec, hasCard } from "./card.ts";
+
+const specOf = (card: PlanCard | null, board: Board) =>
+  hasCard(card) ? cardSpec(card, board) : null;
 import type { TalkView } from "./talk-view.ts";
 
 type PersonaTag = { id: string; name: string; face: Face };
@@ -53,6 +58,8 @@ export type ExplorationRow = Pick<
   // Kept for later: the builder's estimate, since when it waits, and how
   // many cards it can be split into (0: none).
   kept: { estimate: Estimate; since: string; parts: number } | null;
+  // How far each part of the plan card is (card.ts).
+  areas: Record<"product" | "uiux" | "tech", AreaState>;
 };
 
 export type ExplorationsView = {
@@ -93,6 +100,11 @@ export type ExplorationPage = {
   // Prototypes never made (their copy could not be made): Hand off does
   // not wait for them (unmade.ts).
   unmade: string[];
+  // The plan card the kobold writes while the team talks; none yet.
+  card: PlanCard | null;
+  // The card as the issue the builder gets (Markdown with Mermaid); none
+  // while nothing is written.
+  spec: string | null;
 };
 
 // The personas an exploration is for, as Personas has them (none while it
@@ -167,6 +179,7 @@ export function explorationsView(
             parts: exploration.later.parts?.length ?? 0,
           }
         : null,
+      areas: areasOf(store.card(exploration.id)),
     };
   });
   return {
@@ -226,6 +239,8 @@ export function explorationPage(
     talk: more.talk,
     handingOff: more.handingOff,
     unmade: more.unmade,
+    card: store.card(exploration.id),
+    spec: specOf(store.card(exploration.id), board),
   };
 }
 

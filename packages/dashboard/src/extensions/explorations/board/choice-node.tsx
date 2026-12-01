@@ -3,15 +3,19 @@
 // that helps; the one the kobold recommends and those with a prototype say
 // so. With its trade-offs (points), the options stand side by side as the
 // columns of a table, a row per point and a cell per option, with lines
-// between the rows and the columns; the chosen one softly green.
+// between the rows and the columns; the chosen one softly green. A choice
+// answered in its own way (several, scope, order, amount) shows its own
+// answer (choice-answers.tsx).
 
 import type { NodeProps } from "@xyflow/react";
-import { Check, Sparkles } from "lucide-react";
+import { Check } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
+import { ChoiceAnswer, ChoiceFoot } from "./choice-answers";
 import { Frame, useBoardDo } from "./frame";
+import { RecommendedBadge } from "./recommended-badge";
 import type { ThingNode } from "./nodes";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
@@ -51,15 +55,19 @@ export function ChoiceNode({ data }: NodeProps<ThingNode>) {
     });
   };
   const shown = { thing, made, choose };
+  const own = thing.mode !== undefined && thing.mode !== "one";
   return (
     <Frame data={data} title={thing.title}>
-      {thing.points?.length ? (
-        <ChoiceTable {...shown} />
-      ) : (
-        thing.options.map((option) => (
-          <OptionRow key={option.key} option={option} {...shown} />
-        ))
-      )}
+      {own && <ChoiceAnswer thing={thing} act={act} />}
+      {!own &&
+        (thing.points?.length ? (
+          <ChoiceTable {...shown} />
+        ) : (
+          thing.options.map((option) => (
+            <OptionRow key={option.key} option={option} {...shown} />
+          ))
+        ))}
+      <ChoiceFoot thing={thing} />
     </Frame>
   );
 }
@@ -91,7 +99,7 @@ function OptionRow({
         <Letter option={option} chosen={chosen} />
         <span className="grid min-w-0 flex-1">
           <span className={cn(chosen && "font-semibold")}>{option.name}</span>
-          {thing.recommended === option.key && <Recommended />}
+          {thing.recommended === option.key && <RecommendedBadge />}
         </span>
       </button>
       {made.has(option.key) && <HasPrototype className="flex-none" />}
@@ -172,7 +180,7 @@ function OptionHead({
             {option.name}
           </span>
         </span>
-        {thing.recommended === option.key && <Recommended />}
+        {thing.recommended === option.key && <RecommendedBadge />}
         {made.has(option.key) && <HasPrototype />}
       </button>
     </th>
@@ -191,19 +199,6 @@ function Letter({
       )}
     >
       {chosen ? <Check aria-hidden className="size-3" /> : option.key}
-    </span>
-  );
-}
-
-function Recommended() {
-  const t = useTranslation().t;
-  return (
-    <span
-      title={t("explore.board.recommendsThis")}
-      className="inline-flex items-center gap-1 text-[11px] font-medium text-wash-foreground"
-    >
-      <Sparkles aria-hidden className="size-3 flex-none" />
-      {t("explore.board.recommended")}
     </span>
   );
 }

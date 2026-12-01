@@ -44,9 +44,11 @@
   "handOff": "Hand off {{key}}",
   "handOffBoard": "Hand off",
   "handOffMissing": {
-    "prototype": "Agree on the prototype first, with its variant: the factory builds from it. Or ask Doodle to take it off the board if you do not want it built.",
+    "prototype": "Press Build this on the prototype the factory should start from.",
     "variant": "The prototype is agreed, but not which variant to build: choose one.",
-    "something": "Nothing is agreed yet: agree on a choice or a note on the board first."
+    "something": "Nothing is decided yet: pick an option on the board, or talk the plan through with Doodle.",
+    "plan": "The plan still needs Product, UI/UX and Tech: talk them through with Doodle first.",
+    "questioned": "Doodle has not answered what you asked about in the plan yet."
   },
   "handingOff": "Handing off…",
   "handOffNotOnBoard": "Issue #{{number}} was made, but it is not on the board after waiting for GitHub to add it. Add it to the board by hand, or hand off again: it carries on with that issue.",
@@ -124,10 +126,10 @@
   "bigger": "Bigger",
   "board": {
     "label": "The exploration's board",
-    "agreedHint": "Agreed: click to make it a sketch",
-    "sketchHint": "Sketch: click to agree",
-    "agreed": "Agreed",
-    "sketch": "Sketch",
+    "build": "Build this",
+    "buildHint": "Agree to build this prototype, with the variant shown",
+    "toBuild": "To build",
+    "toBuildHint": "The team builds this one: click to take it back",
     "remove": "Remove it",
     "stopped": "It stopped.",
     "stepsAsExpected": "{{good}} of {{all}} steps as expected",
@@ -181,7 +183,18 @@
       "takenInHint": "Doodle has taken this in. It can move it, but never rewrites or deletes it: only you can.",
       "remove": "Take it off the board (only you can)"
     },
-    "onlyFilesAndLinks": "Only files and web addresses can go on the board."
+    "onlyFilesAndLinks": "Only files and web addresses can go on the board.",
+    "tellDoodle": "Tell Doodle",
+    "scope": {
+      "now": "Now",
+      "later": "Later",
+      "not": "Not"
+    },
+    "moveUp": "Move {{name}} up",
+    "moveDown": "Move {{name}} down",
+    "pickAmount": "Pick a value",
+    "amount": "{{value}} {{unit}}",
+    "checked": "read {{day}}"
   },
   "doing": {
     "start": "Getting ready",
@@ -196,7 +209,7 @@
     "find-screens": "Finding the screens",
     "search": "Looking for where this happens",
     "look-around": "Looking around the product",
-    "look-up": "Looking something up",
+    "look-up": "Searching online",
     "helper": "Asking a helper",
     "unknown": "Looking around the product",
     "draw": "Drawing on the board",
@@ -248,5 +261,42 @@
     "prototype_made": "Tinker finished the prototype",
     "prototype_failed": "Tinker could not make the prototype"
   },
-  "splitIt": "Split into {{count}} cards"
+  "splitIt": "Split into {{count}} cards",
+  "card": {
+    "title": "The plan so far",
+    "areas": {
+      "product": "Product",
+      "uiux": "UI/UX",
+      "tech": "Tech",
+      "testing": "Testing"
+    },
+    "state": {
+      "agreed": "Agreed",
+      "proposed": "Proposed so far",
+      "missing": "Not talked about yet"
+    },
+    "stateSr": ", {{state}}",
+    "testingNote": "Doodle writes this",
+    "testingEmpty": "Doodle adds how the builder checks it.",
+    "missing": "Nothing yet: Doodle asks about it.",
+    "proposed": "Doodle’s idea",
+    "questioned": "Waiting for Doodle",
+    "noEstimate": "No estimate yet: Doodle gives one as the card takes shape.",
+    "estimate": "About {{span}} of building.",
+    "open": "Plan",
+    "about": "What the builder will get. Doodle writes it while you talk; click a line to change it.",
+    "looksRight": "Looks right",
+    "close": "Close",
+    "fine": "Fine",
+    "change": "Change",
+    "ask": "Ask Doodle",
+    "send": "Tell Doodle",
+    "cancel": "Cancel",
+    "changeLabel": "How should it change?",
+    "back": "Board",
+    "copy": "Copy for GitHub",
+    "copied": "Copied",
+    "decisions": "Decisions",
+    "pictureProblem": "This picture could not be drawn; here is its text."
+  }
 }

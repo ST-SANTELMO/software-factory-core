@@ -34,13 +34,8 @@ export {
   shownView,
 } from "./extensions/views.ts";
 export { fillsOf, type SlotState, slotsOf } from "./extensions/slots.ts";
-export {
-  type Clash,
-  courseOf,
-  orderStages,
-  type PlacedStage,
-  type StageOrder,
-} from "./extensions/stages.ts";
+export * from "./extensions/flow.ts";
+export * from "./extensions/stages.ts";
 export {
   addPart,
   BUILD_STAGE,
@@ -220,11 +215,11 @@ export {
   type LiveEvent,
   type LiveExport,
 } from "./kobble/live.ts";
+export * from "./kobble/plan.ts";
 export {
   type Already,
   type Board,
   type BoardLink,
-  type Estimate,
   type Exploration,
   type Heard,
   type KobblePersona,

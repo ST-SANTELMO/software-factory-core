@@ -12,6 +12,8 @@ import type { Claude, KobbleStore } from "@software-factory/core";
 import { guidesFolder } from "@software-factory/skills";
 
 import { productPicture } from "./product-picture.ts";
+import { cardText } from "./card.ts";
+import { type CardSources, cardTools } from "./talk-card.ts";
 
 import { EMPTY } from "../../coach/map.ts";
 import { Talk } from "../../coach/talk.ts";
@@ -33,9 +35,11 @@ import { inLanguage } from "../../language.ts";
 import type { Makers } from "./makers.ts";
 import { explorationOf, parkIdea, renameExploration } from "./actions.ts";
 
+// It reads the product, and the web for what the product cannot tell it
+// (prices, services, rules, how others solve it).
 const RIGHTS = {
   readOnly: true,
-  tools: ["Read", "Grep", "Glob"],
+  tools: ["Read", "Grep", "Glob", "WebSearch", "WebFetch"],
   deny: ["Read(**/.env*)"],
 };
 
@@ -48,7 +52,7 @@ type TalksOptions = {
   // The made-up worlds the explorations' prototypes share.
   worlds: ExplorationWorlds;
   onChange: () => void;
-};
+} & CardSources;
 
 export class ExplorationTalks {
   private readonly talks = new Map<string, Talk>();
@@ -236,6 +240,11 @@ export class ExplorationTalks {
         return this.look(id);
       },
       addIdea: (idea) => parkIdea(this.options, idea),
+      ...cardTools({
+        ...this.options,
+        id,
+        act: (act) => this.act(id, act, "kobold").said,
+      }),
     };
   }
 
@@ -285,6 +294,7 @@ export class ExplorationTalks {
       boardText(exploration, store.board(id)),
       ...(heard.length > 0 ? ["What we heard:", ...heard] : []),
       ")",
+      `(${cardText(store.card(id))})`,
       "",
       "(Think it through first, as your guide says: what is really asked, what you checked, the ways and what breaks them, what is missing, where the exploration goes next. Then answer in at most 60 words, in short Markdown: what changed in a line, a short list when there is more than one point, then one question on its own line.)",
     ].join("\n");

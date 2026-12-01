@@ -7,7 +7,11 @@ import { test } from "node:test";
 
 import { GIT } from "@software-factory/knowledge-base";
 
-import { homeOf, removeIdeaCopies } from "../src/prototypes/copies.ts";
+import {
+  copyProblem,
+  homeOf,
+  removeIdeaCopies,
+} from "../src/prototypes/copies.ts";
 import { inGit } from "./git-project.ts";
 
 // An exploration's copies go once it is handed off or dropped; its branches
@@ -31,4 +35,24 @@ test("an exploration's copies and what was left beside them are removed; its bra
   removeIdeaCopies(project, "X-2");
   removeIdeaCopies(project, "../shop");
   assert.ok(existsSync(project));
+});
+
+test("why a copy could not be made is said in plain words", () => {
+  const raw = (why: string) =>
+    `git -C /tmp/acme worktree failed: fatal: ${why}`;
+  assert.match(
+    copyProblem(
+      raw("not a git repository (or any of the parent directories): .git"),
+      "main",
+    ),
+    /^the project folder is not a git repository yet\./,
+  );
+  assert.match(
+    copyProblem(raw("invalid reference: main"), "main"),
+    /no “main” branch to start from yet/,
+  );
+  assert.equal(
+    copyProblem(`${raw("something odd")}\nhint: one\nfatal: disk full`, "main"),
+    "disk full",
+  );
 });

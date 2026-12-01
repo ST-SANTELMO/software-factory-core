@@ -1,5 +1,6 @@
-// The exploration's board, one real canvas: its things laid out left to
-// right along their arrows (ELK), drawn live, the arrows with their short
+// The exploration's board, one real canvas: its things laid out by topic,
+// each group Doodle chose in a named frame, and left to right along their
+// arrows (ELK), drawn live, the arrows with their short
 // labels, pan and zoom on a dotted ground. A thing a person drags stays
 // where they put it. Clicking a thing attaches it to what they type next,
 // and clicking it again takes it off. The view fits the things when the
@@ -14,6 +15,8 @@ import "@xyflow/react/dist/style.css";
 import {
   Background,
   Controls,
+  type EdgeTypes,
+  type NodeChange,
   type NodeTypes,
   ReactFlow,
   ReactFlowProvider,
@@ -38,6 +41,8 @@ import {
   ProblemNode,
 } from "./things";
 import { FileNode } from "./file-node";
+import { FloatingEdge } from "./floating-edge";
+import { TopicFrame, type TopicNode, topicNodes } from "./topic-frame";
 import { AddToolbar } from "./mine/add-toolbar";
 import { MineLayer } from "./mine/mine-layer";
 import { MineProvider } from "./mine/mine-state";
@@ -56,7 +61,53 @@ const NODE_TYPES: NodeTypes = {
   diagram: DiagramNode,
   picture: PictureNode,
   file: FileNode,
+  topic: TopicFrame,
 };
+
+const EDGE_TYPES: EdgeTypes = { floating: FloatingEdge };
+
+// A group's frame is not a thing: it is never moved, picked or changed.
+const isFrame = (id: string) => id.startsWith("group:");
+
+// What dragging and clicking a thing does: a thing dropped stays where it
+// was put; a click (not on its buttons or links) attaches it.
+function thingHandlers(
+  onNodesChange: (changes: NodeChange<ThingNode>[]) => void,
+  act: ReturnType<typeof useBoardDo>,
+  onPick: (id: string) => void,
+) {
+  return {
+    onNodesChange: (changes: NodeChange<ThingNode | TopicNode>[]) => {
+      onNodesChange(
+        changes.filter(
+          (change) => !("id" in change) || !isFrame(change.id),
+        ) as NodeChange<ThingNode>[],
+      );
+    },
+    onNodeDragStop: (
+      _event: unknown,
+      node: { id: string; position: { x: number; y: number } },
+    ) => {
+      if (isFrame(node.id)) return;
+      void act("board", {
+        do: {
+          act: "move",
+          id: node.id,
+          x: node.position.x,
+          y: node.position.y,
+        },
+      });
+    },
+    onNodeClick: (event: React.MouseEvent, node: { id: string }) => {
+      const target = event.target as Element;
+      if (
+        !isFrame(node.id) &&
+        !target.closest("button, a, input, textarea, iframe")
+      )
+        onPick(node.id);
+    },
+  };
+}
 
 const COLOURS = {
   "--xy-background-color": "#f7f8fa",
@@ -94,7 +145,14 @@ function Canvas({ page, attached, onPick }: BoardProps) {
     () => ({ pointed: pointed?.thing ?? null, attached }),
     [pointed, attached],
   );
-  const { nodes, edges, onNodesChange, arranged } = useBoardNodes(page, marks);
+  const { nodes, edges, onNodesChange, arranged, frames } = useBoardNodes(
+    page,
+    marks,
+  );
+  const drawn = useMemo<(ThingNode | TopicNode)[]>(
+    () => [...topicNodes(frames), ...nodes],
+    [frames, nodes],
+  );
   // The view re-fits for what Doodle adds, not for what the person puts there.
   const onMoveStart = useBoardView(
     nodes.filter((n) => !ownedByPerson(n)),
@@ -129,26 +187,12 @@ function Canvas({ page, attached, onPick }: BoardProps) {
           }}
         />
       )}
-      <ReactFlow<ThingNode>
-        nodes={nodes}
+      <ReactFlow<ThingNode | TopicNode>
+        nodes={drawn}
         edges={edges}
         nodeTypes={NODE_TYPES}
-        onNodesChange={onNodesChange}
-        onNodeDragStop={(_event, node) => {
-          void act("board", {
-            do: {
-              act: "move",
-              id: node.id,
-              x: node.position.x,
-              y: node.position.y,
-            },
-          });
-        }}
-        onNodeClick={(event, node) => {
-          const target = event.target as Element;
-          if (!target.closest("button, a, input, textarea, iframe"))
-            onPick(node.id);
-        }}
+        edgeTypes={EDGE_TYPES}
+        {...thingHandlers(onNodesChange, act, onPick)}
         onMoveStart={onMoveStart}
         onPaneClick={adding.deselect}
         onDoubleClick={adding.onDoubleClick}

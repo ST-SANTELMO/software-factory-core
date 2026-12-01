@@ -17,27 +17,32 @@ Explorations until someone explores it.
 Each exploration has one board, a **whiteboard** to think on (React Flow, pan
 and zoom). On it: the problem, what was heard, choices with options A, B,
 C and Doodle's recommendation (with their trade-offs, the options side by
-side in a table: a row per point, such as cost or work, a cell per option), one living diagram (Mermaid), rare notes, the
-prototype, and what the team adds themselves (pictures, files, links, notes,
-sketch cards and pen marks, below). Arrows join things,
-with short labels. Each thing is a **sketch** or **agreed**. The board is
-laid out left to right in columns along its arrows (ELK, layered): an arrow
-leaves a thing on its right and comes in on the left of the next, so arrows
-never loop. A thing a person moved stays where they put it; the others
-keep their column and move down in it where a moved thing is, so none ends
-up under it (`packages/dashboard/src/lib/around-placed.ts`). The
+side in a table: a row per point, such as cost or work, a cell per option), one living diagram (Mermaid), small
+**sticky notes** (Doodle's yellow, a few words each), the prototype, and
+what the team adds themselves (pictures, files, links, notes, sketch cards
+and pen marks, below). Doodle sorts the board into **groups** by topic, a
+few words it chooses ("Sending the reminder"): each group is a named,
+lightly tinted frame with its things packed together (ELK rectangle
+packing). The groups and the loose things are laid out left to right along
+their arrows (ELK, layered), which are rare, carry short labels and meet
+each thing on the side facing the other (`floating-edge.ts`)
+(`packages/dashboard/src/lib/group-layout.ts`,
+[decision 0018](../../decisions/0018-board-by-topic-only-the-prototype-agreed.md)).
+A thing a person moved stays where they put it, outside its group's frame;
+the others move down where a moved thing is, so none ends up under it
+(`packages/dashboard/src/lib/around-placed.ts`). The
 Explorations overview shows each board in small, laid out the same way.
 
 Doodle thinks before it answers, then keeps **one living picture** changed in
 place, with decisions folded into it, open points marked "?", and few notes
 ([decision 0005](../../decisions/0005-whiteboard-not-pipeline.md)). It uses
 the board's tools: look at the board, add notes, diagrams and choices,
-change and remove things, link them, point at one, mark it agreed or a
-sketch (a prototype agreed with the variant it names, or else the one
-shown), choose an option, and park another idea as an exploration of its
-own.
+change and remove things, link them, group them under a topic, point at
+one, mark the prototype to build (with the variant it names, or else the
+one shown), choose an option, and park another idea as an exploration of
+its own.
 
-People move things, switch sketch and agreed, choose an option, add pictures
+People move things, press **Build this** on a prototype, choose an option, add pictures
 and click things to attach them to what they type next; Doodle hears what
 they did with their next words. Words sent while it answers join that
 answer, and **Stop** ends it.
@@ -58,7 +63,7 @@ person, `by: "person"`), so it survives a reload and Doodle reads it:
   strokes alone, at the card's size and place. Esc leaves the pen; the X or
   Delete takes a card or a mark off.
 - **Note.** A double-click on empty space (or the note tool) opens a one-line
-  box. Doodle hears a note at once, as the person's own words.
+  box; the note is a blue sticky note. Doodle hears a note at once, as the person's own words.
 - **Picture, file and link.** The file tool opens a picker (any file,
   several at once). Ctrl/Cmd+V anywhere on the board (not while typing in the
   chat or a note), or dropping files or a link dragged from a browser, places
@@ -85,6 +90,66 @@ person, `by: "person"`), so it survives a reload and Doodle reads it:
   view; it still re-fits for what Doodle adds.
 
 Not possible yet: arrows drawn between two cards, and words inside a sketch.
+
+## The plan card
+
+A small **Plan** button in the top bar (a dot per part for how far it is)
+opens the plan card as a **spec** over the whole page: what the builder
+will get at hand-off as its issue, written by Doodle while the team talks ([decision 0017](../../decisions/0017-plan-card-written-while-talking.md)).
+It has four parts: **Product** (what it is for, for whom, what changes),
+**UI/UX** (screens, flow, words, states), **Tech** (data, services, where
+keys live, cost, limits) and **Testing** (how the builder checks it;
+Doodle writes it alone and never asks). Each line is **agreed** (the team
+decided it) or **proposed** by Doodle, with why. Each part shows how far it is: agreed, proposed so
+far, or not talked about yet; the Explorations list shows the same three
+marks on each exploration.
+
+- Doodle writes it with `write_card` (a part at a time: lines added,
+  changed by id, removed), reads `past_builds` and gives `estimate_card`
+  (and, over the team's limit, two to five parts). Its instructions show
+  the card every turn with what is still open: its one question goes to
+  the biggest gap once the topic at hand is settled.
+- Each part explains itself with up to three **pictures**, Mermaid
+  diagrams Doodle draws with `picture_card`: the customer's journey
+  (Product), how the screens connect (UI/UX), which parts talk to which,
+  what happens in order and the data kept (Tech). Its instructions say
+  which parts have a few lines and no picture yet.
+- The spec view (`spec-view.tsx`) has the parts on the left to jump to,
+  and the problem, the four parts with their lines and pictures, and the
+  **decisions**: each choice the team answered, with the answer, its
+  trade-offs (the chosen option tinted) and its sources. Its bar goes back
+  to the board, shows the estimate, and has **Copy for GitHub** (the spec
+  as Markdown) and **Looks right**. The issue the builder gets is the same
+  text (`cardSpec`, `card-pictures.ts`): the pictures as Mermaid blocks,
+  which GitHub draws, and the decisions as tables.
+- In the spec a click on a line opens what can be done with it: **Fine**
+  (a line Doodle proposed), **Change** (a few words, said to Doodle at
+  once) and **Ask Doodle** (Doodle takes it up with the next words);
+  **Looks right** accepts all of Doodle's ideas
+  (`POST /api/kobble/explorations/card`). No checkboxes.
+
+It is kept beside the board as `card.json` (`planCardSchema`, core
+`kobble/plan.ts`), and shared through git like the board.
+
+## Looking things up
+
+Doodle reads the product, and also the web (`WebSearch`, `WebFetch`) when a
+decision depends on facts the product cannot tell it: a service and its
+price, a library, a rule, how known apps solve the same thing. It
+searches with general words, never the product's name, a customer or the
+product's data. Its steps show as "Searching online". What it found goes
+on the choice as its **sources**, each with the day it was read.
+
+## Ways to answer a choice
+
+A choice keeps the part of the plan it decides (`area`, for Doodle; not
+shown on the card) and how it is answered (`mode`): one option (as before), **several** (checkboxes),
+**scope** (each option now, later or not), **order** (up and down) or
+**amount** (a slider with its unit and what a few values mean). Each
+answer is kept on the board as it is given (an `answer` act); **Tell
+Doodle** says it in the conversation. Doodle records an answer given in
+words with `answer_choice`. Changing how a choice is answered clears its
+answers.
 
 ## What Doodle did, in the chat
 
@@ -147,26 +212,31 @@ prototype in the real app, with variants to switch between: see
 
 ## The hand-off
 
-**Hand off** (on the team's yes) needs the prototype **agreed**, with its
-variant chosen. An idea that changes no screen needs no prototype, only its
-choices, notes or diagrams agreed. The button stays off until then, and says
-why in words beside it (a switched-off button shows no tooltip): which of the
-prototype, its variant or something on the board is still to be agreed
-(`hand-off-needs.ts`, the same rules the server refuses by). A prototype that
-was never made (its copy could not be made, so its branch is nowhere) holds
-nothing to build from: the hand-off leaves it out, and the board's agreed
-choices and notes go instead.
+**Hand off** (on the team's yes) needs the prototype to build (**Build
+this**), with its variant chosen, when there is one; Product, UI/UX and
+Tech each with something on the plan card; and no line the team asked
+about still waiting on Doodle. An exploration with no plan card at all
+(from before) needs an option picked instead. The button stays off until
+then, and says why in words beside it (a switched-off button shows no
+tooltip): the prototype, its variant, the plan's missing parts or the
+question Doodle still owes (`hand-off-needs.ts`, the same rules the server
+refuses by). A prototype that was never made (its copy could not be made,
+so its branch is nowhere) holds nothing to build from: the hand-off leaves
+it out.
 
-1. A spec writer writes the card from the conversation, the board and the
-   agreed prototype, without reading the code: a short card in the plan's
-   four steps (Product, UX/UI, Architecture and design, Testing), with what
-   nobody discussed marked _Proposed_
-   ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md)).
+1. The plan card is the card: its four parts as Doodle wrote them, its
+   proposed lines marked _Proposed_, a part nobody talked about said as
+   _Proposed: the builder decides_
+   ([decision 0004](../../decisions/0004-hand-off-card-is-the-plan.md),
+   `card.ts`, `cardWriter` in `hand-off-now.ts`). An exploration without
+   a card (from before) has a spec writer write it from the conversation,
+   the board and the agreed prototype, without reading the code.
 2. It reads the board again before the card is made, and refuses when the
    agreement changed.
-3. **The estimate.** The spec ends with how long Bolt will likely be at work
+3. **The estimate.** The card's estimate is Doodle's (the spec writer's,
+   without a card): how long Bolt will likely be at work
    on the card, as a range ("ESTIMATE: 40-70 minutes; like #63, #66",
-   `estimate.ts`). The spec writer compares the idea with the last 30 cards
+   `estimate.ts`). Doodle (or the spec writer) compares the idea with the last 30 cards
    Bolt built, which the Factory offers through its `work` plug
    (`past-builds.ts`): the time from each "started" note to the note that
    ended that stretch, added up until the card was first ready for review,
@@ -181,7 +251,7 @@ choices and notes go instead.
    exploring**. Build now hands it off again: the card is made from the
    kept spec, written again only when the board's agreement changed since.
    Keep exploring opens it again (to make it smaller), and drops the kept
-   spec. Over the limit, the spec writer also splits it into two to five
+   spec. Over the limit, Doodle (or the spec writer) also splits it into two to five
    **parts** after its estimate (a `SPLIT` line, guide `handoff-spec.md`):
    each a thin piece that works on its own, in the order to build, with its
    own estimate under the limit. Kept with the spec, they add **Split into
@@ -220,13 +290,13 @@ The page shows each step of the hand-off while it runs.
 
 ## Where it lives
 
-| Part            | Where                                                                                                                                   |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| The extension   | `packages/server/src/extensions/explorations/`: `board-tools.ts`, `talks.ts`, `spec-writer.ts`, `handing-off.ts`, `ideas.ts` (its plug) |
-| The board shape | `packages/core/src/kobble/board-shape.ts`                                                                                               |
-| The page        | `packages/dashboard/src/extensions/explorations/` (the board in `board/`)                                                               |
-| The guides      | `packages/skills/guides/exploration-coach.md` (Doodle), `packages/skills/guides/handoff-spec.md` (the card)                             |
-| The files       | `factory/kobble/explorations/X-<n>/`: `exploration.json`, `board.json`, `conversation.md`, `pictures/`, `handoff.md`                    |
+| Part            | Where                                                                                                                                                                                  |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| The extension   | `packages/server/src/extensions/explorations/`: `board-tools.ts`, `talks.ts`, `card.ts`, `card-tools.ts`, `choice-modes.ts`, `spec-writer.ts`, `handing-off.ts`, `ideas.ts` (its plug) |
+| The board shape | `packages/core/src/kobble/board-shape.ts`                                                                                                                                              |
+| The page        | `packages/dashboard/src/extensions/explorations/` (the board in `board/`)                                                                                                              |
+| The guides      | `packages/skills/guides/exploration-coach.md` (Doodle), `packages/skills/guides/handoff-spec.md` (the card)                                                                            |
+| The files       | `factory/kobble/explorations/X-<n>/`: `exploration.json`, `board.json`, `card.json`, `conversation.md`, `pictures/`, `handoff.md`                                                      |
 
 The routes are under `/api/kobble/explorations` and
 `/api/kobble/exploration?id=…`; each change is told to the page as a
@@ -236,7 +306,9 @@ The routes are under `/api/kobble/explorations` and
 
 Checked by tests: explorations and their versions, the board's acts, the
 hand-off and its refusals (`explorations-handoff.test.ts`), the estimate,
-the past build times and keeping for later (`hand-off-estimate.test.ts`), the card step
+the past build times and keeping for later (`hand-off-estimate.test.ts`),
+the plan card and the hand-off from it (`plan-card.test.ts`), the ways to
+answer a choice (`choice-modes.test.ts`), the card step
 against a board that adds issues by itself, late or never, and a hand-off
 tried again (`card-create.test.ts`), the spec
 writer, the ideas plug. Not checked by a test: what Doodle draws; that is

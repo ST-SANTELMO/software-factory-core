@@ -1,6 +1,6 @@
 // The things on an exploration's board and the arrows between them: what
 // the kobold and the people do to them (add, change, remove, link, unlink,
-// agree, choose an option, move), checked so that what does not fit is
+// agree to a prototype, choose an option, group, move), checked so that what does not fit is
 // said plainly, and the board in short lines as the kobold reads it.
 
 import type {
@@ -11,6 +11,7 @@ import type {
 } from "@software-factory/core";
 
 import { Refused } from "../../refused.ts";
+import { extrasLines } from "./choice-modes.ts";
 import { ownLine } from "./own-lines.ts";
 
 export type Option = { key: string; name: string; difference: string };
@@ -160,6 +161,8 @@ export function nextLetter(taken: string[]): string {
 // one makes the others sketches.
 export function agreed(board: Board, id: string, now: boolean): Board {
   const thing = thingOf(board, id);
+  if (now && thing.kind !== "prototype")
+    throw new Refused("Only a prototype is agreed: the one the team builds.");
   return {
     ...board,
     things: board.things.map((one) => {
@@ -188,9 +191,11 @@ export function completed(exploration: Exploration, board: Board): Board {
 }
 
 function headOf(thing: Thing): string {
-  const state = thing.agreed ? "agreed" : "sketch";
+  const state =
+    thing.kind === "prototype" && thing.agreed ? ", agreed to build" : "";
   const whose = thing.by === "person" ? ", the team's own" : "";
-  return `- ${thing.id} (${thing.kind}, ${state}${whose})`;
+  const group = thing.group ? `, in “${thing.group}”` : "";
+  return `- ${thing.id} (${thing.kind}${state}${whose}${group})`;
 }
 
 // The problem, or what we heard.
@@ -212,7 +217,12 @@ function choiceLine(head: string, thing: Extract<Thing, { kind: "choice" }>) {
     );
     return `    ${point.label}: ${cells.join("; ")}`;
   });
-  return [`${head}: ${thing.title}${chosen}`, ...options, ...points].join("\n");
+  return [
+    `${head}: ${thing.title}${chosen}`,
+    ...options,
+    ...points,
+    ...extrasLines(thing),
+  ].join("\n");
 }
 
 function line(

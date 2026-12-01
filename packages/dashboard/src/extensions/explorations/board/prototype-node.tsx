@@ -4,7 +4,7 @@
 // is on, with the variant picked; at a desktop's size, shrunk; Bigger opens
 // it full size), being made, or a sketch with Start in its middle; how the
 // variant differs, what odd thing happened, and its last persona test.
-// Agreeing (the badge on its bar) agrees to the variant shown.
+// Build this (on its bar) agrees to build it, with the variant shown.
 
 import { Link } from "react-router";
 import type { TFunction } from "i18next";
@@ -17,6 +17,7 @@ import type { TestResult, VersionRun } from "@/api/client";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
+import { BuildThis } from "./build-this";
 import { Frame, useBoardDo } from "./frame";
 import { Making, MakingLine } from "./prototype-making";
 import { Starting } from "./prototype-starting";
@@ -193,6 +194,7 @@ export function PrototypeNode({ data }: NodeProps<ThingNode>) {
       title={thing.name}
       tag={thing.key}
       glow={run?.making === true}
+      action={<BuildThis data={data} variant={variant} />}
     >
       {variants.length > 0 && (
         <Variants

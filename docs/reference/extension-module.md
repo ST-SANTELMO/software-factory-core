@@ -35,6 +35,7 @@ fetch) exports a function that makes the module, such as `githubAddOn(cli)`.
 | `slots`         | the slots it uses (`code`, `tasks`)                                                 |
 | `brings`        | its pages, Home blocks, kobolds and stages, by id                                   |
 | `stages`        | its stages, each with the stages it comes `after` and `before`, and its `checks`    |
+| `flow`          | its steps on the build line, placed by `after`, `before` or `replaces`              |
 | `settings`      | its settings groups: a topic, its `.env` file, its fields                           |
 | `guides`        | Markdown for a kobold (`builder`, `support` …), added to that kobold's instructions |
 | `parts`         | programs the factory starts, watches and stops for it                               |

@@ -19,9 +19,18 @@ import {
   withoutThing,
   withThing,
 } from "./board-things.ts";
+import {
+  type Answer,
+  answered,
+  answerWords,
+  type ChoiceExtras,
+  withExtras,
+} from "./choice-modes.ts";
+import { grouped, inGroup } from "./board-groups.ts";
 
-// A new thing, arrowed from one on the board in the same step.
-type From = { from?: string; label?: string };
+// A new thing, arrowed from one on the board in the same step, and the
+// group it goes under.
+type From = { from?: string; label?: string; group?: string };
 
 export type Act =
   | ({ act: "note"; text: string } & From)
@@ -32,8 +41,9 @@ export type Act =
       options: Partial<Option>[];
       recommended?: string;
       points?: Point[];
-    } & From)
-  | {
+    } & ChoiceExtras &
+      From)
+  | ({
       act: "change";
       id: string;
       text?: string;
@@ -44,10 +54,12 @@ export type Act =
       recommended?: string;
       // The whole table again: every point, each with its cells.
       points?: Point[];
-    }
+    } & ChoiceExtras)
+  | ({ act: "answer"; id: string } & Answer)
   | { act: "remove"; id: string }
   | { act: "link"; from: string; to: string; label?: string }
   | { act: "unlink"; from: string; to: string }
+  | { act: "group"; title: string; ids: string[] }
   | { act: "agree"; id: string; agreed: boolean; variant?: string }
   | { act: "choose"; id: string; option: string | null }
   | { act: "show"; id: string; variant: string }
@@ -61,7 +73,7 @@ const fresh = (by: By) => ({ agreed: false, place: null, by });
 // A thing added, with its arrow from the thing it follows when one is named
 // (an unknown one is said, and the thing is still added).
 function added(board: Board, thing: Thing, from: From = {}): Done {
-  const next = withThing(board, thing);
+  const next = withThing(board, inGroup(thing, from.group));
   if (!from.from) return { board: next, said: `Added ${thing.id}.` };
   if (!board.things.some((one) => one.id === from.from))
     return {
@@ -106,17 +118,17 @@ function changed(board: Board, act: Change): Done {
   )
     next.title = act.title.trim();
   if (next.kind === "diagram" && act.diagram) next.diagram = act.diagram;
-  if (next.kind === "choice") changedChoice(board, next, act);
-  return { board: withThing(board, next), said: `Changed ${act.id}.` };
+  const now = next.kind === "choice" ? changedChoice(board, next, act) : next;
+  return { board: withThing(board, now), said: `Changed ${act.id}.` };
 }
 
 // A choice's options, its points (the whole table again, or the cells of
-// options still there) and the option recommended, changed in place.
+// options still there), the option recommended and its extras.
 function changedChoice(
   board: Board,
   next: Extract<Thing, { kind: "choice" }>,
   act: Change,
-): void {
+): Thing {
   next.options = choiceOptions(board, next.options, act);
   const points = act.points
     ? withPoints(next.options, act.points)
@@ -127,6 +139,7 @@ function changedChoice(
   if (recommended) next.recommended = recommended;
   else if (!next.options.some((one) => one.key === next.recommended))
     delete next.recommended;
+  return withExtras(next, act);
 }
 
 function newChoice(
@@ -137,16 +150,19 @@ function newChoice(
   const options = withOptions([], act.options);
   const recommended = recommendedOf(options, act.recommended);
   const points = withPoints(options, act.points ?? []);
-  return {
-    id: newId(board, "choice"),
-    kind: "choice",
-    ...fresh(by),
-    title: act.title.trim(),
-    options,
-    ...(points.length > 0 ? { points } : {}),
-    chosen: null,
-    ...(recommended ? { recommended } : {}),
-  };
+  return withExtras(
+    {
+      id: newId(board, "choice"),
+      kind: "choice",
+      ...fresh(by),
+      title: act.title.trim(),
+      options,
+      ...(points.length > 0 ? { points } : {}),
+      chosen: null,
+      ...(recommended ? { recommended } : {}),
+    },
+    act,
+  );
 }
 
 // The option recommended, by its letter; one the choice has not refused.
@@ -224,6 +240,8 @@ function applied(board: Board, act: Act, by: By): Done {
       };
     case "agree":
       return agreedAct(board, act);
+    case "answer":
+      return answerAct(board, act);
     default:
       return placedOrChosen(board, act);
   }
@@ -231,8 +249,9 @@ function applied(board: Board, act: Act, by: By): Done {
 
 function placedOrChosen(
   board: Board,
-  act: Extract<Act, { act: "choose" | "move" | "show" }>,
+  act: Extract<Act, { act: "choose" | "move" | "show" | "group" }>,
 ): Done {
+  if (act.act === "group") return grouped(board, act.title, act.ids);
   const thing = thingOf(board, act.id);
   if (act.act === "show") return shown(board, thing, act.variant);
   if (act.act === "move")
@@ -251,14 +270,25 @@ function placedOrChosen(
   };
 }
 
-// A thing agreed, or a sketch again; a prototype agreed with a named
-// variant shows that variant first.
+// A choice answered in its own way (several, scope, order, amount).
+function answerAct(board: Board, act: Extract<Act, { act: "answer" }>): Done {
+  const thing = thingOf(board, act.id);
+  if (thing.kind !== "choice") throw new Refused(`${act.id} is not a choice.`);
+  const next = answered(thing, act);
+  return {
+    board: withThing(board, next),
+    said: `Answered ${act.id}: ${answerWords(next) ?? "nothing yet"}.`,
+  };
+}
+
+// The prototype agreed to build, or taken back; agreed with a named
+// variant, it shows that variant first.
 function agreedAct(board: Board, act: Extract<Act, { act: "agree" }>): Done {
   const on = act.variant
     ? shown(board, thingOf(board, act.id), act.variant).board
     : board;
   const named = act.variant ? ` with variant ${act.variant}` : "";
-  const now = act.agreed ? "agreed" + named : "a sketch";
+  const now = act.agreed ? "agreed to build" + named : "no longer agreed";
   return {
     board: agreed(on, act.id, act.agreed),
     said: `${act.id} is ${now}.`,
@@ -286,7 +316,9 @@ export function personWords(act: Act, board: Board): string {
   };
   switch (act.act) {
     case "agree":
-      return `marked ${name(act.id)} ${act.agreed ? "agreed" : "a sketch"}`;
+      return act.agreed
+        ? `agreed to build ${name(act.id)}`
+        : `took back building ${name(act.id)}`;
     case "choose":
       return act.option
         ? `chose ${act.option} on ${name(act.id)}`
@@ -297,6 +329,8 @@ export function personWords(act: Act, board: Board): string {
       return `looked at variant ${act.variant} of ${name(act.id)}`;
     case "remove":
       return `removed ${act.id}`;
+    case "answer":
+      return `answered ${name(act.id)}`;
     default:
       return `changed ${act.act === "change" ? name(act.id) : "the board"}`;
   }

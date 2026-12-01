@@ -1,8 +1,9 @@
 // The kobold's tools in an exploration's conversation, served over MCP (the
 // standard way to give Claude new actions): it looks at the board, adds
 // notes, diagrams and choices, changes and removes things, links and
-// unlinks them with a short label, points at a thing (the person's view
-// moves there), marks a thing agreed or a sketch, and starts making an
+// unlinks them with a short label, groups them under a topic, points at a
+// thing (the person's view moves there), marks the prototype to build, and
+// starts making an
 // option's prototype. Each answers with
 // what it did and the whole board. Beside them, the made-up world's tools
 // (world-tools.ts). Only the conversation's own Claude Code
@@ -20,10 +21,12 @@ import type { Option, Point } from "./board-things.ts";
 import { addWorldTools } from "./world-tools.ts";
 import type { ExplorationWorlds } from "./worlds.ts";
 import { addDeeperTool, type Way } from "./deeper.ts";
+import { addCardTools, type CardTools } from "./card-tools.ts";
 import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
-import { option, points } from "./choice-input.ts";
+import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type MakeAsked, START } from "./makers.ts";
+import { ARRANGE_TOOLS, type BoardTool } from "./arrange-tools.ts";
 
 export type BoardTools = {
   token: string;
@@ -44,7 +47,7 @@ export type BoardTools = {
   deeper: (prototype: string, keep: string, ways: Way[]) => string[];
   // The made-up world its prototypes share, and the exploration's id.
   world: { worlds: ExplorationWorlds; id: string };
-};
+} & CardTools;
 
 // The arrow a new thing comes with: from the thing it follows on the board.
 const FROM = {
@@ -55,23 +58,26 @@ const FROM = {
       "The thing this one is about, only when it is: its arrow comes in the same step, and the two sit near each other.",
     ),
   label: z.string().optional().describe("The arrow's label, a word or two."),
+  group: z
+    .string()
+    .max(40)
+    .optional()
+    .describe(
+      "The topic it belongs under, a few words (the same words as the group's other things): the board draws a group's things together.",
+    ),
 };
 const fromOf = (a: Record<string, unknown>) => ({
   ...(typeof a.from === "string" ? { from: a.from } : {}),
   ...(typeof a.label === "string" ? { label: a.label } : {}),
+  ...(typeof a.group === "string" ? { group: a.group } : {}),
 });
 
-const TOOLS: {
-  name: string;
-  description: string;
-  input: z.ZodRawShape;
-  act: (args: Record<string, unknown>) => Act;
-}[] = [
+const TOOLS: BoardTool[] = [
   {
     name: "add_note",
     description:
-      "A short note: something the team said or decided, a line or two.",
-    input: { text: z.string().min(1), ...FROM },
+      "A sticky note: one fact, need, worry or decision in a few words (at most about 15). Several small notes, not one long one.",
+    input: { text: z.string().min(1).max(140), ...FROM },
     act: (a) => ({ act: "note", text: String(a.text), ...fromOf(a) }),
   },
   {
@@ -89,7 +95,7 @@ const TOOLS: {
   {
     name: "add_choice",
     description:
-      "A real choice: the question that has to be decided and its options (A, B, C), each a few words with a one-line difference, and the one you recommend (its letter), which the board marks. When the options trade things off, add the points they differ on (at most six): the card shows them side by side as a table, a row per point and a cell per option.",
+      "A real choice: the question that has to be decided and its options (A, B, C), each a few words with a one-line difference, and the one you recommend (its letter), which the board marks. When the options trade things off, add the points they differ on (at most six): the card shows them side by side as a table, a row per point and a cell per option. Say the part of the plan it decides (area), how the team answers it (mode: one option by default; several to tick, scope to sort each into now/later/not, order to rank, amount for a number on a scale) and the pages its facts came from (sources). A yes or no is a choice of two options.",
     input: {
       title: z.string().min(1),
       options: z.array(option),
@@ -100,9 +106,11 @@ const TOOLS: {
         .string()
         .optional()
         .describe("The option you recommend (A, B …)."),
+      ...extras,
       ...FROM,
     },
     act: (a) => ({
+      ...extrasOf(a),
       act: "choice",
       title: String(a.title),
       options: a.options as Partial<Option>[],
@@ -116,7 +124,7 @@ const TOOLS: {
   {
     name: "change_thing",
     description:
-      "Change a thing by its id: a note's text, a title, a diagram, a choice's options (change by letter, add without one, removeOptions by letter), its points (the whole table again; [] takes it off) or the option you recommend.",
+      "Change a thing by its id: a note's text, a title, a diagram, a choice's options (change by letter, add without one, removeOptions by letter), its points (the whole table again; [] takes it off), the option you recommend, its area, how it is answered (mode; changing it clears the answers), its scale (amount) or its sources (the whole list again).",
     input: {
       id: z.string(),
       text: z.string().optional(),
@@ -126,13 +134,14 @@ const TOOLS: {
       removeOptions: z.array(z.string()).optional(),
       points: points.optional(),
       recommended: z.string().optional(),
+      ...extras,
     },
     act: (a) => ({ act: "change", ...(a as { id: string }) }),
   },
   {
     name: "remove_thing",
     description:
-      "Take a thing off the board, with its arrows. A prototype too, once the team says it is not to be built (a broken first version, say): not one that is agreed (mark it a sketch first, with `agree`) and not one being made. Its branch stays.",
+      "Take a thing off the board, with its arrows. A prototype too, once the team says it is not to be built (a broken first version, say): not the one agreed to build (take that back first, with `agree`) and not one being made. Its branch stays.",
     input: { id: z.string() },
     act: (a) => ({ act: "remove", id: String(a.id) }),
   },
@@ -154,35 +163,7 @@ const TOOLS: {
     input: { from: z.string(), to: z.string() },
     act: (a) => ({ act: "unlink", from: String(a.from), to: String(a.to) }),
   },
-  {
-    name: "choose_option",
-    description:
-      "Mark the option the team picked on a choice (its letter), or none to take it back. Use it when they decide; never write the decision into the choice's title.",
-    input: { id: z.string(), option: z.string().nullable() },
-    act: (a) => ({
-      act: "choose",
-      id: String(a.id),
-      option: typeof a.option === "string" ? a.option.toUpperCase() : null,
-    }),
-  },
-  {
-    name: "agree",
-    description:
-      "Mark a thing agreed (talked through and agreed with the team) or a sketch again. One prototype at most is agreed, with one variant: name it (its letter), or the variant shown on the board is the one agreed.",
-    input: {
-      id: z.string(),
-      agreed: z.boolean(),
-      variant: z.string().optional(),
-    },
-    act: (a) => ({
-      act: "agree",
-      id: String(a.id),
-      agreed: a.agreed === true,
-      ...(typeof a.variant === "string" && a.variant
-        ? { variant: a.variant.toUpperCase() }
-        : {}),
-    }),
-  },
+  ...ARRANGE_TOOLS,
 ];
 
 function serverFor(on: BoardTools): McpServer {
@@ -226,6 +207,7 @@ function serverFor(on: BoardTools): McpServer {
   addPrototypeTools(server, on);
   addDeeperTool(server, on.deeper);
   addHandOffTool(server, on.handOff);
+  addCardTools(server, on);
   addWorldTools(server, on.world.worlds, on.world.id);
   return server;
 }

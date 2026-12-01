@@ -1,6 +1,7 @@
 // Where the board looks: it fits the things after each layout, until a
 // person moves or zooms it; then only when a new thing comes. It moves to a
-// thing the kobold points at.
+// thing the kobold points at while the page is open: what it pointed at
+// before the page opened is old news, and the board opens fitted.
 
 import { type OnMoveStart, useReactFlow } from "@xyflow/react";
 import { useEffect, useRef } from "react";
@@ -25,7 +26,9 @@ export function useBoardView(
   const thing = pointed?.thing ?? null;
   const times = pointed?.times ?? 0;
   const there = thing !== null && nodes.some((n) => n.id === thing);
+  const seen = useRef(times);
   useEffect(() => {
+    if (times === seen.current) return;
     if (thing && there)
       void fitView({
         nodes: [{ id: thing }],

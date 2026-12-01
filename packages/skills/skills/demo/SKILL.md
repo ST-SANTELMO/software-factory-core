@@ -1,5 +1,5 @@
 ---
-name: show-result
+name: demo
 description: Run what was built and show the person how to try it. Use whenever something in the selected product was built or changed and the person should see it, or when the person asks to see or try it, including inside the factory flow.
 ---
 
@@ -10,4 +10,4 @@ This skill guides the agent's verification and delivery. Show the working result
 3. **Say what you did not check.** Never report a check as passed if it did not run.
 4. **Write the "Result" section** of the run file: what was built, how to try it, what was not checked, the commit.
 
-Return to factory to record context and close completed work; feedback is not an extra completion gate. When the person tries it and gives feedback, route material plan changes to `plan` and implementation corrections to `build-test-first`.
+Return to factory to record context and close completed work; feedback is not an extra completion gate. When the person tries it and gives feedback, route material plan changes to `plan` and implementation corrections to `implement`.

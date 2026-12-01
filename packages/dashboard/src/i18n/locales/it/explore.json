@@ -44,9 +44,11 @@
   "handOff": "Consegna {{key}}",
   "handOffBoard": "Consegna",
   "handOffMissing": {
-    "prototype": "Prima accordatevi sul prototipo, con la sua variante: la fabbrica costruisce da quello. Oppure chiedete a Doodle di toglierlo dalla lavagna se non volete costruirlo.",
+    "prototype": "Premi Costruisci questa sul prototipo da cui la fabbrica deve partire.",
     "variant": "Il prototipo è concordato, ma non quale variante costruire: sceglietene una.",
-    "something": "Non c'è ancora nulla di concordato: accordatevi prima su una scelta o una nota della bacheca."
+    "something": "Non è ancora deciso niente: scegli un'opzione sulla lavagna, o parla del piano con Doodle.",
+    "plan": "Al piano mancano ancora Prodotto, UI/UX e Tecnica: parlane prima con Doodle.",
+    "questioned": "Doodle non ha ancora risposto a quello che hai chiesto nel piano."
   },
   "handingOff": "Consegno…",
   "handOffNotOnBoard": "L'issue #{{number}} è stata creata, ma dopo l'attesa non è sulla bacheca: GitHub non l'ha aggiunta. Aggiungetela a mano alla bacheca, oppure consegnate di nuovo: si prosegue con quell'issue.",
@@ -125,10 +127,10 @@
   "bigger": "Più grande",
   "board": {
     "label": "La lavagna dell'esplorazione",
-    "agreedHint": "D'accordo: clicca per farne una bozza",
-    "sketchHint": "Bozza: clicca per essere d'accordo",
-    "agreed": "D'accordo",
-    "sketch": "Bozza",
+    "build": "Costruisci questa",
+    "buildHint": "Decidi di costruire questo prototipo, con la variante mostrata",
+    "toBuild": "Da costruire",
+    "toBuildHint": "Il team costruisce questo: clicca per annullare",
     "remove": "Toglila",
     "stopped": "Si è fermato.",
     "stepsAsExpected": "{{good}} di {{all}} passi come previsto",
@@ -182,7 +184,18 @@
       "takenInHint": "Doodle l'ha preso in carico. Può spostarlo, ma non lo riscrive né lo cancella mai: solo tu puoi.",
       "remove": "Toglilo dalla lavagna (solo tu puoi)"
     },
-    "onlyFilesAndLinks": "Sulla lavagna possono andare solo file e indirizzi web."
+    "onlyFilesAndLinks": "Sulla lavagna possono andare solo file e indirizzi web.",
+    "tellDoodle": "Dillo a Doodle",
+    "scope": {
+      "now": "Ora",
+      "later": "Dopo",
+      "not": "No"
+    },
+    "moveUp": "Sposta {{name}} su",
+    "moveDown": "Sposta {{name}} giù",
+    "pickAmount": "Scegli un valore",
+    "amount": "{{value}} {{unit}}",
+    "checked": "letto il {{day}}"
   },
   "doing": {
     "start": "Prepararsi",
@@ -197,7 +210,7 @@
     "find-screens": "Cercare le schermate",
     "search": "Cercare dove succede questo",
     "look-around": "Guardarsi intorno nel prodotto",
-    "look-up": "Cercare un'informazione",
+    "look-up": "Cercare online",
     "helper": "Chiedere aiuto a un assistente",
     "unknown": "Guardarsi intorno nel prodotto",
     "draw": "Disegnare sulla lavagna",
@@ -249,5 +262,42 @@
     "prototype_made": "Tinker ha finito il prototipo",
     "prototype_failed": "Tinker non è riuscito a fare il prototipo"
   },
-  "splitIt": "Dividi in {{count}} schede"
+  "splitIt": "Dividi in {{count}} schede",
+  "card": {
+    "title": "Il piano finora",
+    "areas": {
+      "product": "Prodotto",
+      "uiux": "UI/UX",
+      "tech": "Tecnica",
+      "testing": "Test"
+    },
+    "state": {
+      "agreed": "Concordato",
+      "proposed": "Per ora proposto",
+      "missing": "Non ancora discusso"
+    },
+    "stateSr": ", {{state}}",
+    "testingNote": "Lo scrive Doodle",
+    "testingEmpty": "Doodle aggiunge come il builder lo verifica.",
+    "missing": "Ancora niente: Doodle lo chiederà.",
+    "proposed": "Idea di Doodle",
+    "questioned": "Aspetta Doodle",
+    "noEstimate": "Ancora nessuna stima: Doodle la dà quando la scheda prende forma.",
+    "estimate": "Circa {{span}} di costruzione.",
+    "open": "Piano",
+    "about": "Ciò che riceverà il builder. Doodle lo scrive mentre parlate; clicca una riga per cambiarla.",
+    "looksRight": "Va bene così",
+    "close": "Chiudi",
+    "fine": "Va bene",
+    "change": "Cambia",
+    "ask": "Chiedi a Doodle",
+    "send": "Dillo a Doodle",
+    "cancel": "Annulla",
+    "changeLabel": "Come dovrebbe cambiare?",
+    "back": "Lavagna",
+    "copy": "Copia per GitHub",
+    "copied": "Copiato",
+    "decisions": "Decisioni",
+    "pictureProblem": "Questa immagine non si è potuta disegnare; ecco il suo testo."
+  }
 }

@@ -121,11 +121,12 @@ export async function versionWorkspace(
   project: string,
   copy: PrototypeCopy,
 ): Promise<Workspace> {
+  const baseBranch = await baseBranchOf(project);
   const workspace = new Workspace(
     {
       source: project,
       workspaces: dirname(copy.folder),
-      baseBranch: await baseBranchOf(project),
+      baseBranch,
     },
     basename(copy.folder),
   );
@@ -134,9 +135,25 @@ export async function versionWorkspace(
     await workspace.prepareLocalBranch(copy.branch);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
-    throw new Refused(`The copy of ${copy.name} could not be made: ${message}`);
+    throw new Refused(
+      `The copy of ${copy.name} could not be made: ${copyProblem(message, baseBranch)}`,
+    );
   }
   return workspace;
+}
+
+// Why git could not make a copy, in plain words: the two a new project
+// meets (no git yet, no base branch yet), else git's own last line without
+// the command and folder in front of it.
+export function copyProblem(message: string, baseBranch: string): string {
+  if (/not a git repository/i.test(message))
+    return "the project folder is not a git repository yet. Someone on the team sets it up with git and a first commit.";
+  if (
+    /invalid reference|unknown revision|not a valid object name/i.test(message)
+  )
+    return `the project has no “${baseBranch}” branch to start from yet. Someone on the team makes a first commit on it.`;
+  const last = message.trim().split("\n").at(-1) ?? message;
+  return last.replace(/^git .*? failed: /, "").replace(/^fatal: /, "");
 }
 
 export function companyOf(root: string): Company {

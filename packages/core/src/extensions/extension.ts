@@ -9,6 +9,7 @@ import { z } from "zod";
 import { productSchema, type Product } from "../products/product.ts";
 import { partSchema, type Part } from "../parts/part.ts";
 import { settingGroupSchema } from "../settings/setting-groups.ts";
+import { flowStepSchema } from "./flow-step.ts";
 
 const id = z.string().regex(/^[a-z][a-z0-9-]*$/);
 
@@ -132,6 +133,8 @@ export const extensionSchema = z.object({
   pages: z.array(viewSchema).default([]),
   blocks: z.array(viewSchema).default([]),
   stages: z.array(stageSchema).default([]),
+  // The steps it adds to the build line (flow-step.ts, flow.ts).
+  flow: z.array(flowStepSchema).default([]),
   // The factory's own programs this extension runs.
   parts: z.array(partSchema).default([]),
   settings: z.array(settingGroupSchema).default([]),

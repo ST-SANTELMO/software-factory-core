@@ -122,7 +122,7 @@ test("an old factory is brought to the core's version, step by step", async () =
   );
   assert.match(
     readFileSync(join(root, "AGENTS.md"), "utf8"),
-    /`update-context`\. When the factory is connected to a board, work comes from its cards: `npx software-factory card`/,
+    /`record-learnings`\. When the factory is connected to a board, work comes from its cards: `npx software-factory card`/,
   );
   assert.ok(existsSync(join(project, ".claude", "skills", "plan", "SKILL.md")));
   assert.match(
@@ -142,7 +142,7 @@ test("an old factory is brought to the core's version, step by step", async () =
     extensions,
   });
   assert.equal(again.from, CORE_VERSION);
-  assert.deepEqual(again.done, ["Refreshed the skills (22 folders)."]);
+  assert.deepEqual(again.done, ["Refreshed the skills (26 folders)."]);
 });
 
 test("what a migration cannot do alone is left to the owner, and said", async () => {
@@ -325,7 +325,7 @@ test("0.6.0 moves the knowledge base into the project's docs and the products ne
     kits: allKits,
     extensions,
   });
-  assert.deepEqual(again.done, ["Refreshed the skills (22 folders)."]);
+  assert.deepEqual(again.done, ["Refreshed the skills (26 folders)."]);
 });
 
 test("0.11.1 keeps signal files out of git, and says when some are tracked already", async () => {

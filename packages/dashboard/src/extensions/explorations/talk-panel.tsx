@@ -2,7 +2,8 @@
 // what was said (the kobold's words as plain text, the person's in a soft
 // bubble, the newest in view), its
 // reply while it writes, what it is doing, why it could not answer, and a
-// box to talk to it. It changes the board while it talks.
+// box to talk to it. It changes the board while it talks. The panel it
+// sits in: side-panel.tsx.
 
 import { Mic } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
@@ -20,27 +21,28 @@ import { VoiceView } from "@/components/voice/voice-view";
 
 import { nameOf } from "./board/nodes";
 import { endsWithStep, Said } from "./said";
-import { Who } from "./explorer-header";
 import { useDoing } from "./use-doing";
 import { useKoboldCall } from "./kobold-call";
 
-export function TalkPanel({
+export function ChatTab({
   page,
+  refused,
+  open,
   attached,
   onSent,
   onDetach,
+  onRefused,
 }: Readonly<{
   page: ExplorationPage;
+  refused: string | null;
+  open: boolean;
   attached: string[];
   onSent: () => void;
   onDetach: (thing: string) => void;
+  onRefused: (text: string | null) => void;
 }>) {
-  const { exploration } = page;
-  const [refused, setRefused] = useState<string | null>(null);
-  const open = ["waiting", "exploring"].includes(exploration.status);
   return (
-    <aside className="flex min-h-0 w-[23rem] flex-none flex-col border-l border-border bg-card max-lg:w-full max-lg:border-t max-lg:border-l-0">
-      <Who page={page} />
+    <>
       <Messages page={page} refused={refused} />
       {open && attached.length > 0 && (
         <Attached page={page} attached={attached} onDetach={onDetach} />
@@ -50,10 +52,10 @@ export function TalkPanel({
           page={page}
           attached={attached}
           onSent={onSent}
-          onRefused={setRefused}
+          onRefused={onRefused}
         />
       )}
-    </aside>
+    </>
   );
 }
 

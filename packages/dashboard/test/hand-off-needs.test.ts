@@ -34,20 +34,34 @@ test("an agreed prototype of one way only is ready", () => {
   assert.equal(handOffMissing([prototype({ agreed: true })]), null);
 });
 
-test("without a prototype, something agreed is needed", () => {
+test("without a prototype, the plan needs Product, UI/UX and Tech; with no plan, a picked choice", () => {
+  const line = (text: string) => ({ id: "l-1", text, agreed: false });
+  const card = {
+    product: [line("Reminders")],
+    uiux: [],
+    tech: [],
+    testing: [],
+  };
+  assert.equal(handOffMissing([], [], null), "something");
   assert.equal(
-    handOffMissing([thing({ kind: "note", agreed: false })]),
-    "something",
+    handOffMissing([thing({ kind: "choice", chosen: "A" })], [], null),
+    null,
   );
-  assert.equal(handOffMissing([]), "something");
-  assert.equal(handOffMissing([thing({ kind: "note", agreed: true })]), null);
+  assert.equal(handOffMissing([], [], card), "plan");
+  const full = { ...card, uiux: [line("A switch")], tech: [line("A check")] };
+  assert.equal(handOffMissing([], [], full), null);
+  const asked = { ...full, tech: [{ ...line("A check"), questioned: true }] };
+  assert.equal(
+    handOffMissing([prototype({ agreed: true })], [], asked),
+    "questioned",
+  );
 });
 
 test("a prototype never made is left out, as the server leaves it out", () => {
   const unmade = ["A"];
   assert.equal(
     handOffMissing(
-      [prototype({ agreed: false }), thing({ kind: "note", agreed: true })],
+      [prototype({ agreed: false }), thing({ kind: "choice", chosen: "A" })],
       unmade,
     ),
     null,

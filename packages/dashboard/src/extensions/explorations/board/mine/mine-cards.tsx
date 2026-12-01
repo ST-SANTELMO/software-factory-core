@@ -1,16 +1,17 @@
 // The team's own notes and links on the board, drawn on the board's
-// viewport (so they pan and zoom with it): a card with a bar to drag it by,
-// a small "Yours" tag in the person's colour (Doodle's notes are yellow and
-// dashed), and, once Doodle has taken it in, a faded body with a small
-// "Taken in" label. Only the person can take it off.
+// viewport (so they pan and zoom with it): a note is a blue sticky (Doodle's
+// are yellow), a link a card with a bar to drag it by and a small "Yours"
+// tag; once Doodle has taken one in, it fades, with a small "Taken in"
+// label. Only the person can take it off.
 
 import { useStore } from "@xyflow/react";
-import { GripVertical, Link2, StickyNote, X } from "lucide-react";
+import { GripVertical, Link2, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
 
+import { Sticky } from "../sticky";
 import { LinkBody } from "./link-card";
 import { useMine } from "./mine-state";
 import { TakenIn, YoursTag } from "./tags";
@@ -123,15 +124,39 @@ function Card({
   );
 }
 
+// The team's own note: a blue sticky, dragged anywhere on it.
 export function MineNote({ item }: Readonly<{ item: Note }>) {
+  const t = useTranslation().t;
+  const mine = useMine();
+  const startDrag = useDrag(item);
+  const taken = item.taken === true;
   return (
-    <Card
-      item={item}
-      width={240}
-      icon={<StickyNote aria-hidden className="size-3 flex-none text-blue" />}
+    <Sticky
+      tone="yours"
+      label={t("explore.board.mine.yours")}
+      faded={taken}
+      style={{ left: item.place.x, top: item.place.y }}
+      className={cn(
+        "nopan nodrag pointer-events-auto absolute",
+        mine.selected === item.id && "ring-2 ring-blue ring-offset-2",
+      )}
+      onPointerDown={(event) => {
+        event.stopPropagation();
+        startDrag(event);
+      }}
+      corner={
+        <>
+          {taken && <TakenIn />}
+          <RemoveChip
+            onRemove={() => {
+              mine.remove(item.id);
+            }}
+          />
+        </>
+      }
     >
-      <p className="text-[13.5px] leading-snug break-words">{item.text}</p>
-    </Card>
+      {item.text}
+    </Sticky>
   );
 }
 

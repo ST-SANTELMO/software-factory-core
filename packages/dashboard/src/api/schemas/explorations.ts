@@ -11,10 +11,13 @@ import {
 import { DOING_KINDS } from "../../../../core/src/kobble/doing.ts";
 import {
   boardSchema,
-  estimateSchema,
   explorationSchema,
   TEST_STATUSES,
 } from "../../../../core/src/kobble/schemas.ts";
+import {
+  estimateSchema,
+  planCardSchema,
+} from "../../../../core/src/kobble/plan.ts";
 import type {
   ExplorationPage as ServedPage,
   ExplorationRow as ServedRow,
@@ -49,6 +52,9 @@ const thingKindSchema = z.enum([
   "file",
 ]);
 
+// How far a part of the plan card is.
+const areaStateSchema = z.enum(["missing", "proposed", "agreed"]);
+
 const explorationRowSchema = z.object({
   id: z.string(),
   title: z.string(),
@@ -78,6 +84,11 @@ const explorationRowSchema = z.object({
   kept: z
     .object({ estimate: estimateSchema, since: z.string(), parts: z.number() })
     .nullable(),
+  areas: z.object({
+    product: areaStateSchema,
+    uiux: areaStateSchema,
+    tech: areaStateSchema,
+  }),
 }) satisfies z.ZodType<ServedRow>;
 
 // An idea in the board's Backlog nobody explores yet.
@@ -162,6 +173,8 @@ export const explorationPageSchema = z.object({
   talk: talkSchema,
   handingOff: handingOffSchema.nullable(),
   unmade: z.array(z.string()),
+  card: planCardSchema.nullable(),
+  spec: z.string().nullable(),
 }) satisfies z.ZodType<ServedPage>;
 
 export type ExplorationsView = z.infer<typeof explorationsViewSchema>;

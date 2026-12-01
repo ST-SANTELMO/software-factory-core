@@ -1,6 +1,7 @@
 // One exploration: a bar at the top (back, its title, Drop, Hand off the
 // agreed prototype), the canvas the kobold and the team work on (left), and
-// the conversation with the kobold (right). Opening one that waits starts
+// the conversation with the kobold (right). The plan so far opens from a
+// small Plan button in the top bar. Opening one that waits starts
 // it, and its prototype runs on the board by itself. Handed off or dropped,
 // it closes; kept for later (longer to build than the team's limit), it
 // shows the estimate with Keep exploring and Build now.
@@ -23,7 +24,8 @@ import { useLivePrototype } from "./board/live-prototype";
 import { handOffMissing } from "./hand-off-needs";
 import { HandingOff } from "./handing-off";
 import { SplitButton, spanWords } from "./later-row";
-import { TalkPanel } from "./talk-panel";
+import { PlanButton } from "./plan-dialog";
+import { TalkPanel } from "./side-panel";
 
 export function ExplorationPage({ id }: Readonly<{ id: string }>) {
   const t = useTranslation().t;
@@ -76,16 +78,18 @@ export function ExplorationPage({ id }: Readonly<{ id: string }>) {
             />
           </div>
         </BoardProblem>
-        <TalkPanel
-          page={data}
-          attached={attached}
-          onSent={() => {
-            setAttached([]);
-          }}
-          onDetach={(thing) => {
-            setAttached((now) => now.filter((one) => one !== thing));
-          }}
-        />
+        <BoardProblem value={say}>
+          <TalkPanel
+            page={data}
+            attached={attached}
+            onSent={() => {
+              setAttached([]);
+            }}
+            onDetach={(thing) => {
+              setAttached((now) => now.filter((one) => one !== thing));
+            }}
+          />
+        </BoardProblem>
       </div>
     </div>
   );
@@ -154,7 +158,7 @@ function HandOffButton({
   // What the board still lacks, said next to the button: a switched-off
   // button shows no tooltip, so the words are on the page. Prototypes never
   // made are left out, as the server leaves them out.
-  const missing = handOffMissing(board.things, page.unmade);
+  const missing = handOffMissing(board.things, page.unmade, page.card);
   const busy =
     pending === "hand-off" || (page.handingOff !== null && pending !== "split");
   const handOffWords = key
@@ -219,6 +223,7 @@ function TopBar({
       )}
       {open ? (
         <>
+          <PlanButton page={page} />
           <Button
             variant="ring"
             size="pill-sm"

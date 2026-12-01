@@ -38,4 +38,8 @@ _Proposed:_, so the builder can tell it from what was agreed.
 
 ## More Information
 
+Since [decision 0017](0017-plan-card-written-while-talking.md) the
+explorer writes this card while the team talks; the spec writer writes it
+only for an exploration without one.
+
 The guide is `packages/skills/guides/handoff-spec.md`.

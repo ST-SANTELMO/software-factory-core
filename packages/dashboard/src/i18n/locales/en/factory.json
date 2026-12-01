@@ -127,5 +127,39 @@
     "didItWork": "Asks if it worked",
     "byHand": "Worked on by hand",
     "other": "Update"
+  },
+  "flow": {
+    "open": "How it builds",
+    "title": "How the builder builds a card",
+    "about": "How the builder takes a card from To do to Review, step by step, from the installed extensions. The builder is moving to this line: for now it still builds a card in one long session.",
+    "from": "from {{extension}}",
+    "phases": {
+      "prepare": "Prepare",
+      "build": "Build",
+      "verify": "Verify",
+      "test": "Test",
+      "hand-over": "Hand over"
+    },
+    "legend": {
+      "agent": "Agent · Claude Code following a skill",
+      "runner": "Runner · the factory's own code",
+      "asks": "Can stop and ask you"
+    },
+    "agent": "Agent · Claude Code",
+    "runner": "Runner · the factory's own code",
+    "addedBy": "Added by {{extension}}",
+    "addedInstead": "Added by {{extension}}, in place of {{step}}",
+    "canAsk": "Can stop and ask you",
+    "skillAbout": "The skill the agent follows in this step.",
+    "outcomes": "Where it goes",
+    "limit": "Limit",
+    "does": "What the runner does",
+    "passes": "passes → {{next}}",
+    "asks": "{{when}} → stops and asks you on the card",
+    "goesTo_one": "{{when}} → {{to}} (once, then asks you)",
+    "goesTo_other": "{{when}} → {{to}} (up to {{count}} times, then asks you)",
+    "close": "Close",
+    "readSkill": "Read what it says",
+    "hideSkill": "Hide it"
   }
 }

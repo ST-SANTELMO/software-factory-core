@@ -1,7 +1,7 @@
 // The board's things and arrows as the drawing library (React Flow) takes
 // them: each thing a node, drawn at its kind's width, where a person put it
 // or where the layout puts it; each arrow an edge with its short label, green
-// into an agreed prototype. Plain rules, so they are checked.
+// into an agreed prototype, meeting each thing on the side facing the other. Plain rules, so they are checked.
 
 import type { TFunction } from "i18next";
 import type { Edge, Node } from "@xyflow/react";
@@ -63,17 +63,21 @@ export function widthOf(thing: Thing): number {
       return thing.points?.length
         ? Math.min(680, 110 + 150 * thing.options.length)
         : 260;
+    case "note":
+      // A sticky note.
+      return 176;
     default:
       return 240;
   }
 }
 
 // What the layout depends on for one thing: its size (to the nearest few
-// pixels) and whether a person placed it.
+// pixels), whether a person placed it, and its group.
 export function shapeOf(node: ThingNode): string {
   const round = (value: number | undefined) =>
     value === undefined ? -1 : Math.round(value / 8) * 8;
-  return `${node.id}:${String(round(node.measured?.width))}x${String(round(node.measured?.height))}:${node.data.thing.place ? "fixed" : ""}`;
+  const { place, group } = node.data.thing;
+  return `${node.id}:${String(round(node.measured?.width))}x${String(round(node.measured?.height))}:${place ? "fixed" : (group ?? "")}`;
 }
 
 export function nodesOf(
@@ -101,8 +105,9 @@ export function nodesOf(
         attached: marks.attached.includes(thing.id),
         placed: thing.place !== null || (was?.data.placed ?? false),
       },
-      // What is inside takes the mouse; a thing is dragged by its bar.
-      dragHandle: ".thing-handle",
+      // What is inside takes the mouse; a thing is dragged by its bar (a
+      // sticky note anywhere).
+      ...(thing.kind === "note" ? {} : { dragHandle: ".thing-handle" }),
       ...(was?.measured ? { measured: was.measured } : {}),
     };
   });
@@ -130,6 +135,8 @@ export function edgesOf(page: ExplorationPage): Edge[] {
       id: link.id,
       source: link.from,
       target: link.to,
+      // Meets each thing on the side facing the other (floating-edge.tsx).
+      type: "floating",
       ...(link.label ? { label: link.label } : {}),
       style: { stroke: colour, strokeWidth: 1.5 },
       markerEnd: { type: "arrowclosed" as const, color: colour },

@@ -61,8 +61,8 @@ export function handoffText(
       one.kind === "note" ? [`- ${one.text}`] : [],
     ),
     ...board.things.flatMap((one) =>
-      one.agreed && (one.kind === "diagram" || one.kind === "picture")
-        ? [`- Agreed ${one.kind}: ${one.title}`]
+      one.kind === "diagram" || one.kind === "picture"
+        ? [`- A ${one.kind}: ${one.title}`]
         : [],
     ),
     ...tests.map((test) => {
@@ -81,8 +81,8 @@ export function handoffText(
         `**The prototype:** on the branch \`${agreed.branch}\`.`,
       ]
     : [
-        "**Agreed, without a prototype** (it changes no screen):",
-        ...choicesAgreed(board),
+        "**Decided, without a prototype** (it changes no screen):",
+        ...choicesPicked(board),
       ];
   return [
     `**The problem:** ${exploration.problem}`,
@@ -92,10 +92,10 @@ export function handoffText(
   ].join("\n");
 }
 
-// The board's agreed choices, each with the option picked.
-function choicesAgreed(board: Board): string[] {
+// The board's picked choices, each with the option picked.
+function choicesPicked(board: Board): string[] {
   return board.things.flatMap((one) => {
-    if (one.kind !== "choice" || !one.agreed) return [];
+    if (one.kind !== "choice" || one.chosen === null) return [];
     const picked = one.options.find((o) => o.key === one.chosen);
     const answer = picked ? picked.name + "." : "(no option picked)";
     return [`- ${one.title} ${answer}`];

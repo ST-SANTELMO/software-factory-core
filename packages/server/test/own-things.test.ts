@@ -374,7 +374,7 @@ test("Doodle reads the team's things on the board, each card with its picture", 
     const text = boardText(exploration, factory.store.board("X-1"));
     assert.match(
       text,
-      /- sketch-1 \(sketch, sketch, the team's own\): a drawing \(read factory\/kobble\/explorations\/X-1\/pictures\/[\w-]+\.png to see it\)/,
+      /- sketch-1 \(sketch, the team's own\): a drawing \(read factory\/kobble\/explorations\/X-1\/pictures\/[\w-]+\.png to see it\)/,
     );
     assert.match(text, /2 pen marks on choice-1 \(read factory/);
     // The sketch's strokes are told with the card, not one by one.

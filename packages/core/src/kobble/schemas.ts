@@ -158,8 +158,8 @@ export const PROTOTYPE_BRANCH = /^proto\/X-\d+-[a-z]+\d*$/;
 // person puts on it themselves: a picture, any other file, a link (with its
 // preview), a
 // sketch (a drawing card) and the marks drawn on a card (a sketch or any
-// other). Each is a sketch until agreed; a place a person dragged it to is
-// kept, the others are laid out on the page. What a person put there, the
+// other). Only a prototype is agreed (the one to build); a place a person
+// dragged it to is kept, the others are laid out on the page, by group. What a person put there, the
 // kobold may move, never change or remove.
 // A prototype is named after its option; a second choice's option of the
 // same letter gets a number (A2).
@@ -183,6 +183,9 @@ const common = {
   by: z.enum(["kobold", "person"]),
   // What a person put there, once the kobold has acted on it.
   taken: z.boolean().optional(),
+  // The topic it sits under on the board, a few words the kobold chose
+  // ("Sending the reminder"): things of one group are drawn together.
+  group: text.max(40).optional(),
 };
 
 const optionSchema = z.strictObject({

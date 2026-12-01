@@ -1,8 +1,9 @@
 // The kobold's tools in an exploration's conversation, served over MCP (the
 // standard way to give Claude new actions): it looks at the board, adds
 // notes, diagrams and choices, changes and removes things, links and
-// unlinks them with a short label, points at a thing (the person's view
-// moves there), marks a thing agreed or a sketch, and starts making an
+// unlinks them with a short label, groups them under a topic, points at a
+// thing (the person's view moves there), marks the prototype to build, and
+// starts making an
 // option's prototype. Each answers with
 // what it did and the whole board. Beside them, the made-up world's tools
 // (world-tools.ts). Only the conversation's own Claude Code
@@ -25,6 +26,7 @@ import { addHandOffTool } from "./hand-off-tool.ts";
 import { addIdeaTool } from "./idea-tool.ts";
 import { extras, extrasOf, option, points } from "./choice-input.ts";
 import { type MakeAsked, START } from "./makers.ts";
+import { ARRANGE_TOOLS, type BoardTool } from "./arrange-tools.ts";
 
 export type BoardTools = {
   token: string;
@@ -56,23 +58,26 @@ const FROM = {
       "The thing this one is about, only when it is: its arrow comes in the same step, and the two sit near each other.",
     ),
   label: z.string().optional().describe("The arrow's label, a word or two."),
+  group: z
+    .string()
+    .max(40)
+    .optional()
+    .describe(
+      "The topic it belongs under, a few words (the same words as the group's other things): the board draws a group's things together.",
+    ),
 };
 const fromOf = (a: Record<string, unknown>) => ({
   ...(typeof a.from === "string" ? { from: a.from } : {}),
   ...(typeof a.label === "string" ? { label: a.label } : {}),
+  ...(typeof a.group === "string" ? { group: a.group } : {}),
 });
 
-const TOOLS: {
-  name: string;
-  description: string;
-  input: z.ZodRawShape;
-  act: (args: Record<string, unknown>) => Act;
-}[] = [
+const TOOLS: BoardTool[] = [
   {
     name: "add_note",
     description:
-      "A short note: something the team said or decided, a line or two.",
-    input: { text: z.string().min(1), ...FROM },
+      "A sticky note: one fact, need, worry or decision in a few words (at most about 15). Several small notes, not one long one.",
+    input: { text: z.string().min(1).max(140), ...FROM },
     act: (a) => ({ act: "note", text: String(a.text), ...fromOf(a) }),
   },
   {
@@ -136,7 +141,7 @@ const TOOLS: {
   {
     name: "remove_thing",
     description:
-      "Take a thing off the board, with its arrows. A prototype too, once the team says it is not to be built (a broken first version, say): not one that is agreed (mark it a sketch first, with `agree`) and not one being made. Its branch stays.",
+      "Take a thing off the board, with its arrows. A prototype too, once the team says it is not to be built (a broken first version, say): not the one agreed to build (take that back first, with `agree`) and not one being made. Its branch stays.",
     input: { id: z.string() },
     act: (a) => ({ act: "remove", id: String(a.id) }),
   },
@@ -158,35 +163,7 @@ const TOOLS: {
     input: { from: z.string(), to: z.string() },
     act: (a) => ({ act: "unlink", from: String(a.from), to: String(a.to) }),
   },
-  {
-    name: "choose_option",
-    description:
-      "Mark the option the team picked on a choice (its letter), or none to take it back. Use it when they decide; never write the decision into the choice's title.",
-    input: { id: z.string(), option: z.string().nullable() },
-    act: (a) => ({
-      act: "choose",
-      id: String(a.id),
-      option: typeof a.option === "string" ? a.option.toUpperCase() : null,
-    }),
-  },
-  {
-    name: "agree",
-    description:
-      "Mark a thing agreed (talked through and agreed with the team) or a sketch again. One prototype at most is agreed, with one variant: name it (its letter), or the variant shown on the board is the one agreed.",
-    input: {
-      id: z.string(),
-      agreed: z.boolean(),
-      variant: z.string().optional(),
-    },
-    act: (a) => ({
-      act: "agree",
-      id: String(a.id),
-      agreed: a.agreed === true,
-      ...(typeof a.variant === "string" && a.variant
-        ? { variant: a.variant.toUpperCase() }
-        : {}),
-    }),
-  },
+  ...ARRANGE_TOOLS,
 ];
 
 function serverFor(on: BoardTools): McpServer {

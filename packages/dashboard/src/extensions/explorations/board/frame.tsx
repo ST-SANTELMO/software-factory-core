@@ -1,11 +1,11 @@
-// The card every thing on the board sits in: a dashed outline while it is
-// a sketch, a solid green one once agreed; a bar on top to drag it by, with
-// its kind, its title and its Sketch or Agreed badge (a click switches it);
-// a ring while the kobold points at it or a person attached it. Drawn
-// invisibly until the board has laid it out.
+// The card every thing on the board sits in: a soft outline (green on the
+// prototype agreed to build); a bar on top to drag it by, with its kind,
+// its title and what can be done with it (a prototype's Build this); a ring
+// while the kobold points at it or a person attached it. Drawn invisibly
+// until the board has laid it out.
 
 import { Handle, Position } from "@xyflow/react";
-import { Check, GripVertical, X } from "lucide-react";
+import { GripVertical, X } from "lucide-react";
 import { type ReactNode, use } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -31,49 +31,17 @@ export function useBoardDo(exploration: string) {
   };
 }
 
-function AgreeTick({ data }: Readonly<{ data: ThingData }>) {
-  const t = useTranslation().t;
-  const { thing, page } = data;
-  const act = useBoardDo(page.exploration.id);
-  return (
-    <button
-      type="button"
-      aria-pressed={thing.agreed}
-      aria-label={
-        thing.agreed
-          ? t("explore.board.agreedHint")
-          : t("explore.board.sketchHint")
-      }
-      onClick={() => {
-        void act("board", {
-          do: { act: "agree", id: thing.id, agreed: !thing.agreed },
-        });
-      }}
-      className={cn(
-        "nodrag inline-flex h-5 flex-none items-center gap-1 rounded-full px-2 text-[11px] font-medium",
-        thing.agreed
-          ? "bg-[#e3f5ee] text-[#197653]"
-          : "text-faint shadow-[inset_0_0_0_1px_var(--line-soft)] hover:text-muted-foreground",
-      )}
-    >
-      {thing.agreed && <Check aria-hidden className="size-3" />}
-      {thing.agreed ? t("explore.board.agreed") : t("explore.board.sketch")}
-    </button>
-  );
-}
-
-// Solid green once agreed; dashed while a sketch; blue for what the team
-// put there themselves.
+// A soft solid outline; green on the prototype agreed to build; blue for
+// what the team put there themselves.
 function outlineOf(
   agreed: boolean,
   tone: "card" | "note",
   yours: boolean,
 ): string {
   const ground = tone === "note" ? "bg-[#fffbea]" : "bg-card";
-  if (agreed) return cn(ground, "border-solid border-[#12a594]");
-  if (yours) return "border-solid border-blue/45 bg-wash";
-  const line = tone === "note" ? "border-[#e8d58a]" : "border-[#d3d7e0]";
-  return cn(ground, "border-dashed", line);
+  if (agreed) return cn(ground, "border-[#12a594]");
+  if (yours) return "border-blue/45 bg-wash";
+  return cn(ground, tone === "note" ? "border-[#efe2a8]" : "border-line-soft");
 }
 
 // The person's own pictures and files can be taken off.
@@ -102,6 +70,7 @@ export function Frame({
   tag,
   tone = "card",
   glow = false,
+  action,
   children,
 }: Readonly<{
   data: ThingData;
@@ -111,6 +80,8 @@ export function Frame({
   tone?: "card" | "note";
   // Glows while the kobold works on it (a prototype being made).
   glow?: boolean;
+  // On its bar, on the right: what can be done with it.
+  action?: ReactNode;
   children: ReactNode;
 }>) {
   const t = useTranslation().t;
@@ -122,8 +93,8 @@ export function Frame({
     <article
       aria-label={title ? `${kindName}: ${title}` : kindName}
       className={cn(
-        "grid gap-2 rounded-[14px] border-[1.5px] p-3 text-left text-[13px] shadow-[0_1px_2px_rgb(20_24_36/0.04)] transition-[opacity,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgb(20_24_36/0.35)]",
-        outlineOf(thing.agreed, tone, yours),
+        "group/thing grid gap-2 rounded-[14px] border p-3 text-left text-[13px] shadow-[0_1px_2px_rgb(20_24_36/0.04)] transition-[opacity,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:shadow-[0_10px_28px_-14px_rgb(20_24_36/0.35)]",
+        outlineOf(thing.kind === "prototype" && thing.agreed, tone, yours),
         pointed && "ring-4 ring-blue/40",
         attached && "ring-2 ring-blue ring-offset-2",
         !placed && "opacity-0",
@@ -131,7 +102,7 @@ export function Frame({
       )}
     >
       <Handle type="target" position={Position.Left} className="opacity-0" />
-      <FrameBar data={data} tag={tag} yours={yours} />
+      <FrameBar data={data} tag={tag} yours={yours} action={action} />
       {title && (
         <div className="text-[13.5px] font-semibold leading-snug">{title}</div>
       )}
@@ -147,16 +118,25 @@ function FrameBar({
   data,
   tag,
   yours,
-}: Readonly<{ data: ThingData; tag?: string; yours: boolean }>) {
+  action,
+}: Readonly<{
+  data: ThingData;
+  tag?: string;
+  yours: boolean;
+  action?: ReactNode;
+}>) {
   const { thing } = data;
   return (
     <header className="thing-handle flex min-w-0 cursor-grab items-center gap-1.5 text-[12px] text-muted-foreground active:cursor-grabbing">
-      <GripVertical aria-hidden className="size-3.5 flex-none text-faint" />
+      <GripVertical
+        aria-hidden
+        className="-ml-1 size-3.5 flex-none text-faint opacity-0 transition-opacity group-hover/thing:opacity-100"
+      />
       <KindBadge kind={thing.kind} tag={tag} />
       {yours && <YoursTag />}
       <span className="ml-auto flex items-center gap-1">
         {yours && thing.taken === true && <TakenIn />}
-        <AgreeTick data={data} />
+        {action}
         <RemoveButton data={data} />
       </span>
     </header>

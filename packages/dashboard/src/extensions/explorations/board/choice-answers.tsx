@@ -13,6 +13,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { ThingNode } from "./nodes";
+import { RecommendedBadge } from "./recommended-badge";
 
 type Choice = Extract<ThingNode["data"]["thing"], { kind: "choice" }>;
 type Option = Choice["options"][number];
@@ -86,7 +87,6 @@ function OptionWords({
   thing,
   option,
 }: Readonly<{ thing: Choice; option: Option }>) {
-  const t = useTranslation().t;
   const cells = cellsOf(thing, option.key);
   return (
     <span className="grid min-w-0 flex-1 text-left">
@@ -96,9 +96,7 @@ function OptionWords({
         </span>
         {option.name}
         {thing.recommended === option.key && (
-          <span className="ml-1.5 text-[11px] font-medium text-wash-foreground">
-            {t("explore.board.recommended")}
-          </span>
+          <RecommendedBadge className="ml-1.5" />
         )}
       </span>
       {option.difference && (
@@ -289,20 +287,13 @@ function Amount({
   );
 }
 
-// The part of the plan the choice decides, and its sources.
+// The pages a choice's facts came from.
 export function ChoiceFoot({ thing }: Readonly<{ thing: Choice }>) {
   const t = useTranslation().t;
-  if (!thing.area && !thing.sources?.length) return null;
+  if (!thing.sources?.length) return null;
   return (
     <div className="nodrag grid gap-1 pt-1 text-[11.5px]">
-      {thing.area && (
-        <span className="text-faint">
-          {t("explore.board.decides", {
-            area: t(`explore.card.areas.${thing.area}`),
-          })}
-        </span>
-      )}
-      {thing.sources?.map((source) => (
+      {thing.sources.map((source) => (
         <a
           key={source.url}
           href={source.url}

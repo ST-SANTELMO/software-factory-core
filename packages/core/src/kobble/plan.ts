@@ -87,9 +87,9 @@ export const choicePlanFields = {
 
 // The plan card of an exploration (card.json beside its board): what the
 // builder gets at hand-off, written by the kobold while the team talks, a
-// part of the plan at a time. Each line is agreed (the team decided it, on
-// the board or in the conversation: `from` says where, a thing's id or
-// "talk") or proposed by the kobold (with why). A person may question a
+// part of the plan at a time. Each line is agreed (the team decided it) or
+// proposed by the kobold (with why); `from` is only on older cards, which
+// said where a line was decided. A person may question a
 // line: it is open again until the kobold takes it up. The estimate and,
 // over the team's limit, the parts it could be built in, go with it.
 const lineSchema = z.strictObject({

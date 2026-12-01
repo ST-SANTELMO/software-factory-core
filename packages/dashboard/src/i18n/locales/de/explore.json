@@ -44,9 +44,11 @@
   "handOff": "{{key}} übergeben",
   "handOffBoard": "Übergeben",
   "handOffMissing": {
-    "prototype": "Einigt euch zuerst auf den Prototyp, mit seiner Variante: die Fabrik baut daraus. Oder bittet Doodle, ihn vom Board zu nehmen, wenn ihr ihn nicht bauen wollt.",
+    "prototype": "Wähle zuerst den Prototyp, der gebaut wird (Das bauen, auf seiner Karte), mit seiner Variante: die Fabrik baut darauf auf. Oder bitte Doodle, ihn vom Board zu nehmen, wenn er nicht gebaut werden soll.",
     "variant": "Der Prototyp ist beschlossen, aber nicht welche Variante gebaut wird: wählt eine.",
-    "something": "Noch nichts entschieden: wähle eine Option auf dem Board oder lege etwas im Plan fest."
+    "something": "Noch ist nichts entschieden: wähle eine Option auf dem Board oder sprich den Plan mit Doodle durch.",
+    "plan": "Im Plan fehlen noch Produkt, UI/UX und Technik: sprich sie zuerst mit Doodle durch.",
+    "questioned": "Doodle hat noch nicht beantwortet, was du im Plan gefragt hast."
   },
   "handingOff": "Übergebe…",
   "handOffNotOnBoard": "Das Issue #{{number}} wurde angelegt, steht nach dem Warten aber nicht auf dem Board: GitHub hat es nicht hinzugefügt. Fügt es von Hand zum Board hinzu, oder übergebt noch einmal: Es geht mit diesem Issue weiter.",
@@ -124,10 +126,10 @@
   "bigger": "Größer",
   "board": {
     "label": "Das Board der Erkundung",
-    "agreedHint": "Vereinbart: klicken, um daraus eine Skizze zu machen",
-    "sketchHint": "Skizze: klicken, um zuzustimmen",
-    "agreed": "Vereinbart",
-    "sketch": "Skizze",
+    "build": "Das bauen",
+    "buildHint": "Diesen Prototyp bauen, mit der gezeigten Variante",
+    "toBuild": "Wird gebaut",
+    "toBuildHint": "Das Team baut diesen: klicken, um es zurückzunehmen",
     "remove": "Entfernen",
     "stopped": "Es hat angehalten.",
     "stepsAsExpected": "{{good}} von {{all}} Schritten wie erwartet",
@@ -192,7 +194,6 @@
     "moveDown": "{{name}} nach unten",
     "pickAmount": "Wert wählen",
     "amount": "{{value}} {{unit}}",
-    "decides": "Entscheidet: {{area}}",
     "checked": "gelesen am {{day}}"
   },
   "doing": {

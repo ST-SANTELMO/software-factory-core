@@ -44,7 +44,7 @@ export function cardTools(
   };
   return {
     writeCard: (area, lines, remove) =>
-      saved(writeLines(card(), on.store().board(id), area, lines, remove)),
+      saved(writeLines(card(), area, lines, remove)),
     estimateCard: (estimate, parts) =>
       saved(withEstimate(card(), estimate, parts)),
     pastBuilds: async () => {

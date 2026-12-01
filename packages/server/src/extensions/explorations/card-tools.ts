@@ -44,7 +44,7 @@ function addWriteCard(server: McpServer, on: CardTools): void {
     "write_card",
     {
       description:
-        'Write the plan card, one part at a time: product (what it is for, for whom, what changes in their work), uiux (what people see and do: screens, flow, words, states), tech (how it works behind the screens: data, services, where keys live, cost, limits) or testing (how the builder checks it; yours alone, never ask the team). Add lines (no id), change lines (by id) or remove them. A line is agreed only when the team decided it: give `from`, the board thing it was decided on (a choice, the prototype, a note) or "talk". Anything you fill in yourself is proposed (agreed false), with a short why. Keep lines short, plain and at the level the team talked. Update it whenever something is decided; the answer is the whole card, with what is still open.',
+        "Write the plan card, one part at a time: product (what it is for, for whom, what changes in their work), uiux (what people see and do: screens, flow, words, states), tech (how it works behind the screens: data, services, where keys live, cost, limits) or testing (how the builder checks it; yours alone, never ask the team). Add lines (no id), change lines (by id) or remove them. A line is agreed when the team decided it (on the board or in the talk). Anything you fill in yourself is proposed (agreed false), with a short why. Keep lines short, plain and at the level the team talked. Update it whenever something is decided; the answer is the whole card, with what is still open.",
       inputSchema: {
         area: z.enum(PLAN_AREAS),
         lines: z
@@ -56,12 +56,6 @@ function addWriteCard(server: McpServer, on: CardTools): void {
                 .describe("A line to change (l-3); none: a new one."),
               text: z.string().optional().describe("The line, one sentence."),
               agreed: z.boolean().optional(),
-              from: z
-                .string()
-                .optional()
-                .describe(
-                  'Where the team decided it: a thing\'s id, or "talk".',
-                ),
               why: z
                 .string()
                 .optional()

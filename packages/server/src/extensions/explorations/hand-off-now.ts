@@ -24,7 +24,7 @@ export function cardWriter(
 ): SpecWriter {
   return async (input) => {
     const card = store.card(id);
-    return hasCard(card) ? cardSpec(card, store.board(id)) : fallback(input);
+    return hasCard(card) ? cardSpec(card) : fallback(input);
   };
 }
 

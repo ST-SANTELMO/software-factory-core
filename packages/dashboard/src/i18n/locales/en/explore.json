@@ -44,7 +44,7 @@
   "handOff": "Hand off {{key}}",
   "handOffBoard": "Hand off",
   "handOffMissing": {
-    "prototype": "Pick the prototype to build first (Build this, on its card), with its variant: the factory builds from it. Or ask Doodle to take it off the board if you do not want it built.",
+    "prototype": "Press Build this on the prototype the factory should start from.",
     "variant": "The prototype is agreed, but not which variant to build: choose one.",
     "something": "Nothing is decided yet: pick an option on the board, or talk the plan through with Doodle.",
     "plan": "The plan still needs Product, UI/UX and Tech: talk them through with Doodle first.",
